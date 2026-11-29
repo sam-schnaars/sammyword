@@ -22,9 +22,31 @@ enum DailyStore {
         set { defaults.set(Array(newValue), forKey: "sw-muted") }
     }
 
+    /// Leaderboard names this player reported; they stay hidden here.
+    static var reportedNames: Set<String> {
+        get { Set(defaults.stringArray(forKey: "sw-reported-names") ?? []) }
+        set { defaults.set(Array(newValue), forKey: "sw-reported-names") }
+    }
+
     static var playerName: String {
         get { defaults.string(forKey: nameKey) ?? "" }
-        set { defaults.set(newValue, forKey: nameKey) }
+        set {
+            defaults.set(newValue, forKey: nameKey)
+            NotificationCenter.default.post(name: .swNameChanged, object: nil)
+        }
+    }
+
+    /// The leaderboard puzzle today's round of `game` was posted to.
+    static func boardDay(_ game: Game, on date: Date = Date()) -> String? {
+        let all = defaults.dictionary(forKey: "sw-lbday") as? [String: String] ?? [:]
+        return all["\(Daily.stamp(date))|\(game.rawValue)"]
+    }
+
+    /// Today's score and tie-breaker for `game`'s board, as posted.
+    static func boardScore(_ game: Game, on date: Date = Date()) -> (score: Int, bonus: Int)? {
+        let all = defaults.dictionary(forKey: "sw-lbscore") as? [String: [Int]] ?? [:]
+        guard let v = all["\(Daily.stamp(date))|\(game.rawValue)"], v.count == 2 else { return nil }
+        return (v[0], v[1])
     }
 
     /// The score text of `game` finished on `date`, or nil if not played.
@@ -33,13 +55,36 @@ enum DailyStore {
         return all["\(Daily.stamp(date))|\(game.rawValue)"]
     }
 
-    /// Remember today's result (keeps about two months).
-    static func record(_ result: ScorePayload, on date: Date = Date()) {
+    /// Remember today's result (keeps about a year, for streaks) and post it to the
+    /// game's daily leaderboard. Only the first round of a day reaches the
+    /// board; `bonus` breaks ties (Flag Match: seconds left).
+    static func record(_ result: ScorePayload, bonus: Int = 0, on date: Date = Date()) {
+        let key = "\(Daily.stamp(date))|\(result.game.rawValue)"
+        let cutoff = Daily.stamp(Daily.calendar.date(byAdding: .day, value: -400, to: date) ?? date)
         var all = defaults.dictionary(forKey: playedKey) as? [String: String] ?? [:]
-        all["\(Daily.stamp(date))|\(result.game.rawValue)"] = result.scoreText
-        let cutoff = Daily.stamp(Daily.calendar.date(byAdding: .day, value: -60, to: date) ?? date)
-        all = all.filter { $0.key >= cutoff }
-        defaults.set(all, forKey: playedKey)
+        let first = all[key] == nil
+        all[key] = result.scoreText
+        defaults.set(all.filter { $0.key >= cutoff }, forKey: playedKey)
+
+        guard first, let day = LeaderboardAPI.day(for: result), let score = result.score else { return }
+        var days = defaults.dictionary(forKey: "sw-lbday") as? [String: String] ?? [:]
+        days[key] = day
+        defaults.set(days.filter { $0.key >= cutoff }, forKey: "sw-lbday")
+        var scores = defaults.dictionary(forKey: "sw-lbscore") as? [String: [Int]] ?? [:]
+        scores[key] = [score, bonus]
+        defaults.set(scores.filter { $0.key >= cutoff }, forKey: "sw-lbscore")
+        Task { try? await LeaderboardAPI.post(game: result.game, day: day, score: score, bonus: bonus) }
+    }
+
+    /// Days in a row `game` was finished, up to today. Today not being played
+    /// yet doesn't break the run.
+    static func streak(_ game: Game, today: Date = Date()) -> Int {
+        Daily.run(today) { played(game, on: $0) != nil }
+    }
+
+    /// Days in a row at least one daily game was finished.
+    static func anyStreak(today: Date = Date()) -> Int {
+        Daily.run(today) { date in Game.allCases.contains { played($0, on: date) != nil } }
     }
 }
 
@@ -79,15 +124,15 @@ enum Daily {
         return f.string(from: date).uppercased()
     }
 
-    /// Days in a row the game of the day was finished. Today not being played
-    /// yet doesn't break the run.
-    static func streak(_ today: Date = Date()) -> Int {
+    /// Days in a row `done` holds, counting back from today (or yesterday,
+    /// when today isn't done yet).
+    static func run(_ today: Date = Date(), _ done: (Date) -> Bool) -> Int {
         var day = today
-        if DailyStore.played(game(for: day), on: day) == nil {
+        if !done(day) {
             day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
         }
         var n = 0
-        while n < 400, DailyStore.played(game(for: day), on: day) != nil {
+        while n < 400, done(day) {
             n += 1
             day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
         }

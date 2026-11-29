@@ -45,30 +45,57 @@ struct CompactView: View {
             .buttonStyle(.plain)
         } else {
             let today = Daily.game()
-            ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Game.own + Game.web, id: \.self) { game in
-                    Button { session.launch(game) } label: {
-                        VStack(spacing: 6) {
-                            PixelText(game == today ? "TODAY" : " ", scale: 1.5,
-                                      color: Pixel.gold, shadow: nil)
-                            PixelSprite(art: game.sprite, scale: 3)
-                            Text(game.title)
-                                .font(Pixel.mono(12, .bold))
-                                .foregroundColor(Pixel.cream)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                        }
-                        .padding(.vertical, 8)
-                        .frame(width: 84)
+            let streak = DailyStore.anyStreak()
+            VStack(spacing: 8) {
+                HStack {
+                    PixelText("SAMMY WORD", scale: 2, color: Pixel.gold, shadow: Pixel.goldDark)
+                    Spacer()
+                    if streak > 0 {
+                        PixelSprite(art: PixelSprites.flame, scale: 2)
+                        PixelText("\(streak)", scale: 2, color: Color(hex: 0xFFB13B))
                     }
-                    .buttonStyle(PixelButtonStyle(palette: game == today ? Pixel.featured : Pixel.row))
+                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                    ForEach(Game.own + Game.web, id: \.self) { game in
+                        CompactTile(game: game, featured: game == today) { session.launch(game) }
+                    }
                 }
             }
-            .padding(.horizontal, 14)
-            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+/// One game in the compact picker: its sprite and name, gold when it's the
+/// game of the day, with a tick once it's done today.
+struct CompactTile: View {
+    let game: Game
+    let featured: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let done = DailyStore.played(game) != nil
+        Button(action: action) {
+            VStack(spacing: 5) {
+                ZStack(alignment: .topTrailing) {
+                    PixelSprite(art: game.sprite, scale: 3)
+                        .frame(maxWidth: .infinity)
+                    if done { PixelText("✓", scale: 1.5, color: Pixel.green, shadow: nil) }
+                }
+                Text(game.title)
+                    .font(Pixel.mono(11, .bold))
+                    .foregroundColor(Pixel.cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                PixelText(featured ? "TODAY" : " ", scale: 1.2, color: Pixel.gold, shadow: nil)
+            }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PixelButtonStyle(palette: featured ? Pixel.featured : Pixel.row, step: 2))
     }
 }
 
@@ -162,7 +189,7 @@ struct GameMenu: View {
 
     var content: some View {
         let featured = Daily.game(for: today)
-        let streak = Daily.streak(today)
+        let streak = DailyStore.anyStreak(today: today)
         return VStack(spacing: 20) {
             VStack(spacing: 10) {
                 PixelText("SAMMY WORD", scale: 4, color: Pixel.gold, shadow: Pixel.goldDark)
@@ -178,6 +205,8 @@ struct GameMenu: View {
                     PixelSprite(art: PixelSprites.flame, scale: 3)
                     PixelText("\(streak) DAY STREAK", scale: 2, color: Color(hex: 0xFFB13B))
                 }
+                Text("Days in a row you finished at least one game.")
+                    .font(Pixel.mono(11)).foregroundColor(Pixel.muted)
             }
 
             section("OUR GAMES", nil, Game.own.filter { $0 != featured })
@@ -254,6 +283,13 @@ struct GameMenu: View {
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
+                let run = DailyStore.streak(game, today: today)
+                if run > 1 {
+                    HStack(spacing: 3) {
+                        PixelSprite(art: PixelSprites.flame, scale: 1.5)
+                        PixelText("\(run)", scale: 1.5, color: Color(hex: 0xFFB13B), shadow: nil)
+                    }
+                }
                 PixelText(score == nil ? "▶" : "✓", scale: 2, color: score == nil ? Pixel.gold : Pixel.green)
             }
             .padding(12)

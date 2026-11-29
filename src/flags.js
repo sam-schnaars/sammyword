@@ -241,3 +241,15 @@ export function buildQuiz(seed, count = FLAG_QUESTIONS) {
   }
   return quiz
 }
+
+// Today's quiz seed, the same for everyone: FNV-1a of "flags-" + the UTC day,
+// exactly like `FlagMatchView.dailySeed` on iOS.
+export function dailySeed(key) {
+  const s = 'flags-' + key
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}

@@ -1,5 +1,6 @@
 import SwiftUI
 import AVKit
+import AVFoundation
 
 /// Scroll Recall: today's 8 reels full-screen. Each plays about 8 seconds and
 /// moves on by itself unless you swipe up first; there's no going back. Then
@@ -13,7 +14,10 @@ struct ReelsView: View {
     @State private var phase: Phase = .intro
     @State private var index = 0
     @State private var players: [Int: AVPlayer] = [:]
-    @State private var muted = true
+    @StateObject private var narrator = Narrator()
+    @State private var dragOffset: CGFloat = 0
+    @State private var sliding = false
+    @State private var pageHeight: CGFloat = 800
     @State private var advanceTask: Task<Void, Never>?
     @State private var q = 0
     @State private var picked: Int?
@@ -75,66 +79,116 @@ struct ReelsView: View {
 
     // MARK: Watching
 
+    /// A vertical feed: the current reel follows your finger as you drag up,
+    /// with the next one already underneath, and snaps through on release.
     private var watching: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            if let player = players[index] {
-                VideoPlayer(player: player)
-                    .allowsHitTesting(false)
-                    .id(index)
-            }
-            if index < reels.count {
-                let reel = reels[index]
-                VStack(spacing: 0) {
-                    HStack(spacing: 4) {
-                        ForEach(0..<reels.count, id: \.self) { i in
-                            Rectangle()
-                                .fill(i <= index ? Color.white : Color.white.opacity(0.25))
-                                .frame(height: 4)
-                        }
-                    }
-                    HStack {
-                        Button { stopAll(); onHome() } label: {
-                            Text("✕").font(.system(size: 18, weight: .bold)).foregroundColor(.white)
-                                .frame(width: 38, height: 38).background(Color.black.opacity(0.5))
-                        }
-                        Spacer()
-                        Button { muted.toggle(); players.values.forEach { $0.isMuted = muted } } label: {
-                            Text(muted ? "🔇" : "🔊").font(.system(size: 18))
-                                .frame(width: 38, height: 38).background(Color.black.opacity(0.5))
-                        }
-                    }
-                    .padding(.top, 8)
-                    MemeText(reel.caption.uppercased())
-                        .padding(.top, 24)
-                        .padding(.horizontal, 12)
-                    Spacer()
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(reel.fact)
-                            .font(Pixel.mono(15, .semibold))
-                            .foregroundColor(.white)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Video: \(reel.credit)")
-                            .font(Pixel.mono(10))
-                            .foregroundColor(Pixel.muted)
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(hex: 0x0A0818).opacity(0.85))
-                    .overlay(Rectangle().stroke(Pixel.gold, lineWidth: 3))
-                    HStack(spacing: 6) {
-                        PixelText("SWIPE UP", scale: 1.8, color: Color.white.opacity(0.8), shadow: nil)
-                        Text("↑").font(.system(size: 16, weight: .black)).foregroundColor(Color.white.opacity(0.8))
-                    }
-                    .padding(.vertical, 14)
+        GeometryReader { geo in
+            let h = geo.size.height
+            ZStack(alignment: .top) {
+                Color.black
+                ForEach([index, index + 1].filter { $0 < reels.count }, id: \.self) { i in
+                    reelPage(i)
+                        .frame(width: geo.size.width, height: h)
+                        .offset(y: (i == index ? 0 : h) + dragOffset)
                 }
-                .padding(.horizontal, 12)
+                chrome
             }
+            .clipped()
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 8)
+                .onChanged { v in
+                    guard !sliding else { return }
+                    dragOffset = min(0, v.translation.height)
+                }
+                .onEnded { v in
+                    guard !sliding else { return }
+                    if v.translation.height < -h * 0.18 || v.predictedEndTranslation.height < -h * 0.4 {
+                        slideOn(height: h)
+                    } else {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { dragOffset = 0 }
+                    }
+                })
+            .onAppear { pageHeight = h }
+            .onChange(of: h) { pageHeight = $0 }
         }
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 20).onEnded { v in
-            if v.translation.height < -50 { advance() }
-        })
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    /// One reel: the clip, and its fact read aloud and shown at the bottom.
+    private func reelPage(_ i: Int) -> some View {
+        let reel = reels[i]
+        return ZStack(alignment: .bottom) {
+            Color.black
+            if let player = players[i] {
+                VideoPlayer(player: player).allowsHitTesting(false)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(reel.fact)
+                    .font(Pixel.mono(17, .bold))
+                    .foregroundColor(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Video: \(reel.credit)")
+                    .font(Pixel.mono(10))
+                    .foregroundColor(Pixel.muted)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(hex: 0x0A0818).opacity(0.85))
+            .overlay(Rectangle().stroke(Pixel.gold, lineWidth: 3))
+            .padding(.horizontal, 12)
+            .padding(.bottom, 64)
+        }
+    }
+
+    /// Progress bars, quit and voice buttons, and the swipe hint.
+    private var chrome: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                ForEach(0..<reels.count, id: \.self) { i in
+                    Rectangle()
+                        .fill(i <= index ? Color.white : Color.white.opacity(0.25))
+                        .frame(height: 4)
+                }
+            }
+            HStack {
+                Button { stopAll(); onHome() } label: {
+                    Text("✕").font(.system(size: 18, weight: .bold)).foregroundColor(.white)
+                        .frame(width: 38, height: 38).background(Color.black.opacity(0.5))
+                }
+                Spacer()
+                Button { narrator.muted.toggle() } label: {
+                    Text(narrator.muted ? "🔇" : "🔊").font(.system(size: 18))
+                        .frame(width: 38, height: 38).background(Color.black.opacity(0.5))
+                }
+            }
+            .padding(.top, 8)
+            Spacer()
+            HStack(spacing: 6) {
+                PixelText("SWIPE UP", scale: 1.8, color: Color.white.opacity(0.8), shadow: nil)
+                Text("↑").font(.system(size: 16, weight: .black)).foregroundColor(Color.white.opacity(0.8))
+            }
+            .padding(.bottom, 22)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+    }
+
+    /// Slide the current reel up and out, then move on.
+    private func slideOn(height: CGFloat) {
+        guard !sliding, phase == .watching else { return }
+        sliding = true
+        narrator.stop()
+        withAnimation(.easeOut(duration: 0.28)) { dragOffset = -height }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 290_000_000)
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) {
+                advance()
+                dragOffset = 0
+            }
+            sliding = false
+        }
     }
 
     // MARK: Quiz
@@ -202,6 +256,7 @@ struct ReelsView: View {
                     NameField()
                     SendButton(title: "SEND TO CHAT", payload: payload, session: session, status: $status)
                 }
+                TodayBoard(game: .reels)
             }
             .padding(18)
         }
@@ -230,18 +285,20 @@ struct ReelsView: View {
         guard i < reels.count, players[i] == nil else { return }
         let reel = reels[i]
         let player = AVPlayer(url: reel.src)
-        player.isMuted = muted
+        player.isMuted = true   // the narrator does the talking
         player.seek(to: CMTime(seconds: reel.start, preferredTimescale: 600),
                     toleranceBefore: .zero, toleranceAfter: CMTime(seconds: 0.5, preferredTimescale: 600))
         players[i] = player
     }
 
-    /// Play reel `i` and move on `Reels.seconds` after it actually starts
-    /// playing, so a slow load doesn't eat into the reel. If it hasn't started
+    /// Play reel `i` and read its fact aloud. It moves on `Reels.seconds`
+    /// after the clip actually starts (so a slow load doesn't eat into it),
+    /// and never before the fact has been read. If the clip hasn't started
     /// within 6 seconds, the countdown starts anyway.
     private func play(_ i: Int) {
         let player = players[i]
         player?.play()
+        narrator.speak(reels[i].fact)
         advanceTask?.cancel()
         advanceTask = Task { @MainActor in
             var waited = 0.0
@@ -249,8 +306,13 @@ struct ReelsView: View {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 waited += 0.2
             }
-            try? await Task.sleep(nanoseconds: UInt64(Reels.seconds * 1_000_000_000))
-            if !Task.isCancelled, phase == .watching, index == i { advance() }
+            var shown = 0.0
+            while !Task.isCancelled, shown < 20, shown < Reels.seconds || narrator.speaking {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                shown += 0.2
+            }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if !Task.isCancelled, phase == .watching, index == i { slideOn(height: pageHeight) }
         }
     }
 
@@ -290,8 +352,55 @@ struct ReelsView: View {
     }
 
     private func stopAll() {
+        narrator.stop()
         advanceTask?.cancel()
         players.values.forEach { $0.pause() }
         players = [:]
+    }
+}
+
+/// Reads each reel's fact aloud in a robot-ish voice (Fred where the device
+/// has it, otherwise a lowered standard voice). Plays even with the silent
+/// switch on, like other video feeds, and ducks nothing else.
+final class Narrator: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    @Published var muted = false { didSet { if muted { stop() } } }
+    @Published private(set) var speaking = false
+    private let synth = AVSpeechSynthesizer()
+
+    private static let voice: AVSpeechSynthesisVoice? = {
+        let all = AVSpeechSynthesisVoice.speechVoices()
+        return all.first { $0.name == "Fred" } ?? AVSpeechSynthesisVoice(language: "en-US")
+    }()
+
+    override init() {
+        super.init()
+        synth.delegate = self
+    }
+
+    func speak(_ text: String) {
+        stop()
+        guard !muted else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        let u = AVSpeechUtterance(string: text)
+        u.voice = Self.voice
+        let isFred = Self.voice?.name == "Fred"
+        u.pitchMultiplier = isFred ? 1 : 0.7
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
+        speaking = true
+        synth.speak(u)
+    }
+
+    func stop() {
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        speaking = false
+    }
+
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
+        DispatchQueue.main.async { self.speaking = false }
+    }
+
+    func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
+        DispatchQueue.main.async { self.speaking = false }
     }
 }

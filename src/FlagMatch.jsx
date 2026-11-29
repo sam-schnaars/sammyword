@@ -4,8 +4,11 @@ import {
   FLAG_ROUND_SECONDS,
   POINTS_PER_CORRECT,
   buildQuiz,
+  dailySeed,
 } from './flags.js'
 import { buildFlagChallengeUrl, saveName } from './share.js'
+import DailyBoard from './Leaderboard.jsx'
+import { played, record, utcKey } from './dailyStore.js'
 
 const pad4 = (n) => String(n).padStart(4, '0')
 const fmtTime = (s) =>
@@ -23,7 +26,15 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
   const [picked, setPicked] = useState(null) // chosen option index, or null
   const [timeLeft, setTimeLeft] = useState(FLAG_ROUND_SECONDS)
   const [shareMsg, setShareMsg] = useState('')
+  const [daily, setDaily] = useState(null) // today's UTC key when playing the daily quiz
+  const [firstToday, setFirstToday] = useState(false)
   const advanceRef = useRef(null)
+  const doneToday = played('f')
+
+  // The daily quiz counts toward the streak; its first round goes to the board.
+  useEffect(() => {
+    if (phase === 'over' && daily) setFirstToday(record('f', `${correct}/${quiz.length}`))
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Countdown — ends the round at zero.
   useEffect(() => {
@@ -39,7 +50,15 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
   // Clear any pending "advance to next question" timer on unmount.
   useEffect(() => () => clearTimeout(advanceRef.current), [])
 
-  function start(useSeed) {
+  // Today's quiz (same flags for everyone, once a day), or a random practice one.
+  function startDaily() {
+    const key = utcKey()
+    setDaily(key)
+    start(dailySeed(key), true)
+  }
+
+  function start(useSeed, isDaily = false) {
+    if (!isDaily) setDaily(null)
     const s = useSeed ?? Math.floor(Math.random() * 1e9)
     setSeed(s)
     setQuiz(buildQuiz(s, FLAG_QUESTIONS))
@@ -111,13 +130,23 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
             <>
               <h1>Flag Match</h1>
               <p>
-                Match each flag to its country before the timer runs out.
+                Today's {FLAG_QUESTIONS} flags, the same for everyone. Match each one to its country before the
+                timer runs out.
                 <br />
                 +{POINTS_PER_CORRECT} for each correct answer.
               </p>
-              <button className="btn-start" onClick={() => start()}>
-                Play
-              </button>
+              {doneToday ? (
+                <>
+                  <p className="streak-line">✓ Today: {doneToday}</p>
+                  <button className="btn-start" onClick={() => start()}>
+                    Practice
+                  </button>
+                </>
+              ) : (
+                <button className="btn-start" onClick={startDaily}>
+                  Play today's flags
+                </button>
+              )}
             </>
           )}
         </div>
@@ -155,7 +184,7 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
             </>
           )}
           <p>
-            {correct} of {quiz.length} correct
+            {correct} of {quiz.length} correct{daily ? '' : ' (practice)'}
           </p>
           <input
             className="name-input"
@@ -168,8 +197,20 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
             {challenge ? 'Challenge them back' : 'Challenge a friend'}
           </button>
           {shareMsg && <p className="share-msg">{shareMsg}</p>}
+          {!challenge && (
+            <DailyBoard
+              game="f"
+              store="f"
+              day={daily || utcKey()}
+              score={correct}
+              bonus={timeLeft}
+              post={Boolean(daily) && firstToday}
+              name={name}
+              format={(n, b) => `${n}/${FLAG_QUESTIONS}${b ? ` · ${b}s` : ''}`}
+            />
+          )}
           <button className="btn-start" onClick={() => start()}>
-            Play Again
+            Practice
           </button>
           <button className="btn-link" onClick={onHome}>
             Back to modes

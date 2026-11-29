@@ -64,6 +64,7 @@ struct HostedGameScreen: View {
             PixelSprite(art: game.sprite, scale: 2)
             PixelText(game.title, scale: 2)
             Spacer(minLength: 4)
+            if result != nil { BoardButton(game: game) }
             if let result {
                 Button(action: share) {
                     Text(sent ? "Sent ✓" : "Send \(result.scoreText)")

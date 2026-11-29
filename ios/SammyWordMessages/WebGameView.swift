@@ -48,6 +48,7 @@ struct WebGameView: View {
                     PixelText(game.title, scale: 2)
                 }
                 Spacer(minLength: 4)
+                if result != nil { BoardButton(game: game) }
                 if let result {
                     Button { deliver(result) } label: {
                         Text(pillText(result))

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { REEL_SECONDS, reelDay, setFor, quizFor, savedScore, saveScore } from './reels.js'
 import './reels.css'
+import DailyBoard from './Leaderboard.jsx'
+import { record } from './dailyStore.js'
+import { loadName } from './share.js'
 
 // Scroll Recall: watch today's 8 reels (each moves on after REEL_SECONDS
 // unless you swipe up first, no going back), then answer 5 questions.
@@ -10,11 +13,12 @@ export default function Reels({ onHome }) {
   const quiz = useMemo(() => quizFor(day), [day])
   const [phase, setPhase] = useState(savedScore(day) != null ? 'done' : 'intro') // intro | watch | quiz | done
   const [index, setIndex] = useState(0)
-  const [muted, setMuted] = useState(true)
+  const [muted, setMuted] = useState(false) // the narrator's voice
   const [q, setQ] = useState(0)
   const [picked, setPicked] = useState(null)
   const [answers, setAnswers] = useState([])
   const [copied, setCopied] = useState(false)
+  const [firstToday, setFirstToday] = useState(false)
 
   const score = phase === 'done' && answers.length === 0 ? savedScore(day) : answers.filter(Boolean).length
 
@@ -33,6 +37,7 @@ export default function Reels({ onHome }) {
       setPicked(null)
       if (q + 1 >= quiz.length) {
         saveScore(day, all.filter(Boolean).length)
+        setFirstToday(record('r', `${all.filter(Boolean).length}/${quiz.length}`))
         setPhase('done')
       } else setQ(q + 1)
     }, 900)
@@ -74,7 +79,7 @@ export default function Reels({ onHome }) {
           <>
             <p className="reels-lede">
               {set.reels.length} short reels, about {REEL_SECONDS} seconds each. Swipe up to skip ahead, or wait and
-              they move on by themselves. There's no going back. Then {quiz.length} questions about what you saw.
+              they move on once the fact has been read out. There's no going back. Then {quiz.length} questions about what you saw.
             </p>
             <button className="reels-go" onClick={() => setPhase('watch')}>▶ Start scrolling</button>
             <p className="reels-credit">Footage: NASA (public domain).</p>
@@ -108,6 +113,15 @@ export default function Reels({ onHome }) {
             </p>
             {answers.length > 0 && <p className="reels-row">{answers.map((a) => (a ? '🟩' : '🟥')).join('')}</p>}
             <p className="reels-lede">New reels tomorrow.</p>
+            <DailyBoard
+              game="r"
+              store="r"
+              day={String(day)}
+              score={score}
+              post={firstToday}
+              name={loadName()}
+              format={(n) => `${n}/${quiz.length}`}
+            />
             {answers.length > 0 && <button className="reels-go" onClick={share}>{copied ? 'Copied!' : 'Share'}</button>}
           </div>
         )}
@@ -121,12 +135,42 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
   const touchY = useRef(null)
   const done = useRef(false)
   const [started, setStarted] = useState(false)
+  const [waited, setWaited] = useState(false) // REEL_SECONDS have passed
+  const [spoken, setSpoken] = useState(muted) // the fact has been read aloud
+  const [dy, setDy] = useState(0) // drag offset, px (negative = up)
+  const [leaving, setLeaving] = useState(false)
 
+  // Slide up and out, then move on.
   const advance = () => {
     if (done.current) return
     done.current = true
-    onNext()
+    window.speechSynthesis?.cancel()
+    setLeaving(true)
+    setTimeout(onNext, 280)
   }
+
+  // Read the fact aloud in a robot-ish voice (Fred where the browser has it).
+  useEffect(() => {
+    if (muted || !window.speechSynthesis) {
+      setSpoken(true)
+      return
+    }
+    setSpoken(false)
+    const u = new SpeechSynthesisUtterance(reel.fact)
+    const voices = window.speechSynthesis.getVoices()
+    const fred = voices.find((v) => v.name === 'Fred')
+    u.voice = fred || voices.find((v) => v.lang === 'en-US') || null
+    u.pitch = fred ? 1 : 0.6
+    u.rate = 1.05
+    u.onend = u.onerror = () => setSpoken(true)
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(u)
+    const safety = setTimeout(() => setSpoken(true), 15000)
+    return () => {
+      clearTimeout(safety)
+      window.speechSynthesis.cancel()
+    }
+  }, [muted, reel.fact])
 
   // Count down REEL_SECONDS once the clip is actually playing, so a slow load
   // doesn't eat into the reel. If it hasn't started within 6 s, start anyway.
@@ -136,10 +180,16 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
   }, [])
   useEffect(() => {
     if (!started) return
-    const t = setTimeout(advance, REEL_SECONDS * 1000)
+    const t = setTimeout(() => setWaited(true), REEL_SECONDS * 1000)
+    return () => clearTimeout(t)
+  }, [started])
+  // Move on once the time is up and the fact has been read.
+  useEffect(() => {
+    if (!waited || !spoken) return
+    const t = setTimeout(advance, 500)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started])
+  }, [waited, spoken])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -150,38 +200,59 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.muted = muted
-  }, [muted])
+  const offset = leaving ? '-100%' : `${dy}px`
+  const moving = leaving || touchY.current == null ? 'transform 0.28s ease-out' : 'none'
 
   return (
     <div
       className="reel"
       onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
-      onTouchEnd={(e) => {
-        if (touchY.current != null && touchY.current - e.changedTouches[0].clientY > 50) advance()
+      onTouchMove={(e) => {
+        if (touchY.current == null || leaving) return
+        setDy(Math.min(0, e.touches[0].clientY - touchY.current))
+      }}
+      onTouchEnd={() => {
+        const h = window.innerHeight
         touchY.current = null
+        if (dy < -h * 0.18) advance()
+        else setDy(0)
       }}
       onWheel={(e) => e.deltaY > 40 && advance()}
     >
-      <video
-        ref={videoRef}
-        className="reel-video"
-        src={`${reel.src}#t=${reel.start}`}
-        autoPlay
-        muted={muted}
-        playsInline
-        loop
-        onPlaying={() => setStarted(true)}
-        onLoadedMetadata={(e) => {
-          if (e.currentTarget.currentTime < reel.start - 0.5) e.currentTarget.currentTime = reel.start
-        }}
-        onTimeUpdate={(e) => {
-          // Loop just the 8-second window.
-          if (e.currentTarget.currentTime > reel.start + REEL_SECONDS + 1) e.currentTarget.currentTime = reel.start
-        }}
-      />
-      {upNext && <video className="reel-preload" src={`${upNext.src}#t=${upNext.start}`} preload="auto" muted />}
+      <div className="reel-page" style={{ transform: `translateY(${offset})`, transition: moving }}>
+        <video
+          ref={videoRef}
+          className="reel-video"
+          src={`${reel.src}#t=${reel.start}`}
+          autoPlay
+          muted
+          playsInline
+          loop
+          onPlaying={() => setStarted(true)}
+          onLoadedMetadata={(e) => {
+            if (e.currentTarget.currentTime < reel.start - 0.5) e.currentTarget.currentTime = reel.start
+          }}
+          onTimeUpdate={(e) => {
+            // Loop just this reel's window.
+            if (e.currentTarget.currentTime > reel.start + REEL_SECONDS + 6) e.currentTarget.currentTime = reel.start
+          }}
+        />
+        <div className="reel-fact">
+          <p>{reel.fact}</p>
+          <span>Video: {reel.credit}</span>
+        </div>
+      </div>
+      {upNext && (
+        <div
+          className="reel-page next"
+          style={{ transform: `translateY(calc(100% + ${leaving ? '-100%' : `${dy}px`}))`, transition: moving }}
+        >
+          <video className="reel-video" src={`${upNext.src}#t=${upNext.start}`} preload="auto" muted playsInline />
+          <div className="reel-fact">
+            <p>{upNext.fact}</p>
+          </div>
+        </div>
+      )}
 
       <div className="reel-top">
         <div className="reel-bars">
@@ -195,14 +266,8 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
         </div>
         <div className="reel-tools">
           <button onClick={onHome} aria-label="Quit">✕</button>
-          <button onClick={onMute} aria-label={muted ? 'Sound on' : 'Sound off'}>{muted ? '🔇' : '🔊'}</button>
+          <button onClick={onMute} aria-label={muted ? 'Voice on' : 'Voice off'}>{muted ? '🔇' : '🔊'}</button>
         </div>
-      </div>
-
-      <p className="reel-caption">{reel.caption}</p>
-      <div className="reel-fact">
-        <p>{reel.fact}</p>
-        <span>Video: {reel.credit}</span>
       </div>
       <button className="reel-skip" onClick={advance}>Swipe up ↑</button>
     </div>

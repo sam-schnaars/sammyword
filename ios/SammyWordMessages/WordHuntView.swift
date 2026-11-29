@@ -159,6 +159,7 @@ struct WordHuntView: View {
                 }
                 NameField()
                 SendButton(title: "SEND TO CHAT", payload: payload, session: session, status: $status)
+                TodayBoard(game: .wordHunt)
                 PixelActionButton(title: "PRACTICE", palette: Pixel.row, scale: 2) { startPractice() }
             }
             .padding(18)
