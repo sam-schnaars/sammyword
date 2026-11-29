@@ -7,10 +7,10 @@
 // Windows/Chrome by default, but do on iOS, macOS, and Android.
 
 export const FLAG_ROUND_SECONDS = 60
-export const FLAG_QUESTIONS = 5
+export const FLAG_QUESTIONS = 12
 export const POINTS_PER_CORRECT = 100
 
-// The quiz ramps up: flag 1 comes from tier 1 (flags everyone knows), flag 5
+// The quiz ramps up: flag 1 comes from tier 1 (flags everyone knows), flag 12
 // from tier 5 (obscure), and from flag 3 on, the wrong answers include
 // look-alike flags (Chad vs Romania, Monaco vs Indonesia). Tiers are by how
 // familiar the flag is, not population. The list and the algorithm must stay

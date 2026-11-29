@@ -21,6 +21,55 @@ final class GameSession: ObservableObject {
     /// The tapped bubble was sent from this device (e.g. your own caption).
     @Published var incomingIsMine = false
 
+    /// This chat, as this device knows it (the conversation's local participant
+    /// id); nil outside Messages. Keys the friend streak.
+    @Published var chatKey: String?
+
+    /// The streak shared with the friend(s) in this chat, once loaded.
+    @Published var friendStreak: FriendStreak?
+
+    var friendName: String? { chatKey.flatMap { FriendStreaks.friendName(chat: $0) } }
+
+    /// Reload this chat's streak.
+    func refreshFriendStreak() {
+        guard let chat = chatKey else { friendStreak = nil; return }
+        Task { @MainActor in
+            let s = await FriendStreaks.fetch(chat: chat)
+            if chatKey == chat { friendStreak = s }
+        }
+    }
+
+    /// A friend's bubble: take on the chat's shared token and their name.
+    func noteFriendBubble(_ payload: ScorePayload) {
+        guard let chat = chatKey else { return }
+        if let name = payload.senderName, !name.isEmpty { FriendStreaks.setFriendName(name, chat: chat) }
+        if let token = payload.pairToken, FriendStreaks.adopt(token, chat: chat),
+           FriendStreaks.lastPlayed(chat: chat) == Daily.number() {
+            // Switched tokens after already playing today: count today there too.
+            Task { @MainActor in
+                friendStreak = await FriendStreaks.played(chat: chat)
+            }
+        }
+    }
+
+    /// A daily result about to go into this chat carries the chat's token and
+    /// the streak it makes, so the friend's phone can join in and show it.
+    func stampForChat(_ payload: ScorePayload) -> ScorePayload {
+        guard let chat = chatKey, payload.day != nil else { return payload }
+        var p = payload
+        p.pairToken = FriendStreaks.token(chat: chat)
+        p.pairStreak = friendStreak?.afterMyRound
+        return p
+    }
+
+    /// A daily result went into this chat: count today toward the streak.
+    func didSendToChat(_ payload: ScorePayload) {
+        guard let chat = chatKey, payload.day != nil else { return }
+        Task { @MainActor in
+            if let s = await FriendStreaks.played(chat: chat), chatKey == chat { friendStreak = s }
+        }
+    }
+
     /// Which game to jump into on expand; `ExpandedView` consumes it on appear.
     var launchMode: Game?
 

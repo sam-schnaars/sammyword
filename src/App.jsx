@@ -634,7 +634,7 @@ function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels }) {
       )}
       <div className="mode-list">
         {tile('🔤', 'Word Hunt', 'Trace letters on a board to find as many words as you can', onWordHunt, 'w', !ready)}
-        {tile('🚩', 'Flag Match', "Today's 5 flags: match each one to its country against the clock", onFlags, 'f')}
+        {tile('🚩', 'Flag Match', "Today's 12 flags: match each one to its country against the clock", onFlags, 'f')}
         {tile('💎', 'Deep Cut', 'Name something — the more obscure your answer, the more it scores', onDeep)}
         {tile('📱', 'Scroll Recall', "Scroll today's 8 space reels, then see how much you remember", onReels, 'r')}
       </div>

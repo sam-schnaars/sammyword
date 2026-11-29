@@ -132,9 +132,9 @@ struct ContentView: View {
     }
 
     #if HOSTED_EMBED
-    static let webNote = "Word Hunt, Flag Match, Caption the Meme and Scroll Recall are Sammy Word's own. The other daily games are made by their own creators and open in an in-app browser. Sammy Word isn't affiliated with them."
+    static let webNote = "Word Hunt, Flag Match, Caption the Art and Scroll Recall are Sammy Word's own. The other daily games are made by their own creators and open in an in-app browser. Sammy Word isn't affiliated with them."
     #else
-    static let webNote = "Word Hunt, Flag Match, Caption the Meme and Scroll Recall are Sammy Word's own. The other daily games are made by their own creators: Magnitudle and 100 of Us play here with their permission (and their ads), and the others open on their websites. Sammy Word isn't affiliated with them."
+    static let webNote = "Word Hunt, Flag Match, Caption the Art and Scroll Recall are Sammy Word's own. The other daily games are made by their own creators: Magnitudle and 100 of Us play here with their permission (and their ads), and the others open on their websites. Sammy Word isn't affiliated with them."
     #endif
 
     private func step(_ n: Int, _ text: String) -> some View {

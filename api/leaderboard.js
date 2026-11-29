@@ -29,7 +29,7 @@ import { isBlocked, serverDay, tidy } from './captions.js'
 export const GAMES = {
   wh: { title: 'Word Hunt · Map of the Day', max: 999999, day: 'date' }, // web (heart board)
   w: { title: 'Word Hunt', max: 99999, day: 'date' }, // iOS daily 4×4
-  f: { title: 'Flag Match', max: 5, day: 'date', bonusMax: 60 }, // flags right; bonus = seconds left
+  f: { title: 'Flag Match', max: 12, day: 'date', bonusMax: 60 }, // flags right; bonus = seconds left
   r: { title: 'Scroll Recall', max: 5, day: 'number' },
   k: { title: 'Krillion', max: 999999, day: 'site' },
   m: { title: 'Magnitudle', max: 100, day: 'site' },

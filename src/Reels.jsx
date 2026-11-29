@@ -139,6 +139,10 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
   const [spoken, setSpoken] = useState(muted) // the fact has been read aloud
   const [dy, setDy] = useState(0) // drag offset, px (negative = up)
   const [leaving, setLeaving] = useState(false)
+  const [fast, setFast] = useState(false) // held down: 2×
+  const holdTimer = useRef(null)
+  const fastRef = useRef(false)
+  fastRef.current = fast
 
   // Slide up and out, then move on.
   const advance = () => {
@@ -178,11 +182,32 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
     const t = setTimeout(() => setStarted(true), 6000)
     return () => clearTimeout(t)
   }, [])
+  // The clock runs at 2× while a finger is held on the reel.
   useEffect(() => {
     if (!started) return
-    const t = setTimeout(() => setWaited(true), REEL_SECONDS * 1000)
-    return () => clearTimeout(t)
+    let shown = 0
+    const t = setInterval(() => {
+      shown += fastRef.current ? 0.4 : 0.2
+      if (shown >= REEL_SECONDS) {
+        clearInterval(t)
+        setWaited(true)
+      }
+    }, 200)
+    return () => clearInterval(t)
   }, [started])
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = fast ? 2 : 1
+  }, [fast])
+
+  const holdStart = () => {
+    clearTimeout(holdTimer.current)
+    holdTimer.current = setTimeout(() => setFast(true), 250)
+  }
+  const holdEnd = () => {
+    clearTimeout(holdTimer.current)
+    setFast(false)
+  }
   // Move on once the time is up and the fact has been read.
   useEffect(() => {
     if (!waited || !spoken) return
@@ -206,18 +231,28 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
   return (
     <div
       className="reel"
-      onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
+      onTouchStart={(e) => {
+        touchY.current = e.touches[0].clientY
+        holdStart()
+      }}
       onTouchMove={(e) => {
         if (touchY.current == null || leaving) return
-        setDy(Math.min(0, e.touches[0].clientY - touchY.current))
+        const d = e.touches[0].clientY - touchY.current
+        if (Math.abs(d) > 12) holdEnd()
+        setDy(Math.min(0, d))
       }}
       onTouchEnd={() => {
+        holdEnd()
         const h = window.innerHeight
         touchY.current = null
         if (dy < -h * 0.18) advance()
         else setDy(0)
       }}
       onWheel={(e) => e.deltaY > 40 && advance()}
+      onMouseDown={holdStart}
+      onMouseUp={holdEnd}
+      onMouseLeave={holdEnd}
+      onContextMenu={(e) => e.preventDefault()}
     >
       <div className="reel-page" style={{ transform: `translateY(${offset})`, transition: moving }}>
         <video
@@ -269,7 +304,8 @@ function ReelPlayer({ reel, upNext, index, count, muted, onMute, onNext, onHome 
           <button onClick={onMute} aria-label={muted ? 'Voice on' : 'Voice off'}>{muted ? '🔇' : '🔊'}</button>
         </div>
       </div>
-      <button className="reel-skip" onClick={advance}>Swipe up ↑</button>
+      {fast && <div className="reel-fast">2× ▶▶</div>}
+      <button className="reel-skip" onClick={advance}>{fast ? 'Let go for 1×' : 'Swipe up ↑ · hold for 2×'}</button>
     </div>
   )
 }
