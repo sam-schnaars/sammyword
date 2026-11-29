@@ -9,14 +9,27 @@ import SwiftUI
 struct SammyWordPreviewApp: App {
     @StateObject private var session: GameSession = {
         let s = GameSession()
-        s.presentation = .expanded
+        s.presentation = SammyWordPreviewApp.compact ? .compact : .expanded
         return s
     }()
 
+    /// Launch with `-compact` to see the keyboard-height picker.
+    private static var compact: Bool { ProcessInfo.processInfo.arguments.contains("-compact") }
+    private var compact: Bool { Self.compact }
+
     var body: some Scene {
         WindowGroup {
-            RootView(session: session)
+            if compact {
+                VStack(spacing: 0) {
+                    Color(white: 0.12).overlay(Text("Messages").foregroundColor(.gray))
+                    RootView(session: session).frame(height: 300)
+                }
+                .ignoresSafeArea(edges: .bottom)
                 .preferredColorScheme(.dark)
+            } else {
+                RootView(session: session)
+                    .preferredColorScheme(.dark)
+            }
         }
     }
 }

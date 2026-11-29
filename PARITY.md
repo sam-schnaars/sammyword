@@ -24,12 +24,13 @@ on each side. This file is the contract that keeps them in sync.
 | Dictionary + board solver (curated ~57k common-word list) | `board.js` (`buildTrie`/`solveBoard`), `public/words.txt` | `WordDictionary.swift`, `Resources/words.txt` | ✅ both |
 | Length-scaled haptics | `App.jsx` (`hapticForWord`) | `Haptics.swift` | ✅ both |
 | Challenge a friend (Word Hunt, both players' words, head-to-head results) | `share.js`, `App.jsx` (`Compare`/`ScoreDuel`) | `FriendBanner` + score bubble (`g=w`, `ks` score, `kd` day, `kr` best 3 words) | ⚠️ iOS shows score to beat, not both word lists |
-| Map of the Day + per-day best + global leaderboard | `board.js`, `share.js`, `api/leaderboard.js`, `src/leaderboard.js`, `App.jsx` | — | 🌐 web only |
-| Flag Match (timed flag→country quiz, 5 flags, 60 s, getting harder: flag N from familiarity tier N of 5, look-alike wrong answers from flag 3) + challenge | `flags.js`, `FlagMatch.jsx`, `share.js` (`#f=`) | `FlagMatchView.swift`, `FlagMatchGame.swift`, `Flags.swift` (daily seed `hashStr("flags-"+UTC day)`; bubble `g=f`, `ks` = flags right) | ✅ both |
+| Daily leaderboards (one board per game per day; first round of the day counts; top 10, your rank, how many played; ties share a rank; Flag Match ties broken by seconds left; 100 of Us lower wins; names filtered with the caption blocklist; hold/⚑ to report, 3 reports hide a name) | `api/leaderboard.js`, `src/leaderboard.js`, `src/Leaderboard.jsx` (Word Hunt Map of the Day `wh`, Flag Match `f`, Scroll Recall `r`) | `Leaderboard.swift` (`LeaderboardAPI`, `LeaderboardPanel`, `TodayBoard`, `BoardButton`), posted from `DailyStore.record` (Word Hunt `w`, Flag Match `f`, Scroll Recall `r`, Krillion `k`, Magnitudle `m`, 100 of Us `h`, Eraly `e`) | ⚠️ see gaps |
+| Streaks (days in a row you finished any daily game, plus one per game) | `src/dailyStore.js` (`streak`, `anyStreak`), `App.jsx` (`ModeSelect`), `Leaderboard.jsx` (streak line) | `DailyStore.swift` (`streak`, `anyStreak`), `RootView.swift` (home + rows + compact bar), `Leaderboard.swift` (`StreakLine`) | ✅ both |
+| Flag Match (daily quiz the same for everyone, then practice rounds; timed flag→country quiz, 5 flags, 60 s, getting harder: flag N from familiarity tier N of 5, look-alike wrong answers from flag 3) + challenge | `flags.js`, `FlagMatch.jsx`, `share.js` (`#f=`) | `FlagMatchView.swift`, `FlagMatchGame.swift`, `Flags.swift` (daily seed `hashStr("flags-"+UTC day)`; bubble `g=f`, `ks` = flags right) | ✅ both |
 | Deep Cut (rare-answer trivia) + challenge | `deepcut.js`, `DeepCut.jsx`, `src/deepcut.json`, `share.js` (`#d=`) | — | 🌐 web only |
 | Daily Sammy prototype (one prompt a day, niche answers score more; community games below, Magnitudle card with ad slot) | own page `/mobile/daily/`: `daily/index.html`, `src/daily/` | — | 🌐 web only (prototype) |
 | Caption the Meme (daily: one public-domain picture a day (paintings, NASA photos) from `api/_memes.js`, loaded from Wikimedia Commons, same for everyone; write a caption, friends reply with theirs). Replaced Doodle on 2026-11-26 | — | `Caption.swift` (pixel-art stand-ins while loading), `CaptionView.swift`, `CaptionsAPI.swift`, `MemeImages.swift` (template = server's `memeFor(day)`; bubble `g=c`, `kd` day, `ct` caption; no score). Shared board: submit (name optional), then see everyone's captions and vote once, not for your own; served by `api/captions.js` | ⚠️ iOS only |
-| Scroll Recall (daily: 8 NASA public-domain reels ~8 s each, auto-advance or swipe up, no going back, then 5 questions; score to chat) | `Reels.jsx`, `reels.js`, `src/reels.json` | `ReelsView.swift`, `Reels.swift`, `Resources/reels.json` (bubble `g=r`, `ks` = right of 5, `kr` = 1/0 per question) | ✅ both |
+| Scroll Recall (daily: 8 NASA public-domain reels; each fact is read aloud by a robot-ish voice (Fred where available) and shown at the bottom, no meme captions; a reel moves on after ~8 s and once its fact is read, or drag it up (it follows your finger, the next reel underneath); no going back; then 5 questions; score to chat) | `Reels.jsx`, `reels.js`, `src/reels.json` | `ReelsView.swift` (`Narrator`), `Reels.swift`, `Resources/reels.json` (bubble `g=r`, `ks` = right of 5, `kr` = 1/0 per question) | ✅ both |
 | Pixel-art look (8-bit dusk sky, square bevelled boxes, pixel display font) | `pixel.css` (Silkscreen + Space Mono fonts) | `PixelArt.swift` (5×7 bitmap font, sprites) | ✅ both |
 | Mode picker | `App.jsx` (`ModeSelect`: Word Hunt / Flag Match / Deep Cut) | `RootView.swift` (`GameMenu`: Our games + More daily games; compact bar scrolls all games) | ⚠️ different game lists |
 | Game of the day home (one featured game a day in turn, day number, played-today ticks, streak) | — | `RootView.swift` (`GameMenu`), `DailyStore.swift` (`Daily.rotation`) | ⚠️ iOS only |
@@ -80,8 +81,16 @@ on each side. This file is the contract that keeps them in sync.
 - **Game of the day (iOS only).** Day 1 = 2026-11-18, local calendar; ticks
   for games finished today and a streak of days the featured game was
   finished (kept on the device, ~60 days). The web keeps its mode picker.
-- **Leaderboard backend URL.** Web calls the same-origin `/api/leaderboard`
-  (served by `api/leaderboard.js` on Vercel). iOS has no leaderboard.
+- **Leaderboards (2026-11-29).** Both call `api/leaderboard.js` (web same-origin,
+  iOS `https://sammyword.vercel.app`). Boards are shared where the puzzle is
+  the same: Flag Match (`f`, UTC date) and Scroll Recall (`r`, day number).
+  Word Hunt is split because the boards differ: the web's Map of the Day is the
+  heart shape (`wh`), iOS plays the classic 4×4 (`w`). The creators' games
+  (`k/m/h/e`) are iOS-only and keyed by the site's own puzzle number, so a
+  score typed in without its share text has no board. Deep Cut (web) and
+  Caption the Meme (iOS, has its vote board) have no daily leaderboard.
+- **Compact picker (iOS only).** The Messages bar shows all 8 games in a
+  4×2 grid with the streak; the web has no compact mode.
 - **Redesign concepts (web only, temporary).** `concepts/` holds three playable
   pixel-art prototypes of the rare-answer game (Motherlode, Liftoff, Quill Duel)
   served at `/mobile/concepts/`. They are exploration, not shipped modes, and are
