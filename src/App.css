@@ -1442,3 +1442,11 @@
   font-weight: 600;
   color: #8a7aa0;
 }
+
+/* Daily leaderboards and streaks (Leaderboard.jsx) */
+.streak-line { color: #ffb13b; font-weight: 700; text-align: center; margin: 6px 0; }
+.lb-count { font-size: 0.8em; opacity: 0.7; }
+.lb-report { background: none; border: 0; color: inherit; opacity: 0.45; cursor: pointer; padding: 0 0 0 6px; font-size: 12px; }
+.lb-report:hover { opacity: 1; }
+.lb-note.small { font-size: 11px; opacity: 0.7; }
+.mode-streak { margin-left: auto; color: #ffb13b; font-weight: 700; white-space: nowrap; align-self: center; }

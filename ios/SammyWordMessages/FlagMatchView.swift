@@ -129,6 +129,7 @@ struct FlagMatchView: View {
                 }
                 NameField()
                 SendButton(title: "SEND TO CHAT", payload: payload, session: session, status: $status)
+                TodayBoard(game: .flagMatch)
                 PixelActionButton(title: "PRACTICE", palette: Pixel.row, scale: 2) { start(practice: true) }
             }
             .padding(18)
@@ -151,7 +152,7 @@ struct FlagMatchView: View {
     private func finish() {
         phase = .over
         guard !practice else { return }
-        DailyStore.record(payload)
+        DailyStore.record(payload, bonus: game.timeRemaining)
         Delivery.send(payload, session: session, status: $status)
     }
 }

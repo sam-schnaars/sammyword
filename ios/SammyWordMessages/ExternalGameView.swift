@@ -28,6 +28,7 @@ struct ExternalGameView: View {
                         if let site = game.site { session.openURL(site) }
                     }
                     report
+                    TodayBoard(game: game)
                 }
                 .padding(18)
             }
@@ -193,6 +194,7 @@ struct InAppGameView: View {
                     .frame(maxWidth: .infinity)
                     .pixelBox(Pixel.panel, step: 4)
                     PixelActionButton(title: "▶ PLAY IN SAMMY WORD") { session.openURL(game.appLink) }
+                    TodayBoard(game: game)
                 }
                 .padding(18)
             }

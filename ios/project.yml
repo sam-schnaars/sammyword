@@ -36,6 +36,7 @@ targets:
       - SammyWordMessages/WebGamePage.swift
       - SammyWordMessages/ScoreImageRenderer.swift
       - SammyWordMessages/MemeImages.swift
+      - SammyWordMessages/Leaderboard.swift
     settings:
       base:
         INFOPLIST_FILE: SammyWord/Info.plist

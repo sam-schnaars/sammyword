@@ -24,7 +24,8 @@ import {
   readFlagChallengeFromUrl,
   saveName,
 } from './share.js'
-import { fetchLeaderboard, submitScore } from './leaderboard.js'
+import DailyBoard from './Leaderboard.jsx'
+import { anyStreak, record as recordPlayed, streak } from './dailyStore.js'
 import FlagMatch from './FlagMatch.jsx'
 import DeepCut from './DeepCut.jsx'
 import Reels from './Reels.jsx'
@@ -77,10 +78,14 @@ export default function App() {
   const [flagChallenge, setFlagChallenge] = useState(() => readFlagChallengeFromUrl())
   const [deepChallenge, setDeepChallenge] = useState(() => readDeepChallengeFromUrl())
   const [name, setName] = useState(() => loadName())
+  useEffect(() => {
+    saveName((name || '').trim())
+  }, [name])
   const [shareMsg, setShareMsg] = useState('')
 
   // Map of the Day: the day key of the current daily round (null for others).
   const [dailyDate, setDailyDate] = useState(null)
+  const [firstToday, setFirstToday] = useState(false)
 
   const svgRef = useRef(null)
   const tileRefs = useRef([])
@@ -99,6 +104,12 @@ export default function App() {
     () => (dictionary && dictionary.size ? buildTrie(dictionary) : null),
     [dictionary],
   )
+
+  // A finished Map of the Day counts toward streaks; only the day's first
+  // round goes to the leaderboard.
+  useEffect(() => {
+    if (phase === 'over' && dailyDate && !challenge) setFirstToday(recordPlayed('w', score))
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (phase !== 'playing') return
@@ -358,6 +369,7 @@ export default function App() {
             shareMsg={shareMsg}
             onNew={goHome}
             dailyDate={dailyDate}
+            firstToday={firstToday}
           />
         ) : (
           <Result
@@ -597,47 +609,34 @@ function NameRow({ name, setName }) {
 
 // The home screen: pick which game mode to play.
 function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels }) {
+  const total = anyStreak()
+  const tile = (icon, title, sub, onClick, store, disabled) => {
+    const run = store ? streak(store) : 0
+    return (
+      <button className="mode-tile" onClick={onClick} disabled={disabled}>
+        <span className="mode-tile-icon">{icon}</span>
+        <span className="mode-tile-text">
+          <span className="mode-tile-title">{title}</span>
+          <span className="mode-tile-sub">{sub}</span>
+        </span>
+        {run > 1 && <span className="mode-streak">🔥 {run}</span>}
+      </button>
+    )
+  }
   return (
     <div className="card">
       <h1>Sammy Word</h1>
       <p>Choose a game mode.</p>
+      {total > 0 && (
+        <p className="streak-line">
+          🔥 {total} day streak <span className="lb-count">· days in a row you finished a daily game</span>
+        </p>
+      )}
       <div className="mode-list">
-        <button className="mode-tile" onClick={onWordHunt} disabled={!ready}>
-          <span className="mode-tile-icon">🔤</span>
-          <span className="mode-tile-text">
-            <span className="mode-tile-title">Word Hunt</span>
-            <span className="mode-tile-sub">
-              Trace letters on a board to find as many words as you can
-            </span>
-          </span>
-        </button>
-        <button className="mode-tile" onClick={onFlags}>
-          <span className="mode-tile-icon">🚩</span>
-          <span className="mode-tile-text">
-            <span className="mode-tile-title">Flag Match</span>
-            <span className="mode-tile-sub">
-              Match each flag to its country against the clock
-            </span>
-          </span>
-        </button>
-        <button className="mode-tile" onClick={onDeep}>
-          <span className="mode-tile-icon">💎</span>
-          <span className="mode-tile-text">
-            <span className="mode-tile-title">Deep Cut</span>
-            <span className="mode-tile-sub">
-              Name something — the more obscure your answer, the more it scores
-            </span>
-          </span>
-        </button>
-        <button className="mode-tile" onClick={onReels}>
-          <span className="mode-tile-icon">📱</span>
-          <span className="mode-tile-text">
-            <span className="mode-tile-title">Scroll Recall</span>
-            <span className="mode-tile-sub">
-              Scroll today's 8 space reels, then see how much you remember
-            </span>
-          </span>
-        </button>
+        {tile('🔤', 'Word Hunt', 'Trace letters on a board to find as many words as you can', onWordHunt, 'w', !ready)}
+        {tile('🚩', 'Flag Match', "Today's 5 flags: match each one to its country against the clock", onFlags, 'f')}
+        {tile('💎', 'Deep Cut', 'Name something — the more obscure your answer, the more it scores', onDeep)}
+        {tile('📱', 'Scroll Recall', "Scroll today's 8 space reels, then see how much you remember", onReels, 'r')}
       </div>
       {!ready && <p className="muted-note">Loading dictionary…</p>}
     </div>
@@ -728,131 +727,14 @@ function Result({ score, found, name, setName, onShare, shareMsg, onNew }) {
   )
 }
 
-function Leaderboard({ day, score, name, setName }) {
-  const [loading, setLoading] = useState(true)
-  const [data, setData] = useState(null)
-  const [posting, setPosting] = useState(false)
-  const [posted, setPosted] = useState(false)
-  const [prompting, setPrompting] = useState(true) // name popup auto-opens at game over
-
-  // Only fetch for display — the name popup opens automatically and posts the
-  // score as soon as the player confirms their name.
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      try {
-        const d = await fetchLeaderboard(day)
-        if (alive) setData(d)
-      } catch {
-        if (alive) setData({ configured: false, entries: [] })
-      }
-      if (alive) setLoading(false)
-    })()
-    return () => {
-      alive = false
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Called from the name popup with the confirmed name.
-  async function post(entered) {
-    const finalName = entered.trim() || 'Anonymous'
-    setPosting(true)
-    try {
-      saveName(finalName)
-      setName(finalName)
-      await submitScore({ day, score, name: finalName })
-      setData(await fetchLeaderboard(day))
-      setPosted(true)
-      setPrompting(false)
-    } catch {
-      /* ignore */
-    }
-    setPosting(false)
-  }
-
-  if (loading)
-    return (
-      <div className="lb">
-        <div className="lb-head">🏆 Global Leaderboard</div>
-        <p className="lb-note">Loading…</p>
-      </div>
-    )
-  if (!data?.configured) return null // backend not provisioned yet — stay hidden
-
-  return (
-    <div className="lb">
-      <div className="lb-head">🏆 Global Leaderboard</div>
-      {data.entries.length === 0 ? (
-        <p className="lb-note">Be the first to post a score!</p>
-      ) : (
-        // Shows the top 3 at a glance; scroll within the list to see the rest.
-        <ol className="lb-list">
-          {data.entries.map((e, i) => (
-            <li key={i} className={`${e.you ? 'you' : ''} ${i < 3 ? 'top' : ''}`}>
-              <span className="lb-rank">{i + 1}</span>
-              <span className="lb-name">{e.name}</span>
-              <span className="lb-score">{pad4(e.score)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {data.rank && <p className="lb-note">Your rank today: #{data.rank}</p>}
-      {posted && <p className="lb-note posted">Posted! ✅</p>}
-      {!posted && !prompting && (
-        <button className="btn-link" onClick={() => setPrompting(true)}>
-          Post your score
-        </button>
-      )}
-      {prompting && (
-        <NamePrompt
-          initial={name}
-          score={score}
-          posting={posting}
-          onSubmit={post}
-          onCancel={() => setPrompting(false)}
-        />
-      )}
-    </div>
-  )
-}
-
-// Modal popup that asks for the player's name before posting to the leaderboard.
-function NamePrompt({ initial, score, posting, onSubmit, onCancel }) {
-  const [val, setVal] = useState(initial || '')
-  return (
-    <div className="modal-backdrop" onPointerDown={onCancel}>
-      <div className="modal" onPointerDown={(e) => e.stopPropagation()}>
-        <h2 className="modal-title">Post your score</h2>
-        <p className="modal-sub">
-          Posting <b>{pad4(score)}</b> to today’s leaderboard. What name should we show?
-        </p>
-        <input
-          className="name-input"
-          value={val}
-          onChange={(e) => setVal(e.target.value.slice(0, 16))}
-          onKeyDown={(e) => e.key === 'Enter' && !posting && onSubmit(val)}
-          placeholder="Your name"
-          maxLength={16}
-          autoFocus
-        />
-        <button className="btn-share" onClick={() => onSubmit(val)} disabled={posting}>
-          {posting ? 'Posting…' : 'Post score'}
-        </button>
-        <button className="btn-link" onClick={onCancel} disabled={posting}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function DailyResult({ score, found, name, setName, onShare, shareMsg, onNew, dailyDate }) {
+function DailyResult({ score, found, name, setName, onShare, shareMsg, onNew, dailyDate, firstToday }) {
   return (
     <div className="card">
       <h1>Time!</h1>
       <div className="final-score">{pad4(score)}</div>
       <p>{found.length} word{found.length === 1 ? '' : 's'} found</p>
-      <Leaderboard day={dailyDate} score={score} name={name} setName={setName} />
+      <NameRow name={name} setName={setName} />
+      <DailyBoard game="wh" store="w" day={dailyDate} score={score} post={firstToday} name={name} format={pad4} />
       <button className="btn-share" onClick={onShare}>Challenge a friend</button>
       {shareMsg && <p className="share-msg">{shareMsg}</p>}
       <FoundList found={found} />

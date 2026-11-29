@@ -1,7 +1,9 @@
-// Frontend client for the global daily leaderboard (/api/leaderboard).
-// Each browser gets a stable anonymous id so we can track its best score.
+// Client for the daily leaderboards (/api/leaderboard): one board per game per
+// day, first round of the day counts. Mirrors ios/.../Leaderboard.swift.
+// Games: wh Word Hunt Map of the Day (web), f Flag Match, r Scroll Recall.
+// Each browser gets a stable anonymous id.
 
-function getClientId() {
+export function getClientId() {
   try {
     let id = localStorage.getItem('sw-cid')
     if (!id) {
@@ -10,25 +12,29 @@ function getClientId() {
     }
     return id
   } catch {
-    return 'anon'
+    return 'anonymous-browser'
   }
 }
 
-export async function submitScore({ day, score, name }) {
-  const res = await fetch(`${import.meta.env.BASE_URL}api/leaderboard`, {
+const endpoint = () => `${import.meta.env.BASE_URL}api/leaderboard`
+
+async function write(body) {
+  const res = await fetch(endpoint(), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ day, score, name, clientId: getClientId() }),
+    body: JSON.stringify({ ...body, clientId: getClientId() }),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(data?.error || 'submit failed')
+  if (!res.ok) throw new Error(data?.error || 'leaderboard failed')
   return data
 }
 
-export async function fetchLeaderboard(day) {
-  const res = await fetch(
-    `${import.meta.env.BASE_URL}api/leaderboard?day=${encodeURIComponent(day)}&clientId=${encodeURIComponent(getClientId())}`,
-  )
+export const submitScore = ({ game = 'wh', day, score, bonus = 0, name }) => write({ game, day, score, bonus, name })
+export const reportName = ({ game, day, id }) => write({ action: 'report', game, day, id })
+
+export async function fetchLeaderboard(day, game = 'wh') {
+  const q = new URLSearchParams({ game, day, clientId: getClientId() })
+  const res = await fetch(`${endpoint()}?${q}`)
   const data = await res.json()
   if (!res.ok) throw new Error(data?.error || 'fetch failed')
   return data
