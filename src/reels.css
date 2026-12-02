@@ -141,3 +141,8 @@
 .reel-page { position: absolute; inset: 0; will-change: transform; }
 .reel-page.next .reel-fact { opacity: 0.85; }
 .reel-fact { font-size: 18px; }
+.reel-fast {
+  position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%);
+  background: #000a; color: #fff; padding: 6px 14px; font: 700 18px 'Silkscreen', monospace;
+}
+.reel { -webkit-touch-callout: none; }

@@ -18,6 +18,9 @@ struct ReelsView: View {
     @State private var dragOffset: CGFloat = 0
     @State private var sliding = false
     @State private var pageHeight: CGFloat = 800
+    /// Holding a finger on the reel plays it at 2×.
+    @State private var fast = false
+    @State private var holdTask: Task<Void, Never>?
     @State private var advanceTask: Task<Void, Never>?
     @State private var q = 0
     @State private var picked: Int?
@@ -95,9 +98,11 @@ struct ReelsView: View {
             }
             .clipped()
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 8)
+            .onLongPressGesture(minimumDuration: 60, maximumDistance: 12, perform: {}, onPressingChanged: hold)
+            .simultaneousGesture(DragGesture(minimumDistance: 8)
                 .onChanged { v in
                     guard !sliding else { return }
+                    if fast || holdTask != nil { hold(false) }
                     dragOffset = min(0, v.translation.height)
                 }
                 .onEnded { v in
@@ -163,14 +168,37 @@ struct ReelsView: View {
             }
             .padding(.top, 8)
             Spacer()
+            if fast {
+                PixelText("2× ▶▶", scale: 2.5, color: .white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Color.black.opacity(0.55))
+                    .padding(.bottom, 10)
+            }
             HStack(spacing: 6) {
-                PixelText("SWIPE UP", scale: 1.8, color: Color.white.opacity(0.8), shadow: nil)
+                PixelText(fast ? "LET GO FOR 1×" : "SWIPE UP · HOLD FOR 2×", scale: 1.8, color: Color.white.opacity(0.8), shadow: nil)
                 Text("↑").font(.system(size: 16, weight: .black)).foregroundColor(Color.white.opacity(0.8))
             }
             .padding(.bottom, 22)
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)
+    }
+
+    /// A finger held on the reel for a moment plays it at 2× until let go.
+    private func hold(_ pressing: Bool) {
+        holdTask?.cancel()
+        holdTask = nil
+        if pressing {
+            holdTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled, phase == .watching else { return }
+                fast = true
+                players[index]?.rate = 2
+            }
+        } else if fast {
+            fast = false
+            if players[index]?.rate ?? 0 > 0 { players[index]?.rate = 1 }
+        }
     }
 
     /// Slide the current reel up and out, then move on.
@@ -309,7 +337,7 @@ struct ReelsView: View {
             var shown = 0.0
             while !Task.isCancelled, shown < 20, shown < Reels.seconds || narrator.speaking {
                 try? await Task.sleep(nanoseconds: 200_000_000)
-                shown += 0.2
+                shown += fast ? 0.4 : 0.2   // the clock runs at 2× while held
             }
             try? await Task.sleep(nanoseconds: 500_000_000)
             if !Task.isCancelled, phase == .watching, index == i { slideOn(height: pageHeight) }
@@ -318,6 +346,9 @@ struct ReelsView: View {
 
     private func advance() {
         guard phase == .watching else { return }
+        fast = false
+        holdTask?.cancel()
+        holdTask = nil
         players[index]?.pause()
         players[index] = nil
         if index + 1 >= reels.count {

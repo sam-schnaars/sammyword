@@ -72,7 +72,7 @@ assert.ok(r.json.entries[1].you && !r.json.entries[0].you)
 
 // Scores are clamped to the game's range.
 r = await post('f', TODAY, 4, 99, { bonus: 999 })
-assert.equal(r.json.yourScore, 5)
+assert.equal(r.json.yourScore, 12)
 assert.equal(r.json.yourBonus, 60)
 
 // 100 of Us: lower wins, ties share a rank.

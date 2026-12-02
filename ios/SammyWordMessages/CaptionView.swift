@@ -33,7 +33,7 @@ struct CaptionView: View {
     var body: some View {
         VStack(spacing: 0) {
             GameHeader(game: .captionMeme, onHome: onHome) {
-                PixelStat(label: "MEME", value: "#\(day)")
+                PixelStat(label: "ART", value: "#\(day)")
             }
             ScrollView {
                 VStack(spacing: 16) {
@@ -136,7 +136,7 @@ struct CaptionView: View {
         if loading { return "Loading today's captions..." }
         if offline { return "The caption board is offline. You can still send yours to the chat." }
         let n = board?.count ?? 0
-        return n == 0 ? "Be the first to caption today's meme." : "\(n) \(n == 1 ? "caption" : "captions") so far. Submit yours to see them."
+        return n == 0 ? "Be the first to caption today's painting." : "\(n) \(n == 1 ? "caption" : "captions") so far. Submit yours to see them."
     }
 
     private func chatButton(_ caption: String) -> some View {

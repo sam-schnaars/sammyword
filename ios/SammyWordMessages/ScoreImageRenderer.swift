@@ -98,7 +98,7 @@ enum ScoreImageRenderer {
         }
     }
 
-    /// Flag Match: flags right out of 5, as a row of lit-up flag squares.
+    /// Flag Match: flags right out of 12, as a row of lit-up flag squares.
     static func flagMatch(_ payload: ScorePayload, size: CGFloat) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             let cg = ctx.cgContext
@@ -179,7 +179,7 @@ enum ScoreImageRenderer {
                 let h = str.boundingRect(with: box.size, options: [.usesLineFragmentOrigin], context: nil).height
                 str.draw(in: CGRect(x: box.minX, y: picture.maxY - h - size * 0.02, width: box.width, height: h + 2))
             }
-            let headline = "CAPTION THE MEME #\(day)"
+            let headline = "CAPTION THE ART #\(day)"
             let foot = payload.captionText == nil
                 ? "write a caption"
                 : "\(payload.senderName.map { "\($0)'s" } ?? "my") caption · write yours"

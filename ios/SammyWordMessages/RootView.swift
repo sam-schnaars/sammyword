@@ -30,7 +30,7 @@ struct CompactView: View {
                     PixelSprite(art: p.game.sprite, scale: 4)
                     PixelText("SAMMY WORD", scale: 3, color: Pixel.gold, shadow: Pixel.goldDark)
                     Text(p.game == .captionMeme && p.captionText != nil
-                         ? "\(p.senderName ?? "A friend") captioned today's meme — tap to see it and write yours"
+                         ? "\(p.senderName ?? "A friend") captioned today's painting — tap to see it and write yours"
                          : p.score == nil
                          ? "\(p.senderName ?? "A friend") wants to play \(p.game.title) — tap to play"
                          : "\(p.senderName ?? "A friend") \(p.brag) on \(p.game.title) — tap to beat it")
@@ -50,7 +50,9 @@ struct CompactView: View {
                 HStack {
                     PixelText("SAMMY WORD", scale: 2, color: Pixel.gold, shadow: Pixel.goldDark)
                     Spacer()
-                    if streak > 0 {
+                    if let fs = session.friendStreak, fs.count > 0 {
+                        FriendStreakBadge(streak: fs, name: session.friendName, scale: 1.5)
+                    } else if streak > 0 {
                         PixelSprite(art: PixelSprites.flame, scale: 2)
                         PixelText("\(streak)", scale: 2, color: Color(hex: 0xFFB13B))
                     }
@@ -111,7 +113,7 @@ struct ExpandedView: View {
         Group {
             switch screen {
             case .menu:
-                GameMenu { screen = .play($0) }
+                GameMenu(friend: session.friendStreak, friendName: session.friendName) { screen = .play($0) }
             case let .play(game):
                 GameScreen(game: game,
                            incoming: session.incoming.flatMap { $0.game == game ? $0 : nil },
@@ -180,6 +182,8 @@ struct GameScreen: View {
 
 /// Home screen: today's featured game up top, the rest below.
 struct GameMenu: View {
+    var friend: FriendStreak? = nil
+    var friendName: String? = nil
     let onPick: (Game) -> Void
     var today = Date()
 
@@ -197,6 +201,8 @@ struct GameMenu: View {
                           scale: 2, color: Pixel.muted, shadow: nil)
             }
             .padding(.top, 22)
+
+            if let friend, friend.configured { FriendStreakCard(streak: friend, name: friendName) }
 
             hero(featured)
 
@@ -296,5 +302,61 @@ struct GameMenu: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(PixelButtonStyle(palette: Pixel.row))
+    }
+}
+
+/// "🔥3 W/ ALEX" — the streak shared with the friend in this chat.
+struct FriendStreakBadge: View {
+    let streak: FriendStreak
+    let name: String?
+    var scale: CGFloat = 2
+
+    var body: some View {
+        HStack(spacing: 4) {
+            PixelSprite(art: PixelSprites.flame, scale: scale + 0.5)
+            PixelText("\(streak.count)", scale: scale + 0.5, color: Color(hex: 0xFFB13B))
+            PixelText(name.map { "W/ \($0.uppercased().prefix(10))" } ?? "TOGETHER", scale: scale,
+                      color: Pixel.cream, shadow: nil)
+        }
+    }
+}
+
+/// Home-screen card for this chat's friend streak: the count, and whether
+/// today is done (you both played) or what's still needed.
+struct FriendStreakCard: View {
+    let streak: FriendStreak
+    let name: String?
+
+    var body: some View {
+        let who = name ?? "your friend"
+        let note: String
+        if streak.countedToday {
+            note = "You both played today. See you tomorrow!"
+        } else if streak.you == true {
+            note = "You played today. Waiting on \(who) to keep it going."
+        } else if (streak.today ?? 0) > 0 {
+            note = "\(who.prefix(1).uppercased() + who.dropFirst()) played today. Your turn to keep it going!"
+        } else if streak.count > 0 {
+            note = "Both play a game today to keep it going."
+        } else {
+            note = "Play a daily game here on the same day as \(who) to start a streak."
+        }
+        return HStack(spacing: 12) {
+            PixelSprite(art: PixelSprites.flame, scale: 4)
+            VStack(alignment: .leading, spacing: 5) {
+                PixelText(streak.count > 0 ? "\(streak.count) DAY STREAK" : "NO STREAK YET", scale: 2.5,
+                          color: Color(hex: 0xFFB13B))
+                PixelText(name.map { "WITH \($0.uppercased().prefix(14))" } ?? "IN THIS CHAT", scale: 1.5,
+                          color: Pixel.cream, shadow: nil)
+                Text(note)
+                    .font(Pixel.mono(11))
+                    .foregroundColor(Pixel.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity)
+        .pixelBox(Pixel.row, step: 3)
     }
 }

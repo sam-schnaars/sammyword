@@ -44,7 +44,9 @@ final class MessagesViewController: MSMessagesAppViewController {
 
     override func willBecomeActive(with conversation: MSConversation) {
         super.willBecomeActive(with: conversation)
+        session.chatKey = conversation.localParticipantIdentifier.uuidString
         updateIncoming(from: conversation.selectedMessage, in: conversation)
+        session.refreshFriendStreak()
         syncPresentation()
     }
 
@@ -61,6 +63,16 @@ final class MessagesViewController: MSMessagesAppViewController {
     override func didSelect(_ message: MSMessage, conversation: MSConversation) {
         super.didSelect(message, conversation: conversation)
         updateIncoming(from: message, in: conversation)
+        session.refreshFriendStreak()
+    }
+
+    /// A friend's bubble arrived while the app is open: pick up their streak token.
+    override func didReceive(_ message: MSMessage, conversation: MSConversation) {
+        super.didReceive(message, conversation: conversation)
+        if let p = GameMessage.decode(message.url) {
+            session.noteFriendBubble(p)
+            session.refreshFriendStreak()
+        }
     }
 
     override func willTransition(to presentationStyle: MSMessagesAppPresentationStyle) {
@@ -75,6 +87,7 @@ final class MessagesViewController: MSMessagesAppViewController {
     private func updateIncoming(from message: MSMessage?, in conversation: MSConversation) {
         session.incomingIsMine = message.map { $0.senderParticipantIdentifier == conversation.localParticipantIdentifier } ?? false
         session.incoming = GameMessage.decode(message?.url)
+        if let p = session.incoming, !session.incomingIsMine { session.noteFriendBubble(p) }
     }
 
     // MARK: - Sending
@@ -98,6 +111,7 @@ final class MessagesViewController: MSMessagesAppViewController {
     /// staged in the input field, one tap on the arrow from sent.
     private func sendNow(_ payload: ScorePayload, done: @escaping (String?) -> Void) {
         guard let conversation = activeConversation else { return done("no chat") }
+        let payload = session.stampForChat(payload)
         let message = makeMessage(payload, in: conversation)
         var settled = false
         let settle: (String?) -> Void = { [weak self] failure in
@@ -105,6 +119,7 @@ final class MessagesViewController: MSMessagesAppViewController {
                 guard !settled else { return }
                 settled = true
                 if failure != nil { conversation.insert(message) { _ in } }
+                self?.session.didSendToChat(payload)
                 done(failure)
                 self?.requestPresentationStyle(.compact)
             }

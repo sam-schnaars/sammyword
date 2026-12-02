@@ -23,10 +23,10 @@ struct FlagQuestion: Identifiable {
 
 enum Flags {
     static let roundSeconds = 60
-    static let questions = 5
+    static let questions = 12
     static let pointsPerCorrect = 100
 
-    /// The quiz ramps up: flag 1 comes from tier 1, flag 5 from tier 5, and
+    /// The quiz ramps up: flag 1 comes from tier 1, flag 12 from tier 5, and
     /// from flag 3 on, the wrong answers include look-alike flags. Must stay
     /// identical to `src/flags.js` so a seed gives the same quiz on both.
     static let tiers = 5

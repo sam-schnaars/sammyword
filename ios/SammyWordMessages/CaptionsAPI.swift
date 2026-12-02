@@ -86,7 +86,7 @@ enum CaptionsAPI {
 
     private static func friendly(_ code: String?, status: Int) -> String {
         switch code {
-        case "already submitted": return "You've already captioned today's meme."
+        case "already submitted": return "You've already captioned today's painting."
         case "already voted": return "You've already voted today."
         case "can't vote for your own": return "You can't vote for your own caption."
         case "slow down", "too many votes from this network": return "Slow down a little and try again."

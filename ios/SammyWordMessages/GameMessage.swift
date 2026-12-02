@@ -5,8 +5,8 @@ import Foundation
 /// four are daily games that live on their creators' websites.
 enum Game: String, Equatable, CaseIterable {
     case wordHunt = "w"      // trace words on today's letter grid, 30 s
-    case flagMatch = "f"     // today's 5 flags, 60 s
-    case captionMeme = "c"   // caption today's meme; friends answer with theirs
+    case flagMatch = "f"     // today's 12 flags, 60 s
+    case captionMeme = "c"   // caption today's painting; friends answer with theirs
     case reels = "r"         // Scroll Recall: watch 8 NASA reels, then 5 questions
     case krillion = "k"      // krillion.io: daily rare-answer dive
     case magnitudle = "m"    // magnitudle.com/daily: one estimate a day, scored /100
@@ -28,7 +28,7 @@ enum Game: String, Equatable, CaseIterable {
         switch self {
         case .wordHunt: return "Word Hunt"
         case .flagMatch: return "Flag Match"
-        case .captionMeme: return "Caption the Meme"
+        case .captionMeme: return "Caption the Art"
         case .reels: return "Scroll Recall"
         case .krillion: return "Krillion"
         case .magnitudle: return "Magnitudle"
@@ -54,8 +54,8 @@ enum Game: String, Equatable, CaseIterable {
     var blurb: String {
         switch self {
         case .wordHunt: return "Today's letter grid: drag to spell as many words as you can in 30 seconds"
-        case .flagMatch: return "Today's 5 flags: name each country before the minute runs out"
-        case .captionMeme: return "Today's meme, the same for everyone: write the funniest caption"
+        case .flagMatch: return "Today's 12 flags: name each country before the minute runs out"
+        case .captionMeme: return "Today's weird old portrait, the same for everyone: write the funniest caption"
         case .reels: return "Scroll today's 8 space reels, then see how much you remember"
         case .krillion: return "Today's dive: the rarer your answers, the bigger the score"
         case .magnitudle: return "One mind-bending number a day. Guess it, scored out of 100"
@@ -68,7 +68,7 @@ enum Game: String, Equatable, CaseIterable {
         switch self {
         case .wordHunt: return "Hunt today's words with me"
         case .flagMatch: return "Name today's flags with me"
-        case .captionMeme: return "Caption today's meme with me"
+        case .captionMeme: return "Caption today's painting with me"
         case .reels: return "Scroll today's reels with me"
         case .krillion: return "Dive into today's Krillion with me"
         case .magnitudle: return "Try today's Magnitudle question"
@@ -119,7 +119,7 @@ enum Game: String, Equatable, CaseIterable {
 /// A result (or an invite, when `score` is nil) traded in chat.
 ///
 /// `score` is each game's headline number: Word Hunt points, Flag Match flags
-/// right out of 5, Krillion points,
+/// right out of 12, Krillion points,
 /// Magnitudle points out of 100, Eraly points out of 700, and for 100 of Us how
 /// far off the guess was (lower wins). Caption the Meme has no score: the
 /// caption itself (`captionText`) is the result.
@@ -130,6 +130,8 @@ struct ScorePayload: Equatable {
     var marks: [String] = []  // detail: Word Hunt best words; Krillion tiers; 100 of Us [guess, answer]; Eraly rounds
     var senderName: String?
     var captionText: String?  // Caption the Meme: the caption written for day `day`
+    var pairToken: String?    // the chat's friend-streak token (`ps`)
+    var pairStreak: Int?      // the friend streak this result makes (`pn`)
 
     /// "1400", "4/5", "92/100", "off by 8", "captioned".
     var scoreText: String {
@@ -145,23 +147,28 @@ struct ScorePayload: Equatable {
         }
     }
 
-    /// "scored 92/100" / "was off by 8" / "captioned today's meme".
+    /// "scored 92/100" / "was off by 8" / "captioned today's painting".
     var brag: String {
         switch game {
         case .hundredOfUs: return score == 0 ? "nailed it" : "was \(scoreText)"
-        case .captionMeme: return "captioned today's meme"
+        case .captionMeme: return "captioned today's painting"
         case .flagMatch: return "named \(scoreText) flags"
         case .reels: return "remembered \(scoreText)"
         default: return "scored \(scoreText)"
         }
     }
 
-    /// Bubble caption.
+    /// Bubble caption, with the chat's friend streak when there is one.
     var caption: String {
+        guard let n = pairStreak, n >= 2 else { return baseCaption }
+        return "\(baseCaption) · 🔥\(n) days in a row"
+    }
+
+    private var baseCaption: String {
         let who = senderName ?? "I"
         if game == .captionMeme {
             guard let text = captionText else { return game.invite }
-            return "\(who) captioned today's meme: \u{201C}\(text)\u{201D} Your turn"
+            return "\(who) captioned today's painting: \u{201C}\(text)\u{201D} Your turn"
         }
         guard score != nil else { return game.invite }
         return "\(who) \(brag) on \(game.title)\(day.map { " #\($0)" } ?? "") — your turn"
@@ -171,7 +178,7 @@ struct ScorePayload: Equatable {
 enum GameMessage {
     /// Query keys: g = game letter, ks = score, kd = puzzle number,
     /// kr = detail ("."-joined), cn = sender name,
-    /// ct = Caption the Meme caption.
+    /// ct = Caption the Meme caption, ps = friend-streak token, pn = friend streak.
     static func encode(_ payload: ScorePayload) -> URL {
         var components = URLComponents()
         components.scheme = "https"
@@ -187,6 +194,8 @@ enum GameMessage {
             items.append(URLQueryItem(name: "cn", value: name))
         }
         if let text = payload.captionText { items.append(URLQueryItem(name: "ct", value: text)) }
+        if let t = payload.pairToken { items.append(URLQueryItem(name: "ps", value: t)) }
+        if let n = payload.pairStreak { items.append(URLQueryItem(name: "pn", value: String(n))) }
         components.queryItems = items
         return components.url ?? URL(string: "https://sammyword.app/play")!
     }
@@ -205,7 +214,9 @@ enum GameMessage {
             day: value("kd").flatMap { Int($0) },
             marks: value("kr")?.split(separator: ".").map(String.init) ?? [],
             senderName: value("cn"),
-            captionText: value("ct").map(Caption.clean).flatMap { $0.isEmpty ? nil : $0 }
+            captionText: value("ct").map(Caption.clean).flatMap { $0.isEmpty ? nil : $0 },
+            pairToken: value("ps").map { String($0.filter { $0.isLetter || $0.isNumber }.prefix(40)) },
+            pairStreak: value("pn").flatMap { Int($0) }
         )
     }
 }
