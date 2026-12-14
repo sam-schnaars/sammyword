@@ -32,8 +32,10 @@ on each side. This file is the contract that keeps them in sync.
 | Daily Sammy prototype (one prompt a day, niche answers score more; community games below, Magnitudle card with ad slot) | own page `/mobile/daily/`: `daily/index.html`, `src/daily/` | — | 🌐 web only (prototype) |
 | Caption the Art (renamed from Caption the Meme 2026-11-29; daily: one silly public-domain portrait a day (Ducreux, Arcimboldo, Hals, Caravaggio…) from `api/_memes.js`, loaded from Wikimedia Commons, same for everyone; write a caption, friends reply with theirs). Replaced Doodle on 2026-11-26 | — | `Caption.swift` (pixel-art stand-ins while loading), `CaptionView.swift`, `CaptionsAPI.swift`, `MemeImages.swift` (template = server's `memeFor(day)`; bubble `g=c`, `kd` day, `ct` caption; no score). Shared board: submit (name optional), then see everyone's captions and vote once, not for your own; served by `api/captions.js` | ⚠️ iOS only |
 | Scroll Recall (daily: 8 NASA public-domain reels; each fact is read aloud by a robot-ish voice (Fred where available) and shown at the bottom, no meme captions; a reel moves on after ~8 s and once its fact is read, or drag it up (it follows your finger, the next reel underneath); hold a finger on it to play at 2× (the reel's clock runs 2× too); no going back; then 5 questions; score to chat) | `Reels.jsx`, `reels.js`, `src/reels.json` | `ReelsView.swift` (`Narrator`), `Reels.swift`, `Resources/reels.json` (bubble `g=r`, `ks` = right of 5, `kr` = 1/0 per question) | ✅ both |
+| Book Club (a shelf of 16 great public-domain books from Project Gutenberg, split server-side into ~1,500-word daily parts (≈7 min) that start fresh at chapters; commit to one part a day; a reader with chapter headings, A−/A+ text size, prev/next part and "I read part N"; your streak = days in a row you finished a part (also the `b` game streak), the club's streak = days in a row anyone in it did; members list with each reader's part, streak and a tick for today; switching the club's book keeps everyone's place per book; offline fallback keeps progress on the device; no leaderboard) | `Books.jsx`, `books.js`, `books.css` (club from `#club=<room>` link or this browser's own; Invite copies the link) | `BooksView.swift`, `Books.swift` (`BookClub`, `BookAPI`; club = the chat's friend-streak token, merged server-side when two phones' tokens converge; INVITE THIS CHAT sends an invite bubble; after a part, SEND TO CHAT sends `g=b`, `ks` = part, `kr` = your streak, `st` = book title) — server `api/books.js`, shelf + splitter `api/_books.js` | ✅ both |
+| Screenplay (shared Google-Docs-style screenplay written together a few lines a day: scene/action/character/parenthetical/dialogue/transition lines on a white Courier page; Enter makes the next element (scene→action, character→dialogue, dialogue→character…), Tab or the toolbar changes it, typing INT./EXT. makes a scene heading and "…TO:" a transition; anyone in the room edits any line, live (2.5 s polling, edits saved ~0.5 s after typing stops), colored bar per writer, name tags where others are typing; script streak = days in a row someone wrote, plus your own Screenplay streak (`s`); a daily scene prompt; offline fallback saves on the device; no leaderboard) | `Screenplay.jsx`, `screenplay.js`, `screenplay.css` (room from `#s=<room>` link or this browser's own; Share copies the link; Copy as text; New script) | `ScreenplayView.swift`, `Screenplay.swift` (`ScriptEditor`, `ScriptAPI`; room = the chat's friend-streak token, merged server-side when two phones' tokens converge; WEB LINK opens the same script on the web; bubble `g=s`, `ks` = your lines today, `ct` = your latest line, `st` = title) — server `api/scripts.js`, prompts `api/_scriptPrompts.js` | ✅ both |
 | Pixel-art look (8-bit dusk sky, square bevelled boxes, pixel display font) | `pixel.css` (Silkscreen + Space Mono fonts) | `PixelArt.swift` (5×7 bitmap font, sprites) | ✅ both |
-| Mode picker | `App.jsx` (`ModeSelect`: Word Hunt / Flag Match / Deep Cut) | `RootView.swift` (`GameMenu`: Our games + More daily games; compact bar scrolls all games) | ⚠️ different game lists |
+| Mode picker | `App.jsx` (`ModeSelect`: Word Hunt / Flag Match / Deep Cut / Scroll Recall / Book Club / Screenplay) | `RootView.swift` (`GameMenu`: Our games + More daily games; compact bar scrolls all games) | ⚠️ different game lists |
 | Game of the day home (one featured game a day in turn, day number, played-today ticks, streak) | — | `RootView.swift` (`GameMenu`), `DailyStore.swift` (`Daily.rotation`) | ⚠️ iOS only |
 | Krillion, Magnitudle, 100 of Us, Eraly — App Store builds: open on the creator's site in Safari, then paste the share text or type the score to send a bubble | — | `ExternalGameView.swift` (`ScoreParser`), `SammyWordApp.swift` (`ForwardGameLinks`) | ⚠️ iOS only |
 | Krillion, Magnitudle, 100 of Us, Eraly — TestFlight builds (`HOSTED_EMBED`): the real site in a web view; the finished score sends itself (`g=k/m/h/e` + `ks/kd/kr/cn`) | — | `WebGameView.swift`, `ScoreImageRenderer.swift` | ⚠️ iOS only |
@@ -42,6 +44,25 @@ on each side. This file is the contract that keeps them in sync.
 | Eraly stays a Safari link in every build (its creators asked to stay out until they've tried the app, 2026-11-24) | — | `RootView.swift` (`GameScreen`) | ⚠️ iOS only |
 
 ## Known gaps / platform differences
+
+- **Book Club (2026-12-14).** Same room model as Screenplay: iOS has one
+  club per chat (its friend-streak token), the web has this browser's own club
+  or one opened from a `#club=` link; only iOS sends bubbles. Book text comes
+  from gutenberg.org at request time (cached at the CDN for 30 days per part),
+  so the parts for a book only change if Gutenberg's file or the splitter in
+  `api/_books.js` changes. The splitter was tuned on GitHub mirrors of the
+  Gutenberg texts (gutenberg.org wasn't reachable while building this); check a
+  couple of books' part 1 on the deployed site, especially Gatsby and the
+  Odyssey, which weren't in the mirror. iOS was not compiled in the authoring
+  environment either: run the `xcodebuild` check in `CLAUDE.md` before merging.
+- **Screenplay rooms (2026-12-13).** iOS writes one script per chat (the
+  room is the chat's friend-streak token, so it needs no extra setup); the web
+  writes this browser's own script or one opened from a `#s=` link, and iOS's
+  WEB LINK button gives that link for a chat's script. Only iOS sends bubbles
+  (the web has no chat), and only iOS line editing lacks Tab/Backspace-to-delete
+  (the toolbar's element buttons and DEL do the same on a phone keyboard). The
+  iOS side was written without an Xcode build in the authoring environment:
+  run the `xcodebuild` check in `CLAUDE.md` before merging.
 
 - **Daily Sammy is a web-only prototype (2026-11-26).** It is its own page at
   `/mobile/daily/`, separate from the app's mode picker, so the App Store build

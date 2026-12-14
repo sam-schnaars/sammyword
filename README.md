@@ -126,6 +126,42 @@ curl -X POST -H "Authorization: Bearer $CAPTIONS_ADMIN_TOKEN" -H 'content-type: 
 
 Data expires after 14 days. Run `node scripts/test-captions.mjs` to check the rules locally (no Redis needed).
 
+## Book Club
+
+Great free books, seven minutes a day. The shelf is 16 public-domain classics
+(Gatsby, Frankenstein, Monte Cristo, Pride and Prejudice, Crime and
+Punishment, Sherlock Holmes, Meditations…). Pick one and commit to **one short
+part a day**: `api/books.js` fetches the plain text from Project Gutenberg and
+`api/_books.js` splits it into ~1,500-word parts that start fresh at chapters.
+Finishing a part keeps your 🔥 streak going.
+
+It's a club: on the web, Invite copies a `#club=<room>` link; in iMessage the
+club is the chat. Everyone reads the same book at their own pace, sees each
+other's place and who read today, and the club keeps a streak for every day
+someone read. Edit the shelf in `api/_books.js` (a `start`/`end` regex fixes a
+book whose front or back matter confuses the splitter). Run
+`node scripts/test-books.mjs` to check it locally.
+
+## Screenplay
+
+A shared screenplay that friends write together, Google-Docs style, a few
+lines a day. Each line is a screenplay element (scene heading, action,
+character, parenthetical, dialogue, transition) laid out on a white Courier
+page. **Enter** makes the next element (character → dialogue → character…),
+**Tab** changes the current one, and typing `INT.`/`EXT.` turns a line into a
+scene heading. Everyone in the room edits live: a colored bar shows who wrote
+each line and name tags show where others are typing. Any day someone adds a
+line keeps the script's 🔥 streak going (and your own Screenplay streak), and
+there's an optional scene prompt each day.
+
+The script lives on the server (`api/scripts.js`, same Upstash Redis as the
+leaderboard, 400-day expiry) in a "room": on the web it's this browser's own
+script or one opened from a shared `#s=<room>` link; in the iMessage app it's
+the chat's friend-streak token, so everyone in a conversation shares one. With
+no Redis configured it falls back to a script saved on the device. Prompts are
+in `api/_scriptPrompts.js`. Run `node scripts/test-scripts.mjs` to check the
+server rules locally.
+
 ## Run it
 
 ```bash

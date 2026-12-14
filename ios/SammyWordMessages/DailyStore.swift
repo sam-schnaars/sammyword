@@ -5,7 +5,7 @@ import Foundation
 enum DailyStore {
     private static let defaults = UserDefaults.standard
     private static let nameKey = "sw-name"
-    private static let playedKey = "sw-played"   // ["2026-11-18|k": "465"]
+    private static let playedKey = "sw-played"   // ["2026-11-18|k": "465"]; Screenplay ("s") counts a day you wrote, Book Club ("b") a day you finished a part
 
     /// A random id for this device, sent to the caption board so it can allow
     /// one caption and one vote a day. Not tied to the player in any other way.
