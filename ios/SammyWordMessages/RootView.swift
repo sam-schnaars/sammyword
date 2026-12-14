@@ -29,11 +29,7 @@ struct CompactView: View {
                 VStack(spacing: 10) {
                     PixelSprite(art: p.game.sprite, scale: 4)
                     PixelText("SAMMY WORD", scale: 3, color: Pixel.gold, shadow: Pixel.goldDark)
-                    Text(p.game == .captionMeme && p.captionText != nil
-                         ? "\(p.senderName ?? "A friend") captioned today's painting — tap to see it and write yours"
-                         : p.score == nil
-                         ? "\(p.senderName ?? "A friend") wants to play \(p.game.title) — tap to play"
-                         : "\(p.senderName ?? "A friend") \(p.brag) on \(p.game.title) — tap to beat it")
+                    Text(Self.tapLine(p))
                         .font(Pixel.mono(14, .semibold))
                         .foregroundColor(Pixel.cream)
                         .multilineTextAlignment(.center)
@@ -57,9 +53,12 @@ struct CompactView: View {
                         PixelText("\(streak)", scale: 2, color: Color(hex: 0xFFB13B))
                     }
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                    ForEach(Game.own + Game.web, id: \.self) { game in
-                        CompactTile(game: game, featured: game == today) { session.launch(game) }
+                // Nine games make three rows: scroll if the bar is too short for them.
+                ScrollView(showsIndicators: false) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                        ForEach(Game.own + Game.web, id: \.self) { game in
+                            CompactTile(game: game, featured: game == today) { session.launch(game) }
+                        }
                     }
                 }
             }
@@ -67,6 +66,24 @@ struct CompactView: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+extension CompactView {
+    /// "Alex wrote 3 lines of the screenplay — tap to write the next bit".
+    static func tapLine(_ p: ScorePayload) -> String {
+        let who = p.senderName ?? "A friend"
+        if p.game == .captionMeme, p.captionText != nil {
+            return "\(who) captioned today's painting — tap to see it and write yours"
+        }
+        if p.game == .screenplay {
+            return p.score == nil
+                ? "\(who) wants to write a screenplay with you — tap to start"
+                : "\(who) \(p.brag) of the screenplay — tap to write the next bit"
+        }
+        return p.score == nil
+            ? "\(who) wants to play \(p.game.title) — tap to play"
+            : "\(who) \(p.brag) on \(p.game.title) — tap to beat it"
     }
 }
 
@@ -160,6 +177,7 @@ struct GameScreen: View {
         case .flagMatch: FlagMatchView(incoming: incoming, session: session, onHome: onHome)
         case .captionMeme: CaptionView(incoming: incoming, session: session, onHome: onHome)
         case .reels: ReelsView(incoming: incoming, session: session, onHome: onHome)
+        case .screenplay: ScreenplayView(incoming: incoming, session: session, onHome: onHome)
         default:
             #if HOSTED_EMBED
             // TestFlight: sites play inside Messages, except Eraly, whose

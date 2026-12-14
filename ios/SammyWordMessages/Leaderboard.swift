@@ -26,8 +26,9 @@ struct LeaderboardBoard: Decodable, Equatable {
 enum LeaderboardAPI {
     static let endpoint = URL(string: "https://sammyword.vercel.app/api/leaderboard")!
 
-    /// Which games have a board: everything with a score to beat.
-    static func hasBoard(_ game: Game) -> Bool { game != .captionMeme }
+    /// Which games have a board: everything with a score to beat (not Caption
+    /// the Art or Screenplay, which are written, not scored).
+    static func hasBoard(_ game: Game) -> Bool { game != .captionMeme && game != .screenplay }
 
     /// UTC `YYYY-MM-DD`, the key of the date-seeded boards (Word Hunt, Flag Match).
     static func utcKey(_ date: Date = Date()) -> String {

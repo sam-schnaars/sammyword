@@ -43,11 +43,18 @@ final class GameSession: ObservableObject {
     func noteFriendBubble(_ payload: ScorePayload) {
         guard let chat = chatKey else { return }
         if let name = payload.senderName, !name.isEmpty { FriendStreaks.setFriendName(name, chat: chat) }
-        if let token = payload.pairToken, FriendStreaks.adopt(token, chat: chat),
-           FriendStreaks.lastPlayed(chat: chat) == Daily.number() {
-            // Switched tokens after already playing today: count today there too.
-            Task { @MainActor in
-                friendStreak = await FriendStreaks.played(chat: chat)
+        let before = FriendStreaks.knownToken(chat: chat)
+        if let token = payload.pairToken, FriendStreaks.adopt(token, chat: chat) {
+            // The token is also this chat's Screenplay room: fold anything
+            // written under the old one into the shared script.
+            if let before, before != token {
+                Task { await ScriptAPI.merge(from: before, into: token) }
+            }
+            if FriendStreaks.lastPlayed(chat: chat) == Daily.number() {
+                // Switched tokens after already playing today: count today there too.
+                Task { @MainActor in
+                    friendStreak = await FriendStreaks.played(chat: chat)
+                }
             }
         }
     }

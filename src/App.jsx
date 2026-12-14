@@ -29,6 +29,8 @@ import { anyStreak, record as recordPlayed, streak } from './dailyStore.js'
 import FlagMatch from './FlagMatch.jsx'
 import DeepCut from './DeepCut.jsx'
 import Reels from './Reels.jsx'
+import Screenplay from './Screenplay.jsx'
+import { readRoomFromUrl } from './screenplay.js'
 
 const fmtTime = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -67,6 +69,7 @@ export default function App() {
   // Top-level mode: the home "mode select" screen, Word Hunt, or Flag Match.
   // A challenge link deep-jumps straight into the relevant mode.
   const [appMode, setAppMode] = useState(() => {
+    if (readRoomFromUrl()) return 'script'
     if (readDeepChallengeFromUrl()) return 'deep'
     if (readFlagChallengeFromUrl()) return 'flags'
     if (readChallengeFromUrl()) return 'hunt'
@@ -290,6 +293,7 @@ export default function App() {
           onFlags={() => setAppMode('flags')}
           onDeep={() => setAppMode('deep')}
           onReels={() => setAppMode('reels')}
+          onScript={() => setAppMode('script')}
         />
       </Overlay>
     )
@@ -309,6 +313,19 @@ export default function App() {
     )
 
   if (appMode === 'reels') return <Reels onHome={() => setAppMode('menu')} />
+
+  if (appMode === 'script')
+    return (
+      <Screenplay
+        room={readRoomFromUrl()}
+        name={name}
+        setName={setName}
+        onHome={() => {
+          history.replaceState(null, '', location.pathname + location.search)
+          setAppMode('menu')
+        }}
+      />
+    )
 
   if (appMode === 'deep')
     return (
@@ -608,7 +625,7 @@ function NameRow({ name, setName }) {
 }
 
 // The home screen: pick which game mode to play.
-function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels }) {
+function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels, onScript }) {
   const total = anyStreak()
   const tile = (icon, title, sub, onClick, store, disabled) => {
     const run = store ? streak(store) : 0
@@ -637,6 +654,7 @@ function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels }) {
         {tile('🚩', 'Flag Match', "Today's 12 flags: match each one to its country against the clock", onFlags, 'f')}
         {tile('💎', 'Deep Cut', 'Name something — the more obscure your answer, the more it scores', onDeep)}
         {tile('📱', 'Scroll Recall', "Scroll today's 8 space reels, then see how much you remember", onReels, 'r')}
+        {tile('🎬', 'Screenplay', 'Write a screenplay with friends, a few lines a day. Keep the streak going', onScript, 's')}
       </div>
       {!ready && <p className="muted-note">Loading dictionary…</p>}
     </div>

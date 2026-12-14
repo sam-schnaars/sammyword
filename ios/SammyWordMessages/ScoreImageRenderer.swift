@@ -22,6 +22,7 @@ enum ScoreImageRenderer {
         case .flagMatch: return flagMatch(payload, size: size)
         case .captionMeme: return captionMeme(payload, size: size)
         case .reels: return reels(payload, size: size)
+        case .screenplay: return screenplay(payload, size: size)
         case .krillion: return krillion(payload, size: size)
         case .magnitudle: return magnitudle(payload, size: size)
         case .hundredOfUs: return hundredOfUs(payload, size: size)
@@ -221,6 +222,46 @@ enum ScoreImageRenderer {
             text("\(payload.senderName.map { "\($0) remembered" } ?? "I remembered") \(score) · can you beat it?",
                  .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.04, y: size * 0.84, width: size * 0.92, height: size * 0.08))
+        }
+    }
+
+    /// Screenplay: a white script page on the dusk sky with the title, the
+    /// sender's latest line in Courier, and how many lines they wrote today.
+    static func screenplay(_ payload: ScorePayload, size: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            let cg = ctx.cgContext
+            dusk(cg, size)
+            let header = "SCREENPLAY" + (payload.day.map { " · DAY \($0)" } ?? "")
+            text(header, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 CGRect(x: 0, y: size * 0.05, width: size, height: size * 0.09), kern: 2)
+            // The page, with a folded corner.
+            let page = CGRect(x: size * 0.12, y: size * 0.16, width: size * 0.76, height: size * 0.6)
+            UIColor(hex: 0x0A0818).setFill()
+            cg.fill(page.offsetBy(dx: size * 0.015, dy: size * 0.015))
+            UIColor.white.setFill()
+            cg.fill(page)
+            let courier = { (pt: CGFloat, bold: Bool) -> UIFont in
+                UIFont(name: bold ? "Courier-Bold" : "Courier", size: pt)
+                    ?? .monospacedSystemFont(ofSize: pt, weight: bold ? .bold : .regular)
+            }
+            let ink = UIColor(hex: 0x111111)
+            let title = (payload.scriptTitle?.isEmpty == false ? payload.scriptTitle! : "Untitled").uppercased()
+            text(title, courier(size * 0.052, true), ink,
+                 CGRect(x: page.minX + size * 0.04, y: page.minY + size * 0.05, width: page.width - size * 0.08,
+                        height: size * 0.07))
+            UIColor(hex: 0x111111).setFill()
+            cg.fill(CGRect(x: page.midX - size * 0.12, y: page.minY + size * 0.115, width: size * 0.24, height: 1.5))
+            let line = payload.captionText ?? "INT. A NEW SCENE - DAY"
+            text(line, courier(size * (line.count > 60 ? 0.04 : 0.048), false), ink,
+                 CGRect(x: page.minX + size * 0.06, y: page.minY + size * 0.17, width: page.width - size * 0.12,
+                        height: page.height - size * 0.2), align: .left)
+            if let score = payload.score {
+                text(score == 1 ? "+1 LINE" : "+\(score) LINES", .monospacedSystemFont(ofSize: size * 0.07, weight: .black),
+                     cream, CGRect(x: 0, y: size * 0.78, width: size, height: size * 0.09), kern: 1)
+            }
+            text("\(payload.senderName.map { "\($0) wrote" } ?? "I wrote") today · your scene",
+                 .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
+                 CGRect(x: size * 0.04, y: size * 0.88, width: size * 0.92, height: size * 0.08))
         }
     }
 
