@@ -23,6 +23,7 @@ enum ScoreImageRenderer {
         case .captionMeme: return captionMeme(payload, size: size)
         case .reels: return reels(payload, size: size)
         case .screenplay: return screenplay(payload, size: size)
+        case .books: return books(payload, size: size)
         case .krillion: return krillion(payload, size: size)
         case .magnitudle: return magnitudle(payload, size: size)
         case .hundredOfUs: return hundredOfUs(payload, size: size)
@@ -225,6 +226,41 @@ enum ScoreImageRenderer {
         }
     }
 
+    /// Book Club: a book on the dusk sky with its title, the part just read,
+    /// and the reader's streak.
+    static func books(_ payload: ScorePayload, size: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            let cg = ctx.cgContext
+            dusk(cg, size)
+            text("BOOK CLUB" + (payload.day.map { " · DAY \($0)" } ?? ""),
+                 .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 CGRect(x: 0, y: size * 0.05, width: size, height: size * 0.09), kern: 2)
+            // The book: a cover with a spine shadow and a gold band.
+            let cover = CGRect(x: size * 0.3, y: size * 0.16, width: size * 0.4, height: size * 0.56)
+            UIColor(hex: 0x0A0818).setFill()
+            cg.fill(cover.offsetBy(dx: size * 0.018, dy: size * 0.018))
+            UIColor(hex: 0x7A2E2E).setFill()
+            cg.fill(cover)
+            UIColor(white: 0, alpha: 0.25).setFill()
+            cg.fill(CGRect(x: cover.minX, y: cover.minY, width: size * 0.03, height: cover.height))
+            UIColor(hex: 0xFFC94A).setFill()
+            cg.fill(CGRect(x: cover.minX + size * 0.03, y: cover.minY + size * 0.08, width: cover.width - size * 0.03, height: size * 0.012))
+            let serif = UIFont(name: "Georgia-Bold", size: size * 0.05) ?? .boldSystemFont(ofSize: size * 0.05)
+            text(payload.title ?? "A great book", serif, cream,
+                 CGRect(x: cover.minX + size * 0.05, y: cover.minY + size * 0.14, width: cover.width - size * 0.08,
+                        height: cover.height - size * 0.18), align: .left)
+            if let score = payload.score {
+                let streak = payload.marks.first.flatMap { Int($0) } ?? 0
+                text("PART \(score)" + (streak > 1 ? " · \(streak) DAYS" : ""),
+                     .monospacedSystemFont(ofSize: size * 0.065, weight: .black),
+                     UIColor(hex: 0xFF7A3B), CGRect(x: 0, y: size * 0.76, width: size, height: size * 0.09), kern: 1)
+            }
+            text("\(payload.senderName.map { "\($0) read" } ?? "I read") today · read along",
+                 .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
+                 CGRect(x: size * 0.04, y: size * 0.87, width: size * 0.92, height: size * 0.08))
+        }
+    }
+
     /// Screenplay: a white script page on the dusk sky with the title, the
     /// sender's latest line in Courier, and how many lines they wrote today.
     static func screenplay(_ payload: ScorePayload, size: CGFloat) -> UIImage {
@@ -245,7 +281,7 @@ enum ScoreImageRenderer {
                     ?? .monospacedSystemFont(ofSize: pt, weight: bold ? .bold : .regular)
             }
             let ink = UIColor(hex: 0x111111)
-            let title = (payload.scriptTitle?.isEmpty == false ? payload.scriptTitle! : "Untitled").uppercased()
+            let title = (payload.title?.isEmpty == false ? payload.title! : "Untitled").uppercased()
             text(title, courier(size * 0.052, true), ink,
                  CGRect(x: page.minX + size * 0.04, y: page.minY + size * 0.05, width: page.width - size * 0.08,
                         height: size * 0.07))

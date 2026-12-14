@@ -318,7 +318,7 @@ struct ScreenplayView: View {
     private var payload: ScorePayload {
         let latest = editor.myLatestLine.map { String($0.prefix(Caption.maxLength)) }
         return ScorePayload(game: .screenplay, score: editor.myLinesToday, day: Daily.number(),
-                            captionText: latest, scriptTitle: editor.title)
+                            captionText: latest, title: editor.title)
     }
 
     private var sendButton: some View {

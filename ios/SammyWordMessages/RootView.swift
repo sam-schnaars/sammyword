@@ -53,7 +53,7 @@ struct CompactView: View {
                         PixelText("\(streak)", scale: 2, color: Color(hex: 0xFFB13B))
                     }
                 }
-                // Nine games make three rows: scroll if the bar is too short for them.
+                // Ten games make three rows: scroll if the bar is too short for them.
                 ScrollView(showsIndicators: false) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         ForEach(Game.own + Game.web, id: \.self) { game in
@@ -75,6 +75,11 @@ extension CompactView {
         let who = p.senderName ?? "A friend"
         if p.game == .captionMeme, p.captionText != nil {
             return "\(who) captioned today's painting — tap to see it and write yours"
+        }
+        if p.game == .books {
+            return p.score == nil
+                ? "\(who) wants to read a book with you — tap to pick one"
+                : "\(who) \(p.brag) of \(p.title ?? "the book") — tap to read along"
         }
         if p.game == .screenplay {
             return p.score == nil
@@ -178,6 +183,7 @@ struct GameScreen: View {
         case .captionMeme: CaptionView(incoming: incoming, session: session, onHome: onHome)
         case .reels: ReelsView(incoming: incoming, session: session, onHome: onHome)
         case .screenplay: ScreenplayView(incoming: incoming, session: session, onHome: onHome)
+        case .books: BooksView(incoming: incoming, session: session, onHome: onHome)
         default:
             #if HOSTED_EMBED
             // TestFlight: sites play inside Messages, except Eraly, whose

@@ -30,6 +30,8 @@ import FlagMatch from './FlagMatch.jsx'
 import DeepCut from './DeepCut.jsx'
 import Reels from './Reels.jsx'
 import Screenplay from './Screenplay.jsx'
+import Books from './Books.jsx'
+import { readClubFromUrl } from './books.js'
 import { readRoomFromUrl } from './screenplay.js'
 
 const fmtTime = (s) =>
@@ -70,6 +72,7 @@ export default function App() {
   // A challenge link deep-jumps straight into the relevant mode.
   const [appMode, setAppMode] = useState(() => {
     if (readRoomFromUrl()) return 'script'
+    if (readClubFromUrl()) return 'books'
     if (readDeepChallengeFromUrl()) return 'deep'
     if (readFlagChallengeFromUrl()) return 'flags'
     if (readChallengeFromUrl()) return 'hunt'
@@ -294,6 +297,7 @@ export default function App() {
           onDeep={() => setAppMode('deep')}
           onReels={() => setAppMode('reels')}
           onScript={() => setAppMode('script')}
+          onBooks={() => setAppMode('books')}
         />
       </Overlay>
     )
@@ -313,6 +317,19 @@ export default function App() {
     )
 
   if (appMode === 'reels') return <Reels onHome={() => setAppMode('menu')} />
+
+  if (appMode === 'books')
+    return (
+      <Books
+        room={readClubFromUrl()}
+        name={name}
+        setName={setName}
+        onHome={() => {
+          history.replaceState(null, '', location.pathname + location.search)
+          setAppMode('menu')
+        }}
+      />
+    )
 
   if (appMode === 'script')
     return (
@@ -625,7 +642,7 @@ function NameRow({ name, setName }) {
 }
 
 // The home screen: pick which game mode to play.
-function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels, onScript }) {
+function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels, onScript, onBooks }) {
   const total = anyStreak()
   const tile = (icon, title, sub, onClick, store, disabled) => {
     const run = store ? streak(store) : 0
@@ -654,6 +671,7 @@ function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels, onScript }) {
         {tile('🚩', 'Flag Match', "Today's 12 flags: match each one to its country against the clock", onFlags, 'f')}
         {tile('💎', 'Deep Cut', 'Name something — the more obscure your answer, the more it scores', onDeep)}
         {tile('📱', 'Scroll Recall', "Scroll today's 8 space reels, then see how much you remember", onReels, 'r')}
+        {tile('📚', 'Book Club', 'Great free books, 7 minutes a day. Commit with friends and keep the streak', onBooks, 'b')}
         {tile('🎬', 'Screenplay', 'Write a screenplay with friends, a few lines a day. Keep the streak going', onScript, 's')}
       </div>
       {!ready && <p className="muted-note">Loading dictionary…</p>}

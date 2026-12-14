@@ -2,7 +2,8 @@
 // played-today ticks and streaks. Mirrors ios/SammyWordMessages/DailyStore.swift
 // (same "YYYY-MM-DD|<game letter>" keys, local calendar, about a year kept).
 // Game letters: w Word Hunt (web: Map of the Day), f Flag Match, r Scroll Recall,
-// s Screenplay (a day counts once you've written a line).
+// s Screenplay (a day counts once you've written a line), b Book Club (a day counts
+// once you've finished a part).
 const KEY = 'sw-played'
 
 const stamp = (d) =>
