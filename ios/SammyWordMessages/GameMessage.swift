@@ -2,7 +2,8 @@ import Foundation
 
 /// Every game in Sammy Word. Six are ours (Word Hunt, Flag Match, Caption the
 /// Meme, Scroll Recall, Screenplay, Book Club);
-/// four are daily games that live on their creators' websites.
+/// two are daily games that live on their creators' websites, played with
+/// their permission (Magnitudle, 100 of Us).
 enum Game: String, Equatable, CaseIterable {
     case wordHunt = "w"      // trace words on today's letter grid, 30 s
     case flagMatch = "f"     // today's 12 flags, 60 s
@@ -10,15 +11,13 @@ enum Game: String, Equatable, CaseIterable {
     case reels = "r"         // Scroll Recall: watch 8 NASA reels, then 5 questions
     case screenplay = "s"    // write the chat's shared screenplay, a few lines a day
     case books = "b"         // Book Club: read a great free book, one short part a day
-    case krillion = "k"      // krillion.io: daily rare-answer dive
     case magnitudle = "m"    // magnitudle.com/daily: one estimate a day, scored /100
     case hundredOfUs = "h"   // logicers.com/100-of-us: "of 100 people, how many…?"
-    case eraly = "e"         // eraly.io: guess the year of 7 moments, up to 700
 
     /// Our own games, in menu order.
     static let own: [Game] = [.wordHunt, .flagMatch, .captionMeme, .reels, .books, .screenplay]
     /// The daily games that live on other people's websites.
-    static let web: [Game] = [.krillion, .magnitudle, .hundredOfUs, .eraly]
+    static let web: [Game] = [.magnitudle, .hundredOfUs]
 
     /// Played on its creator's site rather than inside Sammy Word.
     var isWeb: Bool { Game.web.contains(self) }
@@ -34,10 +33,8 @@ enum Game: String, Equatable, CaseIterable {
         case .reels: return "Scroll Recall"
         case .screenplay: return "Screenplay"
         case .books: return "Book Club"
-        case .krillion: return "Krillion"
         case .magnitudle: return "Magnitudle"
         case .hundredOfUs: return "100 of Us"
-        case .eraly: return "Eraly"
         }
     }
 
@@ -49,10 +46,8 @@ enum Game: String, Equatable, CaseIterable {
         case .reels: return "📱"
         case .screenplay: return "🎬"
         case .books: return "📚"
-        case .krillion: return "🦐"
         case .magnitudle: return "🧮"
         case .hundredOfUs: return "🌍"
-        case .eraly: return "⏳"
         }
     }
 
@@ -65,10 +60,8 @@ enum Game: String, Equatable, CaseIterable {
         case .reels: return "Scroll today's 8 space reels, then see how much you remember"
         case .screenplay: return "Write this chat's screenplay together, a few lines a day. Keep the streak going"
         case .books: return "Great free books, 7 minutes a day. Commit with this chat and keep the streak"
-        case .krillion: return "Today's dive: the rarer your answers, the bigger the score"
         case .magnitudle: return "One mind-bending number a day. Guess it, scored out of 100"
         case .hundredOfUs: return "Of 100 people in the world, how many…? Get closest"
-        case .eraly: return "Seven moments from history: guess the year of each, up to 700"
         }
     }
 
@@ -80,20 +73,16 @@ enum Game: String, Equatable, CaseIterable {
         case .reels: return "Scroll today's reels with me"
         case .screenplay: return "Write a screenplay with me, a few lines a day"
         case .books: return "Read a great book with me, one short part a day"
-        case .krillion: return "Dive into today's Krillion with me"
         case .magnitudle: return "Try today's Magnitudle question"
         case .hundredOfUs: return "Guess today's 100 of Us with me"
-        case .eraly: return "Time-travel through today's Eraly with me"
         }
     }
 
     /// Where a web game lives.
     var site: URL? {
         switch self {
-        case .krillion: return URL(string: "https://krillion.io/")
         case .magnitudle: return URL(string: "https://magnitudle.com/daily")
         case .hundredOfUs: return URL(string: "https://logicers.com/100-of-us/")
-        case .eraly: return URL(string: "https://eraly.io/")
         default: return nil
         }
     }
@@ -119,7 +108,6 @@ enum Game: String, Equatable, CaseIterable {
         case .flagMatch: return Flags.questions
         case .reels: return 5
         case .magnitudle: return 100
-        case .eraly: return 700
         case .hundredOfUs: return 100
         default: return nil
         }
@@ -129,15 +117,15 @@ enum Game: String, Equatable, CaseIterable {
 /// A result (or an invite, when `score` is nil) traded in chat.
 ///
 /// `score` is each game's headline number: Word Hunt points, Flag Match flags
-/// right out of 12, Krillion points,
-/// Magnitudle points out of 100, Eraly points out of 700, and for 100 of Us how
+/// right out of 12,
+/// Magnitudle points out of 100, and for 100 of Us how
 /// far off the guess was (lower wins). Caption the Meme has no score: the
 /// caption itself (`captionText`) is the result.
 struct ScorePayload: Equatable {
     var game: Game
     var score: Int?
     var day: Int?             // puzzle number (ours: Sammy Word day; web: the site's own)
-    var marks: [String] = []  // detail: Word Hunt best words; Krillion tiers; 100 of Us [guess, answer]; Eraly rounds
+    var marks: [String] = []  // detail: Word Hunt best words; 100 of Us [guess, answer]; Book Club [streak]
     var senderName: String?
     var captionText: String?  // Caption the Meme: the caption written for day `day`
     var pairToken: String?    // the chat's friend-streak token (`ps`)
@@ -150,7 +138,7 @@ struct ScorePayload: Equatable {
     var scoreText: String {
         guard let score else { return "" }
         switch game {
-        case .wordHunt, .krillion: return String(score)
+        case .wordHunt: return String(score)
         case .captionMeme: return "captioned"
         case .screenplay: return score == 1 ? "1 line" : "\(score) lines"
         case .books: return "part \(score)"
@@ -158,7 +146,6 @@ struct ScorePayload: Equatable {
         case .flagMatch: return "\(score)/\(Flags.questions)"
         case .magnitudle: return "\(score)/100"
         case .hundredOfUs: return score == 0 ? "spot on" : "off by \(score)"
-        case .eraly: return "\(score)/700"
         }
     }
 

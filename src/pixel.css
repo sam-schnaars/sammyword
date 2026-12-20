@@ -2,9 +2,12 @@
    Layered over App.css so the web app wears the same 8-bit dusk look as the
    iMessage app: a banded night sky, square corners, bevelled boxes with hard
    drop shadows, a pixel display font for headings and buttons, and a
-   monospace body. Colors match ios/SammyWordMessages/PixelArt.swift. */
+   monospace body. Colors match ios/SammyWordMessages/PixelArt.swift.
+   Every rule is scoped to :where(html:not([data-theme='sleek'])) (zero added
+   specificity, so component styles still win as before): Sleek (sleek.css)
+   replaces this look rather than fighting it. */
 
-:root {
+:where(html:not([data-theme='sleek'])) {
   --px-ink: #0a0818;
   --px-cream: #f6eedc;
   --px-muted: #a59cd6;
@@ -47,14 +50,14 @@
 }
 
 /* Square everything and drop the neon glows. */
-*,
-*::before,
-*::after {
+:where(html:not([data-theme='sleek'])) *,
+:where(html:not([data-theme='sleek'])) *::before,
+:where(html:not([data-theme='sleek'])) *::after {
   border-radius: 0 !important;
   text-shadow: none !important;
 }
 
-body {
+:where(html:not([data-theme='sleek'])) body {
   background-color: #0b0a1f;
   /* Hard-banded dusk with a scatter of square stars. */
   background-image:
@@ -69,42 +72,42 @@ body {
   image-rendering: pixelated;
 }
 
-button,
-input {
+:where(html:not([data-theme='sleek'])) button,
+:where(html:not([data-theme='sleek'])) input {
   font-family: 'Space Mono', ui-monospace, monospace;
 }
 
 /* Headings, numbers and buttons in the pixel display font. */
-.graffiti,
-.modal-title,
-.mode-tile-title,
-.mode-name,
-.final-score,
-.score,
-.quiz-score,
-.vs-score,
-.btn-start,
-.btn-share,
-.btn-back,
-.timer-pill,
-.word-bubble,
-.tile,
-.lb-head,
-.mode-head,
-.dc-prompt,
-.outcome {
+:where(html:not([data-theme='sleek'])) .graffiti,
+:where(html:not([data-theme='sleek'])) .modal-title,
+:where(html:not([data-theme='sleek'])) .mode-tile-title,
+:where(html:not([data-theme='sleek'])) .mode-name,
+:where(html:not([data-theme='sleek'])) .final-score,
+:where(html:not([data-theme='sleek'])) .score,
+:where(html:not([data-theme='sleek'])) .quiz-score,
+:where(html:not([data-theme='sleek'])) .vs-score,
+:where(html:not([data-theme='sleek'])) .btn-start,
+:where(html:not([data-theme='sleek'])) .btn-share,
+:where(html:not([data-theme='sleek'])) .btn-back,
+:where(html:not([data-theme='sleek'])) .timer-pill,
+:where(html:not([data-theme='sleek'])) .word-bubble,
+:where(html:not([data-theme='sleek'])) .tile,
+:where(html:not([data-theme='sleek'])) .lb-head,
+:where(html:not([data-theme='sleek'])) .mode-head,
+:where(html:not([data-theme='sleek'])) .dc-prompt,
+:where(html:not([data-theme='sleek'])) .outcome {
   font-family: 'Silkscreen', 'Space Mono', monospace !important;
   letter-spacing: 1px;
 }
 
-h1,
-h2,
-h3 {
+:where(html:not([data-theme='sleek'])) h1,
+:where(html:not([data-theme='sleek'])) h2,
+:where(html:not([data-theme='sleek'])) h3 {
   font-family: 'Silkscreen', 'Space Mono', monospace !important;
   letter-spacing: 1px !important;
 }
 
-h1 {
+:where(html:not([data-theme='sleek'])) h1 {
   background: none !important;
   -webkit-text-fill-color: var(--px-gold) !important;
   color: var(--px-gold) !important;
@@ -112,11 +115,11 @@ h1 {
   filter: drop-shadow(3px 3px 0 var(--px-gold-dark)) !important;
 }
 
-.mode-tile-title {
+:where(html:not([data-theme='sleek'])) .mode-tile-title {
   letter-spacing: 0 !important;
 }
 
-.graffiti {
+:where(html:not([data-theme='sleek'])) .graffiti {
   background: none;
   -webkit-text-fill-color: var(--px-gold);
   color: var(--px-gold);
@@ -125,20 +128,20 @@ h1 {
 }
 
 /* Bevelled boxes: light top-left edge, dark bottom-right, hard shadow. */
-.card,
-.header-card,
-.modal,
-.mode-tile,
-.daily-card,
-.lb,
-.vs-col,
-.duel-col,
-.quiz-choice,
-.goal,
-.timer-pill,
-.found-chip,
-.dc-chip,
-.mini-board {
+:where(html:not([data-theme='sleek'])) .card,
+:where(html:not([data-theme='sleek'])) .header-card,
+:where(html:not([data-theme='sleek'])) .modal,
+:where(html:not([data-theme='sleek'])) .mode-tile,
+:where(html:not([data-theme='sleek'])) .daily-card,
+:where(html:not([data-theme='sleek'])) .lb,
+:where(html:not([data-theme='sleek'])) .vs-col,
+:where(html:not([data-theme='sleek'])) .duel-col,
+:where(html:not([data-theme='sleek'])) .quiz-choice,
+:where(html:not([data-theme='sleek'])) .goal,
+:where(html:not([data-theme='sleek'])) .timer-pill,
+:where(html:not([data-theme='sleek'])) .found-chip,
+:where(html:not([data-theme='sleek'])) .dc-chip,
+:where(html:not([data-theme='sleek'])) .mini-board {
   background: var(--px-row) !important;
   border: 3px solid var(--px-ink) !important;
   box-shadow:
@@ -147,15 +150,15 @@ h1 {
     4px 4px 0 rgba(0, 0, 0, 0.55) !important;
 }
 
-.header-card {
+:where(html:not([data-theme='sleek'])) .header-card {
   border-bottom: 3px solid var(--px-ink) !important;
 }
 
-.daily-card.sel,
-.mode-opt.sel,
-.vs-col.winner,
-.duel-col.winner,
-.card.featured {
+:where(html:not([data-theme='sleek'])) .daily-card.sel,
+:where(html:not([data-theme='sleek'])) .mode-opt.sel,
+:where(html:not([data-theme='sleek'])) .vs-col.winner,
+:where(html:not([data-theme='sleek'])) .duel-col.winner,
+:where(html:not([data-theme='sleek'])) .card.featured {
   background: var(--px-panel) !important;
   box-shadow:
     inset 3px 3px 0 var(--px-gold),
@@ -164,8 +167,8 @@ h1 {
 }
 
 /* Chunky green buttons that sink when pressed. */
-.btn-start,
-.btn-share {
+:where(html:not([data-theme='sleek'])) .btn-start,
+:where(html:not([data-theme='sleek'])) .btn-share {
   background: var(--px-button) !important;
   color: var(--px-cream) !important;
   border: 3px solid var(--px-ink) !important;
@@ -176,19 +179,19 @@ h1 {
   transform: none;
 }
 
-.btn-start:active,
-.btn-share:active,
-.quiz-choice:active,
-.mode-tile:active {
+:where(html:not([data-theme='sleek'])) .btn-start:active,
+:where(html:not([data-theme='sleek'])) .btn-share:active,
+:where(html:not([data-theme='sleek'])) .quiz-choice:active,
+:where(html:not([data-theme='sleek'])) .mode-tile:active {
   transform: translate(3px, 3px) !important;
   box-shadow:
     inset 3px 3px 0 var(--px-button-light),
     inset -3px -3px 0 var(--px-button-dark) !important;
 }
 
-.btn-back,
-.btn-link,
-.end-btn {
+:where(html:not([data-theme='sleek'])) .btn-back,
+:where(html:not([data-theme='sleek'])) .btn-link,
+:where(html:not([data-theme='sleek'])) .end-btn {
   background: var(--px-row) !important;
   color: var(--px-muted) !important;
   border: 3px solid var(--px-ink) !important;
@@ -196,7 +199,7 @@ h1 {
 }
 
 /* The Word Hunt board and tiles. */
-.tile-grid {
+:where(html:not([data-theme='sleek'])) .tile-grid {
   background: var(--px-panel) !important;
   border: 4px solid var(--px-ink) !important;
   box-shadow:
@@ -206,25 +209,25 @@ h1 {
 }
 
 /* The letters are drawn on a see-through layer above the tiles. */
-.glyph-grid {
+:where(html:not([data-theme='sleek'])) .glyph-grid {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
-.glyph-grid,
-.glyph-grid * {
+:where(html:not([data-theme='sleek'])) .glyph-grid,
+:where(html:not([data-theme='sleek'])) .glyph-grid * {
   font-family: 'Silkscreen', 'Space Mono', monospace !important;
   color: var(--px-cream);
 }
 
-.board-frame {
+:where(html:not([data-theme='sleek'])) .board-frame {
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
 }
 
-.tile {
+:where(html:not([data-theme='sleek'])) .tile {
   background: #4a4870 !important;
   color: var(--px-cream) !important;
   border: 3px solid var(--px-ink) !important;
@@ -233,7 +236,7 @@ h1 {
     inset -3px -3px 0 #2a2848 !important;
 }
 
-.tile.selected {
+:where(html:not([data-theme='sleek'])) .tile.selected {
   background: #7ab8f5 !important;
   color: var(--px-ink) !important;
   box-shadow:
@@ -242,22 +245,22 @@ h1 {
   transform: translate(2px, 2px) !important;
 }
 
-.path-seg {
+:where(html:not([data-theme='sleek'])) .path-seg {
   stroke: var(--px-gold) !important;
   stroke-linecap: square !important;
   filter: none !important;
 }
 
-.word-bubble {
+:where(html:not([data-theme='sleek'])) .word-bubble {
   background: var(--px-row) !important;
   border: 3px solid var(--px-ink) !important;
   color: var(--px-cream) !important;
 }
-.word-bubble.valid { color: var(--px-green) !important; }
-.word-bubble.dupe { color: var(--px-gold) !important; }
+:where(html:not([data-theme='sleek'])) .word-bubble.valid { color: var(--px-green) !important; }
+:where(html:not([data-theme='sleek'])) .word-bubble.dupe { color: var(--px-gold) !important; }
 
-.timer-pill.low,
-.quiz-choice.wrong {
+:where(html:not([data-theme='sleek'])) .timer-pill.low,
+:where(html:not([data-theme='sleek'])) .quiz-choice.wrong {
   background: #3a1424 !important;
   color: #ff6b6b !important;
   box-shadow:
@@ -265,8 +268,8 @@ h1 {
     inset -3px -3px 0 #200a12 !important;
 }
 
-.quiz-choice.correct,
-.goal.done {
+:where(html:not([data-theme='sleek'])) .quiz-choice.correct,
+:where(html:not([data-theme='sleek'])) .goal.done {
   background: #2e9e5b !important;
   color: var(--px-cream) !important;
   box-shadow:
@@ -274,19 +277,19 @@ h1 {
     inset -3px -3px 0 #16603a !important;
 }
 
-.name-input,
-.dc-input {
+:where(html:not([data-theme='sleek'])) .name-input,
+:where(html:not([data-theme='sleek'])) .dc-input {
   background: var(--px-row) !important;
   color: var(--px-cream) !important;
   border: 3px solid var(--px-ink) !important;
   box-shadow: inset 3px 3px 0 var(--px-row-dark) !important;
 }
 
-.muted-note,
-.lb-note,
-.mode-tile-text,
-.mode-tile-sub,
-.modal-sub,
-.share-msg {
+:where(html:not([data-theme='sleek'])) .muted-note,
+:where(html:not([data-theme='sleek'])) .lb-note,
+:where(html:not([data-theme='sleek'])) .mode-tile-text,
+:where(html:not([data-theme='sleek'])) .mode-tile-sub,
+:where(html:not([data-theme='sleek'])) .modal-sub,
+:where(html:not([data-theme='sleek'])) .share-msg {
   color: var(--px-muted) !important;
 }

@@ -6,6 +6,30 @@ patterned background, a white header card, a dark timer pill, a green board
 frame with beveled wood tiles, white selected tiles, and a red drag path —
 in the rounded **Fredoka** font.
 
+## Home: the game of the day
+
+The app opens on today's page: the day number, the **game of the day** (Word
+Hunt and Flag Match take turns, same rotation as the App Store iMessage app),
+your streak (days in a row you finished any daily game, plus a 🔥 per game),
+**friend streaks**, then every game: our own (Word Hunt, Flag Match, Caption
+the Art, Scroll Recall, Book Club, Screenplay, Deep Cut) and the daily games
+made by other people that we have permission to include (**Magnitudle** and
+**100 of Us**). Those two open on their creators' sites; back here, paste the
+game's share text (or type the score) and it counts toward your streaks and
+today's leaderboard.
+
+**Friend streaks:** "Start a streak with a friend" makes a link
+(`#ps=<token>&pn=<name>`). Once they open it, every day you both finish any
+daily game the streak grows. It runs on `api/streaks.js`, the same server as
+the iMessage app's chat streaks.
+
+**Pixel or Sleek:** the switch at the top right picks the look, saved per
+device. Pixel is the 8-bit dusk look (`src/pixel.css`). Sleek is the metallic
+redesign (`src/sleek.css`): graphite, brushed steel, polished chrome buttons,
+chrome-lettered titles, and gold leaf on the game of the day and streaks. It's
+all CSS gradients and system fonts, so it costs nothing to load. The iMessage
+app has the same switch (`ios/SammyWordMessages/Sleek.swift`).
+
 ## How to play
 
 - Press **New Game**, then drag across the 4×4 grid to connect neighboring
@@ -96,12 +120,13 @@ Magnitudle's card carries a labelled 300×250 ad slot, as their condition for
 being featured. Seed prompts and answer shares are in `src/daily/days.js`
 (day 1 = 2026-11-24 UTC); `?day=N` plays another day.
 
-## Caption the Meme board (iOS game, server here)
+## Caption the Art board (both apps; server here)
 
-The iOS game Caption the Meme gives everyone the same famous meme template
-each day (26 single-caption templates in `api/_memes.js`, rotating by day
-number, loaded by the app from Imgflip's image CDN; edit the list to change
-the rotation without an app update). It keeps today's captions and votes on a
+Caption the Art (on the web and in the iMessage app) gives everyone the same
+public-domain portrait each day (the list is in `api/_memes.js`, rotating by
+day number, loaded from Wikimedia Commons; edit the list to change the rotation
+without an app update). On the web, `src/Caption.jsx` shares your caption as a
+link; in iMessage it goes out as a bubble. It keeps today's captions and votes on a
 shared board: `api/captions.js`, a Vercel function using the same Upstash Redis as the
 leaderboard. Each device sends a random id (no accounts). You submit one
 caption a day (name optional, "Anonymous" when blank); only then do you see

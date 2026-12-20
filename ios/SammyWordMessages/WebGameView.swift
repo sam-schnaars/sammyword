@@ -5,7 +5,7 @@
 import SwiftUI
 import WebKit
 
-/// A daily web game (Krillion, Magnitudle, 100 of Us, Eraly) played inside Messages. We don't
+/// A daily web game (Magnitudle, 100 of Us) played inside Messages. We don't
 /// reimplement them: the real site runs in a web view. To keep friction near
 /// zero the page is driven for the player where the site allows it, and the
 /// moment a round finishes the score goes out as a bubble.

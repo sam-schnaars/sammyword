@@ -39,47 +39,6 @@ struct WebGameWebView: UIViewRepresentable {
       };
     """
 
-    /// Krillion: press "Begin descent" so the questions start at once. The
-    /// site keeps the dive in progress under one key and, once it ends, clears
-    /// that and files the result under its stats history by date.
-    private static let krillion = """
-    (function () {
-    \(post)
-      var history = function () { var s = json('krillion:stats:v1'); return (s && s.history) || {}; };
-      var before = null, started = false, reported = false, liveDate = null;
-      setInterval(function () {
-        if (location.pathname !== '/') return;
-        var h = history();
-        if (before === null) { before = {}; for (var k in h) before[k] = true; }
-        var g = json('krillion:game:v1');
-        if (g && g.phase === 'intro' && !started) {
-          var els = document.querySelectorAll('button, a');
-          for (var i = 0; i < els.length; i++) {
-            if (/begin descent/i.test(els[i].innerText || '')) { started = true; els[i].click(); break; }
-          }
-        }
-        if (g && g.date && g.phase && g.phase !== 'intro') liveDate = g.date;
-        if (reported) return;
-        var date = liveDate, live = true;
-        if (!date || !h[date] || before[date]) {
-          // Nothing finished while we watched. If the page is showing a finished
-          // day ("DIVE #123 COMPLETE"), report that day's saved result once.
-          if (g && g.phase && g.phase !== 'done') return;
-          var m = /DIVE\\s*#(\\d+)\\s*COMPLETE/i.exec(document.body ? document.body.innerText : '');
-          if (!m) return;
-          date = null;
-          for (var d in h) { if (String(h[d].dayNumber) === m[1]) date = d; }
-          if (!date) return;
-          live = false;
-        }
-        var entry = h[date];
-        reported = true;
-        post(entry.dayNumber, Number(entry.score) || 0,
-             (entry.tiers || []).map(function (t) { return String(t || 'miss'); }), live);
-      }, 400);
-    })();
-    """
-
     /// Magnitudle's daily question keeps the result on its server, not in
     /// localStorage, so we read the result screen ("ACTUAL ANSWER", "92 /100").
     /// Seeing the estimate box first means the guess happened in front of us.
@@ -132,54 +91,10 @@ struct WebGameWebView: UIViewRepresentable {
     })();
     """
 
-    /// Eraly: press "Start the journey" so the first moment comes up at once.
-    /// A finished day is saved as `eraly:result:<day>` with a `total` and each
-    /// round's points; we report once the "N/700" results screen shows.
-    private static let eraly = """
-    (function () {
-    \(post)
-      var latest = function () {
-        var best = null;
-        for (var i = 0; i < localStorage.length; i++) {
-          var m = /^eraly:result:(\\d+)$/.exec(localStorage.key(i) || '');
-          if (m && (best === null || Number(m[1]) > best)) best = Number(m[1]);
-        }
-        return best;
-      };
-      var before = null, started = false, reported = false;
-      setInterval(function () {
-        if (location.pathname !== '/') return;
-        var day = latest();
-        if (before === null) before = day === null ? -1 : day;
-        if (!started) {
-          var els = document.querySelectorAll('button');
-          for (var i = 0; i < els.length; i++) {
-            // The page keeps hidden copies of its buttons; only press a visible one.
-            if (els[i].offsetParent && /start the journey/i.test(els[i].innerText || '')) {
-              started = true; els[i].click(); break;
-            }
-          }
-        }
-        if (reported || day === null) return;
-        var text = document.body ? document.body.innerText : '';
-        if (!/\\d+\\s*\\/\\s*700/.test(text)) return;   // wait for the results screen
-        var r = json('eraly:result:' + day);
-        if (!r) return;
-        reported = true;
-        var marks = (r.results || []).map(function (x) { return String(Math.round(Number(x.pts) || 0)); });
-        var total = r.total != null ? Number(r.total)
-          : marks.reduce(function (a, b) { return a + Number(b); }, 0);
-        post(day, Math.round(total) || 0, marks, day !== before);
-      }, 500);
-    })();
-    """
-
     private func script() -> String {
         switch game {
-        case .krillion: return Self.krillion
         case .magnitudle: return Self.magnitudle
         case .hundredOfUs: return Self.hundredOfUs
-        case .eraly: return Self.eraly
         default: return ""
         }
     }

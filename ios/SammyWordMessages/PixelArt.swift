@@ -3,13 +3,16 @@ import SwiftUI
 /// The pixel-art kit: palette, a 5×7 bitmap font, game sprites, bevelled
 /// "8-bit" boxes and the night-sky backdrop. Everything is drawn from tiny
 /// bitmaps with square cells, so it stays crisp at any size.
+///
+/// In Sleek (see Sleek.swift) the colors below switch to the metal palette and
+/// the views draw their metallic versions.
 enum Pixel {
-    static let ink = Color(hex: 0x0A0818)
-    static let cream = Color(hex: 0xF6EEDC)
-    static let muted = Color(hex: 0xA59CD6)
-    static let gold = Color(hex: 0xFFC94A)
-    static let goldDark = Color(hex: 0x8A4B12)
-    static let green = Color(hex: 0x7BE89A)
+    static var ink: Color { Look.sleek ? Metal.ink : Color(hex: 0x0A0818) }
+    static var cream: Color { Look.sleek ? Metal.text : Color(hex: 0xF6EEDC) }
+    static var muted: Color { Look.sleek ? Metal.dim : Color(hex: 0xA59CD6) }
+    static var gold: Color { Look.sleek ? Metal.goldTone : Color(hex: 0xFFC94A) }
+    static var goldDark: Color { Look.sleek ? Metal.goldDeep : Color(hex: 0x8A4B12) }
+    static var green: Color { Look.sleek ? Metal.good : Color(hex: 0x7BE89A) }
 
     static let panel = PixelPalette(fill: 0x241E4A, light: 0x3D3478, dark: 0x171236)
     static let row = PixelPalette(fill: 0x1C173B, light: 0x302A62, dark: 0x120E2A)
@@ -17,14 +20,16 @@ enum Pixel {
     static let featured = PixelPalette(fill: 0x2E2358, light: 0xFFC94A, dark: 0xB5762A)
 
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(size: size, weight: weight, design: Look.sleek ? .default : .monospaced)
     }
 }
 
 struct PixelPalette {
     let fill: Color, light: Color, dark: Color
+    let fillHex: UInt   // tells Sleek which metal this box is (MetalMaterial)
     init(fill: UInt, light: UInt, dark: UInt) {
         self.fill = Color(hex: fill); self.light = Color(hex: light); self.dark = Color(hex: dark)
+        self.fillHex = fill
     }
 }
 
@@ -104,11 +109,20 @@ struct PixelText: View {
     }
 
     var body: some View {
+        if Look.sleek {
+            MetalText(text: text, scale: scale, color: color, shadow: shadow != nil)
+                .accessibilityLabel(text)
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         let chars = Array(text.uppercased())
         let lift = shadow == nil ? 0 : scale
         let width = CGFloat(max(chars.count * 6 - 1, 0)) * scale + lift
         let height = CGFloat(PixelFont.height) * scale + lift
-        Canvas { ctx, _ in
+        return Canvas { ctx, _ in
             var path = Path()
             for (i, ch) in chars.enumerated() {
                 guard let rows = PixelFont.glyphs[ch] else { continue }
@@ -136,6 +150,9 @@ struct PixelText: View {
 struct PixelArt {
     let rows: [String]
     let palette: [Character: UInt]
+    /// Sleek draws this SF Symbol instead (in a chrome coin when `coin`).
+    var symbol: String? = nil
+    var coin = true
     var width: Int { rows.map(\.count).max() ?? 0 }
     var height: Int { rows.count }
 }
@@ -145,6 +162,16 @@ struct PixelSprite: View {
     var scale: CGFloat = 4
 
     var body: some View {
+        if Look.sleek, let symbol = art.symbol {
+            MetalIcon(symbol: symbol, coin: art.coin, side: CGFloat(max(art.width, art.height)) * scale)
+                .frame(width: CGFloat(art.width) * scale, height: CGFloat(art.height) * scale)
+                .accessibilityHidden(true)
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         Canvas { ctx, _ in
             var paths: [Character: Path] = [:]
             for (y, row) in art.rows.enumerated() {
@@ -163,7 +190,14 @@ struct PixelSprite: View {
 }
 
 extension Game {
+    /// The game's icon: pixel art, with an SF Symbol for Sleek.
     var sprite: PixelArt {
+        var art = pixelArt
+        art.symbol = symbol
+        return art
+    }
+
+    private var pixelArt: PixelArt {
         switch self {
         case .wordHunt:
             return PixelArt(rows: [
@@ -259,21 +293,6 @@ extension Game {
                 "oppppppppppo",
                 "oooooooooooo",
             ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "k": 0x241E4A, "p": 0xF6EEDC, "l": 0x9C99CC])
-        case .krillion:
-            return PixelArt(rows: [
-                "ff..........",
-                "..f.pppp....",
-                "...ppeppkp..",
-                "..pppppppkp.",
-                "..ff.pppppkp",
-                "..f.f.ppppkp",
-                "......ppppkp",
-                ".....pppppk.",
-                "...ppppppk..",
-                "..ppkkkk....",
-                ".pp.pp......",
-                "pp...p......",
-            ], palette: ["p": 0xFF8A65, "k": 0xD9533A, "e": 0x0A0818, "f": 0xFFC2A8])
         case .magnitudle:
             return PixelArt(rows: [
                 "...oooooo...",
@@ -302,21 +321,6 @@ extension Game {
                 "..oowwwwoo..",
                 "....oooo....",
             ], palette: ["o": 0x0A0818, "w": 0x3B82F6, "l": 0x4CD07D])
-        case .eraly:
-            return PixelArt(rows: [
-                "bbbbbbbbbbbb",
-                ".bggggggggb.",
-                ".byyyyyyyyb.",
-                "..byyyyyyb..",
-                "...byyyyb...",
-                "....byyb....",
-                "....bgyb....",
-                "...bggygb...",
-                "..bgggyggb..",
-                ".bgggyyyggb.",
-                ".byyyyyyyyb.",
-                "bbbbbbbbbbbb",
-            ], palette: ["b": 0xA0612E, "g": 0xBFE3FF, "y": 0xFFC94A])
         }
     }
 
@@ -329,10 +333,8 @@ extension Game {
         case .reels: return 0x6EC3FF
         case .screenplay: return 0xFFC94A
         case .books: return 0xFF7A3B
-        case .krillion: return 0xFF8A65
         case .magnitudle: return 0xFF5A5A
         case .hundredOfUs: return 0x3FC9B0
-        case .eraly: return 0xFFC94A
         }
     }
 }
@@ -348,7 +350,7 @@ enum PixelSprites {
         "oyywwyyo",
         ".oyyyyo.",
         "..oooo..",
-    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0])
+    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0], symbol: "flame.fill", coin: false)
 }
 
 /// A filled pixel circle `cells` across.
@@ -358,10 +360,18 @@ struct PixelDisc: View {
     var color: Color
 
     var body: some View {
-        Canvas { ctx, _ in
-            ctx.fill(Self.path(cells: cells, scale: scale, origin: .zero), with: .color(color))
+        if Look.sleek {
+            // A soft glow instead of a stepped disc.
+            Circle()
+                .fill(RadialGradient(colors: [color, color.opacity(0)], center: .center,
+                                     startRadius: 0, endRadius: CGFloat(cells) * scale / 2))
+                .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
+        } else {
+            Canvas { ctx, _ in
+                ctx.fill(Self.path(cells: cells, scale: scale, origin: .zero), with: .color(color))
+            }
+            .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
         }
-        .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
     }
 
     static func path(cells: Int, scale: CGFloat, origin: CGPoint) -> Path {
@@ -410,6 +420,14 @@ struct PixelBox: View {
     var pressed = false
 
     var body: some View {
+        if Look.sleek {
+            MetalBox(material: MetalMaterial(palette), step: step, pressed: pressed)
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         Canvas { ctx, size in
             let s = step
             let box = CGRect(x: pressed ? s : 0, y: pressed ? s : 0,
@@ -447,6 +465,7 @@ struct PixelButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .environment(\.onChrome, Look.sleek && MetalMaterial(palette) == .chrome)
             .pixelBox(palette, step: step, pressed: configuration.isPressed)
             .contentShape(Rectangle())
     }
@@ -457,6 +476,14 @@ struct PixelButtonStyle: ButtonStyle {
 /// Dithered dusk sky with pixel stars, a moon and rolling hills.
 struct PixelSky: View {
     var body: some View {
+        if Look.sleek {
+            MetalSky()
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         Canvas { ctx, size in
             let p: CGFloat = 4
             let cols = Int((size.width / p).rounded(.up))

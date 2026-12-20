@@ -71,7 +71,7 @@ export default function Reels({ onHome }) {
   return (
     <div className="reels-page">
       <div className="reels-card">
-        <button className="reels-back" onClick={onHome}>← Modes</button>
+        <button className="reels-back" onClick={onHome}>← Home</button>
         <h1>Scroll Recall</h1>
         <p className="reels-day">#{day} · {set.title}</p>
 

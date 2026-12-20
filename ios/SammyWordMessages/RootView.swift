@@ -4,6 +4,8 @@ import SwiftUI
 /// only to `GameSession` — no Messages/UIKit here.
 struct RootView: View {
     @ObservedObject var session: GameSession
+    /// Pixel or Sleek (Sleek.swift); everything redraws when it changes.
+    @AppStorage(Look.key) private var look = "pixel"
 
     var body: some View {
         ZStack {
@@ -15,6 +17,7 @@ struct RootView: View {
                 ExpandedView(session: session)
             }
         }
+        .id(look)
     }
 }
 
@@ -186,13 +189,8 @@ struct GameScreen: View {
         case .books: BooksView(incoming: incoming, session: session, onHome: onHome)
         default:
             #if HOSTED_EMBED
-            // TestFlight: sites play inside Messages, except Eraly, whose
-            // creators asked to stay out until they've tried the app.
-            if game == .eraly {
-                ExternalGameView(game: game, incoming: incoming, session: session, onHome: onHome)
-            } else {
-                WebGameView(game: game, incoming: incoming, session: session, onHome: onHome)
-            }
+            // TestFlight: the sites play inside Messages.
+            WebGameView(game: game, incoming: incoming, session: session, onHome: onHome)
             #else
             if game.playsInApp {
                 InAppGameView(game: game, incoming: incoming, session: session, onHome: onHome)
@@ -219,12 +217,17 @@ struct GameMenu: View {
         let featured = Daily.game(for: today)
         let streak = DailyStore.anyStreak(today: today)
         return VStack(spacing: 20) {
+            HStack {
+                Spacer()
+                LookToggle()
+            }
+            .padding(.top, 12)
             VStack(spacing: 10) {
                 PixelText("SAMMY WORD", scale: 4, color: Pixel.gold, shadow: Pixel.goldDark)
                 PixelText("DAY \(Daily.number(today)) · \(Daily.label(today))",
                           scale: 2, color: Pixel.muted, shadow: nil)
             }
-            .padding(.top, 22)
+            .padding(.top, 2)
 
             if let friend, friend.configured { FriendStreakCard(streak: friend, name: friendName) }
 

@@ -31,10 +31,8 @@ export const GAMES = {
   w: { title: 'Word Hunt', max: 99999, day: 'date' }, // iOS daily 4×4
   f: { title: 'Flag Match', max: 12, day: 'date', bonusMax: 60 }, // flags right; bonus = seconds left
   r: { title: 'Scroll Recall', max: 5, day: 'number' },
-  k: { title: 'Krillion', max: 999999, day: 'site' },
   m: { title: 'Magnitudle', max: 100, day: 'site' },
   h: { title: '100 of Us', max: 100, day: 'site', lowerWins: true }, // how far off
-  e: { title: 'Eraly', max: 700, day: 'site' },
 }
 
 export const LIMITS = {

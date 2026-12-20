@@ -42,12 +42,16 @@ struct ForwardGameLinks: ViewModifier {
 struct ContentView: View {
     var onPlay: (Game) -> Void = { _ in }
     var today = Date()
+    /// Pixel or Sleek (Sleek.swift); the app keeps its own setting.
+    @AppStorage(Look.key) private var look = "pixel"
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .topTrailing) {
             PixelSky()
             ScrollView { content }
+            LookToggle().padding(.top, 8).padding(.trailing, 14)
         }
+        .id(look)
     }
 
     var content: some View {

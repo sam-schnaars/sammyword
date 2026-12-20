@@ -4,6 +4,8 @@
 // Game letters: w Word Hunt (web: Map of the Day), f Flag Match, r Scroll Recall,
 // s Screenplay (a day counts once you've written a line), b Book Club (a day counts
 // once you've finished a part).
+import { markPlayed } from './friendStreaks.js'
+
 const KEY = 'sw-played'
 
 const stamp = (d) =>
@@ -35,6 +37,7 @@ export function record(game, scoreText, date = new Date()) {
   } catch {
     /* storage blocked */
   }
+  if (first) markPlayed() // counts today with every friend you have a streak with
   return first
 }
 

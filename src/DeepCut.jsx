@@ -122,7 +122,7 @@ export default function DeepCut({ challenge, name, setName, onHome }) {
     return (
       <Overlay>
         <div className="card">
-          <button className="btn-back" onClick={onHome}>← Modes</button>
+          <button className="btn-back" onClick={onHome}>← Home</button>
           {challenge ? (
             <>
               <h1>{challenge.name || 'A friend'} challenged you!</h1>
@@ -237,7 +237,7 @@ export default function DeepCut({ challenge, name, setName, onHome }) {
   return (
     <div className="quiz-screen">
       <div className="quiz-top">
-        <button className="btn-link" onClick={onHome}>← Modes</button>
+        <button className="btn-link" onClick={onHome}>← Home</button>
         <span className="quiz-score">SCORE {pad4(score)}</span>
         <span className={`timer-pill ${timeLeft <= 5 ? 'low' : ''}`}>0:{String(timeLeft).padStart(2, '0')}</span>
       </div>

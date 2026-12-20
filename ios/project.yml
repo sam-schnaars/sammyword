@@ -27,6 +27,7 @@ targets:
       - SammyWord
       # Shared with the extension so the host app wears the same pixel art.
       - SammyWordMessages/PixelArt.swift
+      - SammyWordMessages/Sleek.swift
       - SammyWordMessages/Theme.swift
       - SammyWordMessages/GameMessage.swift
       - SammyWordMessages/DailyStore.swift

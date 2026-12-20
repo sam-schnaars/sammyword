@@ -28,7 +28,6 @@ OUR GAMES
 
 MORE DAILY GAMES
 • Magnitudle and 100 of Us play right in the Sammy Word app, with their creators' permission. When you finish, your score is ready to send to a chat.
-• Krillion and Eraly open on their creators' websites.
 
 WHAT YOU GET
 • A featured game every day, plus a streak for the days you play
@@ -80,7 +79,7 @@ Sammy Word is an iMessage app. To test it:
 
 New in 1.1:
 - Magnitudle (magnitudle.com) and 100 of Us (logicers.com) are now played inside the Sammy Word app, not inside the iMessage extension, because the extension can't show ads. Their creators gave written permission for their games, including their ads, to be shown in Sammy Word (emails dated Nov 24 and Nov 26, 2026; available on request). The extension's "Play in Sammy Word" button opens the app, which shows the site; links that leave the site, including ad clicks, open in Safari. When a round finishes, the app offers a Messages sheet with the score.
-- Krillion and Eraly still just open their websites in Safari.
+- Krillion and Eraly are no longer in the app (no permission from their creators).
 - Caption the Meme uses public-domain images (classic paintings and NASA photos) from Wikimedia Commons.
 - Scroll Recall uses public-domain NASA video.
 
