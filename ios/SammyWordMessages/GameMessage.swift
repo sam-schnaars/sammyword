@@ -1,21 +1,22 @@
 import Foundation
 
-/// Every game in Sammy Word. Six are ours (Word Hunt, Flag Match, Caption the
-/// Meme, Scroll Recall, Screenplay, Book Club);
+/// Every game in Sammy Word. Seven are ours (Word Hunt, Flag Match, Caption the
+/// Meme, Space Facts, Book Club, Screenplay, Synillion from samarei.com);
 /// two are daily games that live on their creators' websites, played with
 /// their permission (Magnitudle, 100 of Us).
 enum Game: String, Equatable, CaseIterable {
     case wordHunt = "w"      // trace words on today's letter grid, 30 s
     case flagMatch = "f"     // today's 12 flags, 60 s
     case captionMeme = "c"   // caption today's painting; friends answer with theirs
-    case reels = "r"         // Scroll Recall: watch 8 NASA reels, then 5 questions
+    case spaceFacts = "r"    // Space Facts: today's 8 space questions, a fact with each answer
     case screenplay = "s"    // write the chat's shared screenplay, a few lines a day
     case books = "b"         // Book Club: read a great free book, one short part a day
+    case synillion = "y"     // samarei.com/synillion: name rare synonyms, sink deeper
     case magnitudle = "m"    // magnitudle.com/daily: one estimate a day, scored /100
     case hundredOfUs = "h"   // logicers.com/100-of-us: "of 100 people, how many…?"
 
     /// Our own games, in menu order.
-    static let own: [Game] = [.wordHunt, .flagMatch, .captionMeme, .reels, .books, .screenplay]
+    static let own: [Game] = [.wordHunt, .flagMatch, .captionMeme, .spaceFacts, .books, .screenplay, .synillion]
     /// The daily games that live on other people's websites.
     static let web: [Game] = [.magnitudle, .hundredOfUs]
 
@@ -30,9 +31,10 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Word Hunt"
         case .flagMatch: return "Flag Match"
         case .captionMeme: return "Caption the Art"
-        case .reels: return "Scroll Recall"
+        case .spaceFacts: return "Space Facts"
         case .screenplay: return "Screenplay"
         case .books: return "Book Club"
+        case .synillion: return "Synillion"
         case .magnitudle: return "Magnitudle"
         case .hundredOfUs: return "100 of Us"
         }
@@ -43,9 +45,10 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "🔤"
         case .flagMatch: return "🚩"
         case .captionMeme: return "🖼️"
-        case .reels: return "📱"
+        case .spaceFacts: return "🪐"
         case .screenplay: return "🎬"
         case .books: return "📚"
+        case .synillion: return "💠"
         case .magnitudle: return "🧮"
         case .hundredOfUs: return "🌍"
         }
@@ -57,9 +60,10 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Today's letter grid: drag to spell as many words as you can in 30 seconds"
         case .flagMatch: return "Today's 12 flags: name each country before the minute runs out"
         case .captionMeme: return "Today's weird old portrait, the same for everyone: write the funniest caption"
-        case .reels: return "Scroll today's 8 space reels, then see how much you remember"
+        case .spaceFacts: return "Today's 8 space questions. Every answer comes with a fact worth knowing"
         case .screenplay: return "Write this chat's screenplay together, a few lines a day. Keep the streak going"
         case .books: return "Great free books, 7 minutes a day. Commit with this chat and keep the streak"
+        case .synillion: return "Name a synonym for each word. The rarer it is, the deeper you sink"
         case .magnitudle: return "One mind-bending number a day. Guess it, scored out of 100"
         case .hundredOfUs: return "Of 100 people in the world, how many…? Get closest"
         }
@@ -70,9 +74,10 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Hunt today's words with me"
         case .flagMatch: return "Name today's flags with me"
         case .captionMeme: return "Caption today's painting with me"
-        case .reels: return "Scroll today's reels with me"
+        case .spaceFacts: return "Take today's space quiz with me"
         case .screenplay: return "Write a screenplay with me, a few lines a day"
         case .books: return "Read a great book with me, one short part a day"
+        case .synillion: return "Dive into today's Synillion with me"
         case .magnitudle: return "Try today's Magnitudle question"
         case .hundredOfUs: return "Guess today's 100 of Us with me"
         }
@@ -106,7 +111,7 @@ enum Game: String, Equatable, CaseIterable {
     var maxScore: Int? {
         switch self {
         case .flagMatch: return Flags.questions
-        case .reels: return 5
+        case .spaceFacts: return SpaceFacts.perDay
         case .magnitudle: return 100
         case .hundredOfUs: return 100
         default: return nil
@@ -125,7 +130,8 @@ struct ScorePayload: Equatable {
     var game: Game
     var score: Int?
     var day: Int?             // puzzle number (ours: Sammy Word day; web: the site's own)
-    var marks: [String] = []  // detail: Word Hunt best words; 100 of Us [guess, answer]; Book Club [streak]
+    var marks: [String] = []  // detail: Word Hunt best words; 100 of Us [guess, answer]; Book Club [streak];
+                              // Synillion one line of marks per set ("💎🟩🟦")
     var senderName: String?
     var captionText: String?  // Caption the Meme: the caption written for day `day`
     var pairToken: String?    // the chat's friend-streak token (`ps`)
@@ -142,7 +148,8 @@ struct ScorePayload: Equatable {
         case .captionMeme: return "captioned"
         case .screenplay: return score == 1 ? "1 line" : "\(score) lines"
         case .books: return "part \(score)"
-        case .reels: return "\(score)/5"
+        case .synillion: return depthMeters(score)
+        case .spaceFacts: return "\(score)/\(SpaceFacts.perDay)"
         case .flagMatch: return "\(score)/\(Flags.questions)"
         case .magnitudle: return "\(score)/100"
         case .hundredOfUs: return score == 0 ? "spot on" : "off by \(score)"
@@ -155,9 +162,10 @@ struct ScorePayload: Equatable {
         case .hundredOfUs: return score == 0 ? "nailed it" : "was \(scoreText)"
         case .captionMeme: return "captioned today's painting"
         case .flagMatch: return "named \(scoreText) flags"
-        case .reels: return "remembered \(scoreText)"
+        case .spaceFacts: return "got \(scoreText)"
         case .screenplay: return "wrote \(scoreText)"
         case .books: return "read \(scoreText)"
+        case .synillion: return "dove \(scoreText)"
         default: return "scored \(scoreText)"
         }
     }
@@ -237,4 +245,12 @@ enum GameMessage {
             title: value("st").map { String($0.prefix(60)) }
         )
     }
+}
+
+/// Synillion depth: "5,097 m" (en-US grouping, like samarei.com).
+func depthMeters(_ n: Int) -> String {
+    let f = NumberFormatter()
+    f.numberStyle = .decimal
+    f.locale = Locale(identifier: "en_US")
+    return "\(f.string(from: NSNumber(value: n)) ?? String(n)) m"
 }

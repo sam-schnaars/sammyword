@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Sprite from './Sprite.jsx'
 import './caption.css'
 import { parseScore } from './today.js'
 import { played, record } from './dailyStore.js'
@@ -51,11 +52,11 @@ export default function External({ game, name, setName, onHome }) {
     <div className="cap">
       <header className="cap-bar">
         <button className="cap-back" onClick={onHome} aria-label="Back to the games">←</button>
-        <span className="cap-title">{game.icon} {game.title.toUpperCase()}</span>
+        <span className="cap-title">{game.title.toUpperCase()}</span>
       </header>
 
       <section className="ext-card">
-        <span className="ext-icon" aria-hidden>{game.icon}</span>
+        <span className="ext-icon" aria-hidden><Sprite name={game.sprite} size={64} /></span>
         <h2>{game.title}</h2>
         <p>{game.blurb}</p>
         <p className="ext-small">Made by its own creators and played here with their permission. It opens on their website.</p>

@@ -28,13 +28,14 @@ import DailyBoard from './Leaderboard.jsx'
 import { record as recordPlayed } from './dailyStore.js'
 import FlagMatch from './FlagMatch.jsx'
 import DeepCut from './DeepCut.jsx'
-import Reels from './Reels.jsx'
+import SpaceFacts from './SpaceFacts.jsx'
 import Screenplay from './Screenplay.jsx'
 import Books from './Books.jsx'
 import { readClubFromUrl } from './books.js'
 import { readRoomFromUrl } from './screenplay.js'
 import Today from './Today.jsx'
 import Caption, { readCaptionFromUrl } from './Caption.jsx'
+import Synillion from './Synillion.jsx'
 import External from './External.jsx'
 import { gameByMode } from './today.js'
 import { adopt as adoptFriend, readPairFromUrl } from './friendStreaks.js'
@@ -335,6 +336,13 @@ export default function App() {
       </div>
     )
 
+  if (appMode === 'synillion')
+    return (
+      <div className="page-scroll">
+        <Synillion onHome={home} />
+      </div>
+    )
+
   if (appMode === 'magnitudle' || appMode === 'hundred')
     return (
       <div className="page-scroll">
@@ -356,7 +364,12 @@ export default function App() {
       />
     )
 
-  if (appMode === 'reels') return <Reels onHome={() => setAppMode('menu')} />
+  if (appMode === 'space')
+    return (
+      <div className="page-scroll">
+        <SpaceFacts onHome={home} />
+      </div>
+    )
 
   if (appMode === 'books')
     return (

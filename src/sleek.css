@@ -123,7 +123,7 @@ html[data-theme='sleek'] :is(.td-kicker, .td-section h3, .td-date, .td-friend-wi
 
 /* Cards: white, gray hairline, 8px corners, flat. */
 html[data-theme='sleek'] :is(.card, .modal, .lb, .td-friend, .td-row, .td-streak, .td-invite-form, .ext-card, .cap-row,
-    .bk-intro, .bk-members li, .compare-card, .duel-col, .vs-col, .reels-card, .quiz-choice, .mode-opt, .daily-card,
+    .bk-intro, .bk-members li, .compare-card, .duel-col, .vs-col, .quiz-choice, .mode-opt, .daily-card,
     .bk-done, .sp-prompt) {
   background: #fff !important;
   border: 1px solid var(--s-line) !important;
@@ -134,7 +134,7 @@ html[data-theme='sleek'] :is(.card, .modal, .lb, .td-friend, .td-row, .td-streak
 
 /* Buttons: samarei's .grad-btn. A gradient border and a gradient label on white;
    pressing (or hovering) fills it with the pastel version, drifting. */
-html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .reels-go, .cap-vote,
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote,
     .btn-share, .end-btn) {
   border: 1.5px solid transparent !important;
   border-radius: 6px !important;
@@ -156,7 +156,7 @@ html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share,
   animation: s-btn-drift var(--creative-speed) ease-in-out infinite alternate;
   transition: transform 0.08s ease;
 }
-html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .reels-go, .cap-vote,
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote,
     .btn-share, .end-btn):is(:hover, :active, :focus-visible):not(:disabled) {
   background-image: var(--creative-gradient), var(--creative-gradient-light), var(--creative-gradient) !important;
   background-size: 300% 100%, 300% 100%, 300% 100% !important;
@@ -166,7 +166,7 @@ html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share,
 html[data-theme='sleek'] :is(.cap-vote, .ext-paste) { font-size: 13px !important; padding: 4px 12px !important; }
 
 /* Quiet links: gray, underlined, black on hover. */
-html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .reels-back, .bk-nav button) {
+html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .sf-back, .bk-nav button) {
   color: var(--s-faint) !important;
   font-family: var(--s-sans) !important;
   font-weight: 400 !important;
@@ -177,7 +177,7 @@ html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link
   border: none !important;
   box-shadow: none !important;
 }
-html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .reels-back):hover { color: #000 !important; }
+html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .sf-back):hover { color: #000 !important; }
 html[data-theme='sleek'] :is(.bk-back, .cap-back, .sp-back) { text-decoration: none; font-size: 20px !important; }
 
 /* Inputs: hairline, rounded-md, black border on focus. */
@@ -257,7 +257,11 @@ html[data-theme='sleek'] .td-hero {
   background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box;
   box-shadow: none;
 }
-html[data-theme='sleek'] :is(.td-star, .td-hero-icon) { display: none; }
+html[data-theme='sleek'] .td-star { display: none; }
+html[data-theme='sleek'] .td-hero { position: relative; }
+html[data-theme='sleek'] .td-hero-icon { position: absolute; top: 18px; right: 18px; width: auto; height: auto; background: none; }
+html[data-theme='sleek'] .td-hero-icon .sprite { width: 60px; height: 60px; }
+html[data-theme='sleek'] :is(.td-hero-blurb, .td-hero-title, .td-kicker) { padding-right: 72px; }
 html[data-theme='sleek'] .td-hero-title { font-size: 30px !important; line-height: 1.15; margin-top: 2px; }
 html[data-theme='sleek'] .td-hero-blurb { font-size: 15px; line-height: 1.55; max-width: none; }
 html[data-theme='sleek'] .td-done { font-size: 13px; letter-spacing: 0; }
@@ -281,7 +285,8 @@ html[data-theme='sleek'] .td-section h3 { margin: 14px 0 0; }
 html[data-theme='sleek'] .td-row { padding: 14px 16px; gap: 14px; transition: background-color 0.15s ease; }
 html[data-theme='sleek'] .td-row:hover { background: var(--s-wash) !important; }
 html[data-theme='sleek'] .td-row:active { transform: none; background: var(--s-wash) !important; }
-html[data-theme='sleek'] .td-icon { font-size: 22px; width: 28px; }
+html[data-theme='sleek'] .td-icon { width: 34px; }
+html[data-theme='sleek'] .td-icon .sprite { width: 32px; height: 32px; }
 html[data-theme='sleek'] .td-row-title { font-size: 21px !important; line-height: 1.2; }
 html[data-theme='sleek'] .td-row-sub { font-size: 13.5px; line-height: 1.45; }
 html[data-theme='sleek'] .td-flame { font: 400 13px var(--s-sans); color: var(--s-mute); }
@@ -463,12 +468,9 @@ html[data-theme='sleek'] .sp-start { border-radius: 8px; background: #fff; }
 html[data-theme='sleek'] .sp-foot-row button { border-radius: 6px !important; background: #fff !important; border: 1px solid var(--s-line2) !important; color: #000 !important; font: 400 13px var(--s-sans) !important; }
 html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
 
-/* ---------- Scroll Recall (the reels stay dark: they're video) ---------- */
-
-html[data-theme='sleek'] :is(.reels-day, .reels-lede) { font-family: var(--s-sans) !important; color: var(--s-dim) !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme='sleek'] :is(.td-logo-word, .s-grad, .btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .reels-go, .cap-vote, .btn-share, .end-btn) {
+  html[data-theme='sleek'] :is(.td-logo-word, .s-grad, .btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote, .btn-share, .end-btn) {
     animation: none !important;
   }
 }

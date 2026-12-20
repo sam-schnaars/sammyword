@@ -154,9 +154,6 @@ struct PixelText: View {
 struct PixelArt {
     let rows: [String]
     let palette: [Character: UInt]
-    /// Sleek draws this SF Symbol instead (in the gradient when it's a game's icon).
-    var symbol: String? = nil
-    var isGame = true
     var width: Int { rows.map(\.count).max() ?? 0 }
     var height: Int { rows.count }
 }
@@ -166,16 +163,6 @@ struct PixelSprite: View {
     var scale: CGFloat = 4
 
     var body: some View {
-        if Look.sleek, let symbol = art.symbol {
-            CleanIcon(symbol: symbol, game: art.isGame, side: CGFloat(max(art.width, art.height)) * scale)
-                .frame(width: CGFloat(art.width) * scale, height: CGFloat(art.height) * scale)
-                .accessibilityHidden(true)
-        } else {
-            pixel
-        }
-    }
-
-    private var pixel: some View {
         Canvas { ctx, _ in
             var paths: [Character: Path] = [:]
             for (y, row) in art.rows.enumerated() {
@@ -194,14 +181,8 @@ struct PixelSprite: View {
 }
 
 extension Game {
-    /// The game's icon: pixel art, with an SF Symbol for Sleek.
+    /// The game's icon, in both looks.
     var sprite: PixelArt {
-        var art = pixelArt
-        art.symbol = symbol
-        return art
-    }
-
-    private var pixelArt: PixelArt {
         switch self {
         case .wordHunt:
             return PixelArt(rows: [
@@ -249,21 +230,22 @@ extension Game {
                 "oooooooooooo",
             ], palette: ["o": 0x0A0818, "y": 0xFFC94A, "b": 0x7AB8F5, "s": 0xF6EEDC,
                          "g": 0x4CD07D, "w": 0xF6EEDC, "k": 0x0A0818])
-        case .reels:
+        case .spaceFacts:
+            // A ringed planet with a few stars.
             return PixelArt(rows: [
-                "...oooooo...",
-                "...owwwwo...",
-                "...obbbbo...",
-                "...obybbo...",
-                "...obbbbo...",
-                "...obbybo...",
-                "...obbbbo...",
-                "...oryybo...",
-                "...obbbbo...",
-                "...owwwwo...",
-                "...ow..wo...",
-                "...oooooo...",
-            ], palette: ["o": 0x0A0818, "w": 0x9C99CC, "b": 0x241E4A, "y": 0xFFC94A, "r": 0xFF6AD5])
+                "..w.........",
+                "....oooo..w.",
+                "...oyyppo...",
+                "..oyppppdo..",
+                "oooooooooooo",
+                "orrrrrrrrrro",
+                "oooooooooooo",
+                "..opppppdo..",
+                "...oppddo...",
+                "....oooo....",
+                "w.........w.",
+                "............",
+            ], palette: ["o": 0x0A0818, "y": 0xFFE7A8, "p": 0xFF9F43, "d": 0xC4621F, "r": 0xB18CFF, "w": 0xF6EEDC])
         case .books:
             // A stack of three books.
             return PixelArt(rows: [
@@ -297,6 +279,22 @@ extension Game {
                 "oppppppppppo",
                 "oooooooooooo",
             ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "k": 0x241E4A, "p": 0xF6EEDC, "l": 0x9C99CC])
+        case .synillion:
+            // A cut gem in samarei's green, teal and lavender.
+            return PixelArt(rows: [
+                "............",
+                "...oooooo...",
+                "..owgttllo..",
+                ".owggttlllo.",
+                "oooooooooooo",
+                ".oggttttllo.",
+                "..ogtttllo..",
+                "...ogttlo...",
+                "....otto....",
+                ".....oo.....",
+                "............",
+                "............",
+            ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "g": 0x6FB98A, "t": 0x36A3A0, "l": 0x9B8CF2])
         case .magnitudle:
             return PixelArt(rows: [
                 "...oooooo...",
@@ -334,9 +332,10 @@ extension Game {
         case .wordHunt: return 0x7AB8F5
         case .flagMatch: return 0xE5484D
         case .captionMeme: return 0xFF6AD5
-        case .reels: return 0x6EC3FF
+        case .spaceFacts: return 0xFF9F43
         case .screenplay: return 0xFFC94A
         case .books: return 0xFF7A3B
+        case .synillion: return 0x36A3A0
         case .magnitudle: return 0xFF5A5A
         case .hundredOfUs: return 0x3FC9B0
         }
@@ -354,7 +353,7 @@ enum PixelSprites {
         "oyywwyyo",
         ".oyyyyo.",
         "..oooo..",
-    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0], symbol: "flame.fill", isGame: false)
+    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0])
 }
 
 /// A filled pixel circle `cells` across.
@@ -365,10 +364,8 @@ struct PixelDisc: View {
 
     var body: some View {
         if Look.sleek {
-            // A faint pastel wash instead of a stepped disc.
-            Circle()
-                .fill(Clean.pastel)
-                .opacity(0.45)
+            // Nothing behind the sprite: icons stay solid pixels on white.
+            Color.clear
                 .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
         } else {
             Canvas { ctx, _ in

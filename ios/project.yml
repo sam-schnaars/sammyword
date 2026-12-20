@@ -33,6 +33,7 @@ targets:
       - SammyWordMessages/DailyStore.swift
       - SammyWordMessages/Flags.swift
       - SammyWordMessages/SeededRNG.swift
+      - SammyWordMessages/SpaceFacts.swift
       - SammyWordMessages/Caption.swift
       - SammyWordMessages/WebGamePage.swift
       - SammyWordMessages/ScoreImageRenderer.swift

@@ -1,0 +1,81 @@
+/* Synillion, pixel look; the sleek look follows samarei.com/synillion below.
+   Mirrors SynillionView.swift. */
+.syn { max-width: 520px; margin: 0 auto; padding: 0 16px 70px; display: flex; flex-direction: column; gap: 12px; color: #f6eedc; }
+.syn-title { display: flex; align-items: center; gap: 8px; }
+.syn-title .sprite { flex-shrink: 0; }
+.syn-depth { border: none; background: none; color: #f6eedc; text-align: right; display: flex; flex-direction: column; padding: 0; }
+.syn-depth small { font: 400 10px 'Silkscreen', monospace; color: #a59cd6; }
+.syn-depth b { font: 400 18px 'Silkscreen', monospace; font-variant-numeric: tabular-nums; }
+.syn-lede { margin: 0; font-size: 13px; color: #a59cd6; line-height: 1.45; }
+.syn-note { margin: 0; font-size: 12px; line-height: 1.5; color: #d9d2ff; border-left: 3px solid #9b8cf2; padding-left: 10px; }
+.syn-set { display: flex; justify-content: space-between; font: 400 12px 'Silkscreen', monospace; color: #ffc94a; }
+.syn-card {
+  background: #1c173b;
+  border: 3px solid #0a0818;
+  box-shadow: inset 3px 3px 0 #302a62, inset -3px -3px 0 #120e2a, 4px 4px 0 #0a0818;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.syn-word { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.syn-word b { font: 400 20px 'Silkscreen', monospace; }
+.syn-word i { font-size: 13px; color: #a59cd6; }
+.syn-word small { flex-shrink: 0; font-size: 11px; color: #a59cd6; }
+.syn-form { display: flex; gap: 8px; }
+.syn-form input {
+  flex: 1; min-width: 0; font: 400 16px 'Space Mono', monospace; padding: 8px 10px;
+  border: 3px solid #0a0818; background: #f6eedc; color: #0a0818;
+}
+.syn-form .cap-btn { padding: 6px 16px; font-size: 16px; }
+.syn-meta { display: flex; justify-content: space-between; gap: 10px; min-height: 16px; font-size: 11px; color: #a59cd6; }
+.syn-skip { border: none; background: none; color: #a59cd6; text-decoration: underline; font-size: 11px; padding: 0; }
+.syn-result { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.syn-result b { font: 400 18px 'Silkscreen', monospace; color: #7be89a; }
+.syn-result b.syn-gem { color: #b18cff; }
+.syn-miss { font-size: 12px; color: #a59cd6; }
+.syn-score { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.syn-done { display: flex; flex-direction: column; gap: 12px; border-top: 3px dashed #302a62; padding-top: 14px; }
+.syn-done-head { display: flex; justify-content: space-between; align-items: baseline; }
+.syn-done-head b { font: 400 20px 'Silkscreen', monospace; }
+.syn-done-head small { font-size: 13px; color: #a59cd6; }
+.syn-done-head span { font-size: 20px; letter-spacing: 2px; }
+.syn-reveal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.syn-reveal-head b { font: 400 16px 'Silkscreen', monospace; }
+.syn-reveal-head span { font-size: 12px; color: #a59cd6; }
+.syn-reveal p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #d9d2ff; }
+.syn-gem { color: #b18cff; font-weight: 700; }
+.syn-m { color: #a59cd6; font-variant-numeric: tabular-nums; }
+.syn-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.syn-actions .cap-btn { flex: 1; font-size: 15px; }
+
+/* ---------- sleek: samarei.com/synillion ---------- */
+html[data-theme='sleek'] .syn { color: #000; gap: 16px; }
+html[data-theme='sleek'] .syn-depth { color: #000; }
+html[data-theme='sleek'] .syn-depth small { font: 500 11px var(--s-sans); letter-spacing: 0.16em; color: var(--s-faint); }
+html[data-theme='sleek'] .syn-depth b { font: 400 22px var(--s-serif); }
+html[data-theme='sleek'] .syn-lede { font: 400 15px/1.5 var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .syn-note { font: 400 14px/1.6 var(--s-sans); color: var(--s-body); border-left: 2px solid; border-image: var(--creative-gradient) 1; }
+html[data-theme='sleek'] .syn-set { font: 500 11px var(--s-sans); letter-spacing: 0.16em; color: var(--s-faint); }
+html[data-theme='sleek'] .syn-card { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; box-shadow: none; padding: 14px 16px; }
+html[data-theme='sleek'] .syn-word b { font: 400 24px var(--s-serif); }
+html[data-theme='sleek'] .syn-word i { font: italic 400 16px var(--s-serif); color: var(--s-mute); }
+html[data-theme='sleek'] .syn-word small { font: 400 12px var(--s-sans); color: var(--s-faint); }
+html[data-theme='sleek'] .syn-form input { font: 400 16px var(--s-sans); border: 1px solid var(--s-line2); border-radius: 6px; background: #fff; color: #000; padding: 7px 12px; }
+html[data-theme='sleek'] .syn-form input:focus { outline: none; border-color: #000; }
+html[data-theme='sleek'] .syn-meta { font: 400 12px var(--s-sans); color: var(--s-mute); }
+html[data-theme='sleek'] .syn-skip { font: 400 12px var(--s-sans); color: var(--s-faint); text-underline-offset: 4px; }
+html[data-theme='sleek'] .syn-result b { font: 400 21px var(--s-serif); color: #000; }
+html[data-theme='sleek'] :is(.syn-result b.syn-gem, .syn-gem) {
+  background: var(--creative-gradient); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent !important; color: transparent; font-weight: 500;
+}
+html[data-theme='sleek'] :is(.syn-miss, .syn-score) { font: 400 14px var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .syn-done { border-top: 1px solid var(--s-line); padding-top: 18px; gap: 16px; }
+html[data-theme='sleek'] .syn-done-head b { font: 400 24px var(--s-serif); }
+html[data-theme='sleek'] .syn-done-head small { font: 400 18px var(--s-serif); color: var(--s-mute); }
+html[data-theme='sleek'] .syn-reveal-head b { font: 400 20px var(--s-serif); }
+html[data-theme='sleek'] .syn-reveal-head span { font: 400 14px var(--s-sans); color: var(--s-mute); }
+html[data-theme='sleek'] .syn-reveal p { font: 400 14px/1.6 var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .syn-m { color: var(--s-faint); }
+html[data-theme='sleek'] .syn-actions .cap-btn { flex: 0 0 auto; }

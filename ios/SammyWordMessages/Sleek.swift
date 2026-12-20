@@ -14,7 +14,8 @@ import SwiftUI
 /// lowercase, small UI text in the system sans, white cards with a gray
 /// hairline and 8pt corners and no shadows, tiny uppercase gray labels, and
 /// Sam's green → teal → lavender gradient used sparingly (button borders and
-/// labels, the game of the day, the word that matters).
+/// labels, the game of the day, the word that matters). Game icons stay the
+/// pixel sprites, in their own colors, in both looks (Sam's pick).
 enum Look {
     static let key = "sw-theme"
     static var sleek: Bool { UserDefaults.standard.string(forKey: key) == "sleek" }
@@ -36,8 +37,6 @@ enum Clean {
                                          startPoint: .leading, endPoint: .trailing)
     static let pastel = LinearGradient(colors: [Color(hex: 0xD6EEDD), Color(hex: 0xC9EBE8), Color(hex: 0xE3DDFC)],
                                        startPoint: .leading, endPoint: .trailing)
-    static let fire = LinearGradient(colors: [Color(hex: 0xFFC46B), Color(hex: 0xF0703C)],
-                                     startPoint: .top, endPoint: .bottom)
 }
 
 /// What a box looks like in Sleek, read from its pixel palette.
@@ -160,23 +159,6 @@ struct CleanText: View {
     }
 }
 
-/// The Sleek `PixelSprite` for art with a symbol: the game's SF Symbol in the
-/// gradient (no frame); the flame in warm orange.
-struct CleanIcon: View {
-    let symbol: String
-    let game: Bool
-    let side: CGFloat
-
-    var body: some View {
-        Image(systemName: symbol)
-            .resizable()
-            .scaledToFit()
-            .foregroundStyle(game ? AnyShapeStyle(Clean.gradient) : AnyShapeStyle(Clean.fire))
-            .frame(width: side * (game ? 0.62 : 0.8), height: side * (game ? 0.62 : 0.9))
-            .frame(width: side, height: side)
-    }
-}
-
 /// The Sleek `PixelSky`: white.
 struct CleanSky: View {
     var body: some View {
@@ -208,21 +190,5 @@ struct LookToggle: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Look")
-    }
-}
-
-extension Game {
-    /// The SF Symbol that stands in for this game's sprite in Sleek.
-    var symbol: String {
-        switch self {
-        case .wordHunt: return "textformat.abc"
-        case .flagMatch: return "flag"
-        case .captionMeme: return "photo.artframe"
-        case .reels: return "play.rectangle.on.rectangle"
-        case .screenplay: return "film"
-        case .books: return "books.vertical"
-        case .magnitudle: return "number"
-        case .hundredOfUs: return "globe.americas"
-        }
     }
 }

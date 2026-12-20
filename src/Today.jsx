@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Sprite from './Sprite.jsx'
 import './today.css'
 import { OWN_GAMES, WEB_GAMES, dayLabel, dayNumber, featured } from './today.js'
 import { anyStreak, played, streak } from './dailyStore.js'
@@ -65,7 +66,7 @@ export default function Today({ name, onPick, notice }) {
     const run = g.store ? streak(g.store) : 0
     return (
       <button key={g.mode} className="td-row" onClick={() => onPick(g.mode)}>
-        <span className="td-icon" aria-hidden>{g.icon}</span>
+        <span className="td-icon" aria-hidden><Sprite name={g.sprite} size={36} /></span>
         <span className="td-row-text">
           <span className="td-row-title">{g.title}</span>
           <span className={`td-row-sub ${done ? 'done' : ''}`}>{done ? `Done today · ${done}` : g.blurb}</span>
@@ -113,7 +114,7 @@ export default function Today({ name, onPick, notice }) {
           <span className="td-star">★ </span>GAME OF THE DAY<span className="td-star"> ★</span>
         </p>
         <div className="td-hero-icon" aria-hidden>
-          <span>{hero.icon}</span>
+          <Sprite name={hero.sprite} size={72} />
         </div>
         <h2 className="td-hero-title">{hero.title}</h2>
         <p className="td-hero-blurb">{hero.blurb}</p>

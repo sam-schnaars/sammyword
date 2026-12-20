@@ -12,7 +12,7 @@ The app opens on today's page: the day number, the **game of the day** (Word
 Hunt and Flag Match take turns, same rotation as the App Store iMessage app),
 your streak (days in a row you finished any daily game, plus a 🔥 per game),
 **friend streaks**, then every game: our own (Word Hunt, Flag Match, Caption
-the Art, Scroll Recall, Book Club, Screenplay, Deep Cut) and the daily games
+the Art, Space Facts, Book Club, Screenplay, Synillion, Deep Cut) and the daily games
 made by other people that we have permission to include (**Magnitudle** and
 **100 of Us**). Those two open on their creators' sites; back here, paste the
 game's share text (or type the score) and it counts toward your streaks and
@@ -65,16 +65,31 @@ byte-identical (`cp src/deepcut.json ios/SammyWordMessages/Resources/`).
 Challenges carry the round seed, score, and the sender's answers, so the friend
 plays the same prompts and the results show both answers side by side.
 
-## Scroll Recall
+## Space Facts
 
-A daily set of 8 short reels: real public-domain NASA footage (loaded from
-NASA's video library) with a silly caption and a fact on top. Each reel plays
-about 8 seconds and moves on by itself unless you swipe up first; there's no
-going back. Then 5 questions mixing what you saw, the captions and the facts.
-Three sets rotate by day (`src/reels.json`, copied byte-for-byte to
-`ios/SammyWordMessages/Resources/reels.json`); each reel is a clip URL, a start
-time, a caption and a fact, and each question lists its right answer first
-(the app shuffles the choices).
+A daily space quiz: 8 multiple-choice questions, the same for everyone. Pick
+an answer and the fact behind it appears, right or wrong; tap on once you've
+read it. The bank is `src/spacefacts.json` (132 questions, each listing its
+right answer first, plus its fact), copied byte-for-byte to
+`ios/SammyWordMessages/Resources/spacefacts.json`. The bank is shuffled once
+with a fixed seed and each day takes the next 8, so nothing repeats for about
+16 days. It replaced Scroll Recall and keeps its letter (`r`).
+
+## Synillion
+
+Sam's daily synonym game from [samarei.com/synillion](https://www.samarei.com/synillion),
+played here. Three words a set; name a synonym for each, and the rarer it is,
+the deeper you sink. The first set counts for the streak; four more sets go
+deeper. Listed answers are checked on the device from hashes; other guesses go
+to samarei's judge. On samarei.com/mobile the web app calls samarei's API
+directly; elsewhere it goes through `api/synillion.js`, a pass-through (samarei
+sends no CORS headers). iOS calls samarei directly.
+
+## Game icons
+
+Every game's icon is a 12×12 pixel sprite in its own solid colors, in both the
+Pixel and Sleek looks: `src/sprites.js` (drawn by `src/Sprite.jsx`) on the web,
+`Game.sprite` in `PixelArt.swift` on iOS.
 
 ## Map shapes & Map of the Day
 

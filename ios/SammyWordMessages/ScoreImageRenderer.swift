@@ -19,9 +19,10 @@ enum ScoreImageRenderer {
         case .wordHunt: return wordHunt(payload, size: size)
         case .flagMatch: return flagMatch(payload, size: size)
         case .captionMeme: return captionMeme(payload, size: size)
-        case .reels: return reels(payload, size: size)
+        case .spaceFacts: return spaceFacts(payload, size: size)
         case .screenplay: return screenplay(payload, size: size)
         case .books: return books(payload, size: size)
+        case .synillion: return synillion(payload, size: size)
         case .magnitudle: return magnitudle(payload, size: size)
         case .hundredOfUs: return hundredOfUs(payload, size: size)
         }
@@ -190,35 +191,65 @@ enum ScoreImageRenderer {
 
     /// Scroll Recall: the score out of 5 and a square per question, green
     /// when remembered.
-    static func reels(_ payload: ScorePayload, size: CGFloat) -> UIImage {
+    static func spaceFacts(_ payload: ScorePayload, size: CGFloat) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             let cg = ctx.cgContext
             dusk(cg, size)
-            let title = "SCROLL RECALL" + (payload.day.map { " · DAY \($0)" } ?? "")
+            let title = "SPACE FACTS" + (payload.day.map { " · DAY \($0)" } ?? "")
             text(title, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nreels", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("Today's\nquiz", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
             text("\(score)", .monospacedDigitSystemFont(ofSize: size * 0.26, weight: .black), cream,
                  CGRect(x: size * 0.02, y: size * 0.17, width: size * 0.56, height: size * 0.32), align: .right)
-            text("/5", .monospacedSystemFont(ofSize: size * 0.08, weight: .bold), gold,
+            text("/\(SpaceFacts.perDay)", .monospacedSystemFont(ofSize: size * 0.08, weight: .bold), gold,
                  CGRect(x: size * 0.6, y: size * 0.36, width: size * 0.36, height: size * 0.1), align: .left)
-            let marks = payload.marks.count == 5 ? payload.marks : Array(repeating: "", count: 5)
-            let gap = size * 0.03, w = (size * 0.7 - gap * 4) / 5
+            let n = SpaceFacts.perDay
+            let marks = payload.marks.count == n ? payload.marks : Array(repeating: "", count: n)
+            let gap = size * 0.02, w = (size * 0.84 - gap * CGFloat(n - 1)) / CGFloat(n)
             for (i, m) in marks.enumerated() {
-                let r = CGRect(x: size * 0.15 + CGFloat(i) * (w + gap), y: size * 0.6, width: w, height: w)
+                let r = CGRect(x: size * 0.08 + CGFloat(i) * (w + gap), y: size * 0.62, width: w, height: w)
                 if m == "1" {
                     pixelBox(cg, r, fill: 0x2E9E5B, light: 0x7BE89A, dark: 0x16603A, step: size * 0.006)
                 } else {
                     pixelBox(cg, r, fill: 0xB83A44, light: 0xF07A84, dark: 0x6E1A22, step: size * 0.006)
                 }
             }
-            text("\(payload.senderName.map { "\($0) remembered" } ?? "I remembered") \(score) · can you beat it?",
+            text("\(payload.senderName.map { "\($0) got" } ?? "I got") \(score) · can you beat it?",
                  .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.04, y: size * 0.84, width: size * 0.92, height: size * 0.08))
+        }
+    }
+
+    /// Synillion: the depth in meters and a line of marks per set dived.
+    static func synillion(_ payload: ScorePayload, size: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            let cg = ctx.cgContext
+            dusk(cg, size)
+            text("SYNILLION" + (payload.day.map { " · DAY \($0)" } ?? ""),
+                 .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
+            guard let score = payload.score else {
+                text("Today's\nwords", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                     CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
+                return
+            }
+            text(depthMeters(score), .monospacedDigitSystemFont(ofSize: size * 0.13, weight: .black), cream,
+                 CGRect(x: 0, y: size * 0.2, width: size, height: size * 0.17))
+            text("DEEP", .monospacedSystemFont(ofSize: size * 0.05, weight: .bold), lilac,
+                 CGRect(x: 0, y: size * 0.37, width: size, height: size * 0.07), kern: 3)
+            let lines = Array(payload.marks.prefix(5))
+            let rowH = size * 0.075
+            for (i, line) in lines.enumerated() {
+                text(line, .systemFont(ofSize: size * 0.06), cream,
+                     CGRect(x: 0, y: size * 0.47 + CGFloat(i) * rowH, width: size, height: rowH))
+            }
+            text("\(payload.senderName ?? "I") dove \(depthMeters(score)) · can you go deeper?",
+                 .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
+                 CGRect(x: size * 0.04, y: size * 0.87, width: size * 0.92, height: size * 0.08))
         }
     }
 

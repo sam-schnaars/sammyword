@@ -12,7 +12,7 @@ Daily games for group chats
 
 ## Promotional text [170]
 
-Caption a famous old painting, scroll space reels and test your memory, or race the clock on today's letters and flags. Scores drop right into the chat.
+Caption a famous old painting, take a daily space quiz, or race the clock on today's letters and flags. Scores drop right into the chat.
 
 ## Description [4000]
 
@@ -22,7 +22,8 @@ Open it from the + menu in any Messages conversation and pick a game. Finish a r
 
 OUR GAMES
 • Caption the Meme: one famous old painting or space photo a day, the same for everyone. Write the funniest caption, then see everyone else's and vote for the best.
-• Scroll Recall: scroll through 8 short NASA space reels, then answer 5 questions about what you saw.
+• Space Facts: 8 space questions a day, and every answer comes with a fact worth knowing.
+• Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
 • Word Hunt: today's letter grid. Drag across touching letters to spell as many words as you can in 30 seconds.
 • Flag Match: today's 5 flags, one minute. Name each country.
 
@@ -40,7 +41,8 @@ Captions are moderated: slurs and sexual terms are filtered, and you can report 
 
 New games and a fresh look at the old ones:
 • Caption the Meme: caption today's famous painting or space photo, then vote for the funniest.
-• Scroll Recall: scroll 8 space reels, then see how much you remember.
+• Space Facts: a daily space quiz with a fact behind every answer.
+• Synillion: rare synonyms, deeper dives.
 • Magnitudle and 100 of Us now play right in the Sammy Word app, with their creators' blessing.
 • Faster Word Hunt (30 seconds) and Flag Match (5 flags).
 

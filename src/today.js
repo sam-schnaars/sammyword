@@ -9,29 +9,31 @@ export { dayNumber }
 // Our games, in menu order. `store` is the dailyStore / iOS game letter (null
 // for Deep Cut, which is web-only and not daily). `mode` is the App.jsx mode.
 export const OWN_GAMES = [
-  { store: 'w', mode: 'hunt', icon: '🔤', title: 'Word Hunt', daily: true,
+  { store: 'w', mode: 'hunt', icon: '🔤', sprite: 'wordHunt', title: 'Word Hunt', daily: true,
     blurb: "Today's board, the same for everyone: trace words before the clock runs out" },
-  { store: 'f', mode: 'flags', icon: '🚩', title: 'Flag Match', daily: true,
+  { store: 'f', mode: 'flags', icon: '🚩', sprite: 'flagMatch', title: 'Flag Match', daily: true,
     blurb: "Today's 12 flags: name each country before the minute runs out" },
-  { store: 'c', mode: 'caption', icon: '🖼️', title: 'Caption the Art', daily: true,
+  { store: 'c', mode: 'caption', icon: '🖼️', sprite: 'captionMeme', title: 'Caption the Art', daily: true,
     blurb: "Today's weird old portrait, the same for everyone: write the funniest caption" },
-  { store: 'r', mode: 'reels', icon: '📱', title: 'Scroll Recall', daily: true,
-    blurb: "Scroll today's 8 space reels, then see how much you remember" },
-  { store: 'b', mode: 'books', icon: '📚', title: 'Book Club', daily: true,
+  { store: 'r', mode: 'space', icon: '🪐', sprite: 'spaceFacts', title: 'Space Facts', daily: true,
+    blurb: "Today's 8 space questions. Every answer comes with a fact worth knowing" },
+  { store: 'b', mode: 'books', icon: '📚', sprite: 'books', title: 'Book Club', daily: true,
     blurb: 'Great free books, 7 minutes a day. Commit with friends and keep the streak' },
-  { store: 's', mode: 'script', icon: '🎬', title: 'Screenplay', daily: true,
+  { store: 's', mode: 'script', icon: '🎬', sprite: 'screenplay', title: 'Screenplay', daily: true,
     blurb: 'Write a screenplay with friends, a few lines a day. Keep the streak going' },
-  { store: null, mode: 'deep', icon: '💎', title: 'Deep Cut', daily: false,
+  { store: 'y', mode: 'synillion', icon: '💠', sprite: 'synillion', title: 'Synillion', daily: true,
+    blurb: 'Name a synonym for each word. The rarer it is, the deeper you sink' },
+  { store: null, mode: 'deep', icon: '💎', sprite: 'deepCut', title: 'Deep Cut', daily: false,
     blurb: 'Name something: the more obscure your answer, the more it scores' },
 ]
 
 // Daily games made by other people, played with their permission. They open
 // on the creator's site; you bring back the score.
 export const WEB_GAMES = [
-  { store: 'm', mode: 'magnitudle', icon: '🧮', title: 'Magnitudle', daily: true, site: 'https://magnitudle.com/daily',
+  { store: 'm', mode: 'magnitudle', icon: '🧮', sprite: 'magnitudle', title: 'Magnitudle', daily: true, site: 'https://magnitudle.com/daily',
     blurb: 'One mind-bending number a day. Guess it, scored out of 100', max: 100,
     scoreLabel: 'Score out of 100', format: (n) => `${n}/100` },
-  { store: 'h', mode: 'hundred', icon: '🌍', title: '100 of Us', daily: true, site: 'https://logicers.com/100-of-us/',
+  { store: 'h', mode: 'hundred', icon: '🌍', sprite: 'hundredOfUs', title: '100 of Us', daily: true, site: 'https://logicers.com/100-of-us/',
     blurb: 'Of 100 people in the world, how many…? Get closest', max: 100, lowerWins: true,
     scoreLabel: 'How far off were you?', format: (n) => (n === 0 ? 'spot on' : `off by ${n}`) },
 ]
