@@ -10,3 +10,4 @@ dist-ssr
 .playwright-mcp/
 .vercel
 .env*
+ios/build-logs/
