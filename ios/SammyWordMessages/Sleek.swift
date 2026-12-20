@@ -1,261 +1,211 @@
 import SwiftUI
 
-/// Sleek: the metallic redesign, opt-in (Pixel stays the default). Saved per
+/// Sleek: the samarei.com look, opt-in (Pixel stays the default). Saved per
 /// device as "sw-theme" = "sleek" | "pixel", the same key the web app uses.
 ///
 /// Nothing on a screen knows about it: the pixel kit's primitives
 /// (`PixelText`, `PixelSprite`, `PixelBox`/`pixelBox`, `PixelButtonStyle`,
 /// `PixelDisc`, `PixelSky` and `Pixel`'s colors and fonts) check `Look.sleek`
-/// and draw the metallic version instead. The root views rebuild when the
-/// setting changes. Chat bubbles (`ScoreImageRenderer`) keep the pixel art,
-/// since friends may be on either look. Mirrors `src/sleek.css`.
+/// and draw these instead. The root views rebuild when the setting changes.
+/// Chat bubbles (`ScoreImageRenderer`) keep the pixel art, since friends may
+/// be on either look. Mirrors `src/sleek.css`.
 ///
-/// The material language: a graphite sky, brushed-steel panels with a hairline
-/// top highlight, polished-chrome primary buttons, chrome lettering for big
-/// titles, and gold leaf for what matters most on a screen (the game of the
-/// day, streaks). All gradients and SF Symbols, no images.
+/// Like samarei.com: a white page, black serif (New York) headings in
+/// lowercase, small UI text in the system sans, white cards with a gray
+/// hairline and 8pt corners and no shadows, tiny uppercase gray labels, and
+/// Sam's green → teal → lavender gradient used sparingly (button borders and
+/// labels, the game of the day, the word that matters).
 enum Look {
     static let key = "sw-theme"
     static var sleek: Bool { UserDefaults.standard.string(forKey: key) == "sleek" }
 }
 
-enum Metal {
-    static let bg0 = Color(hex: 0x08090B)
-    static let bg1 = Color(hex: 0x14161B)
-    static let text = Color(hex: 0xEEF1F5)
-    static let dim = Color(hex: 0xA3AAB5)
-    static let ink = Color(hex: 0x0D0F13)
-    static let onChrome = Color(hex: 0x15171C)
-    static let goldTone = Color(hex: 0xF0D27A)
-    static let goldDeep = Color(hex: 0x6B5320)
-    static let good = Color(hex: 0x9BE7BD)
+enum Clean {
+    static let text = Color.black
+    static let body = Color(hex: 0x374151)      // gray-700
+    static let dim = Color(hex: 0x6B7280)       // gray-500
+    static let label = Color(hex: 0x9CA3AF)     // gray-400
+    static let line = Color(hex: 0xE5E7EB)      // gray-200
+    static let line2 = Color(hex: 0xD1D5DB)     // gray-300
+    static let wash = Color(hex: 0xF9FAFB)      // gray-50
+    static let teal = Color(hex: 0x36A3A0)
+    static let green = Color(hex: 0x4F9E6C)
 
-    static let chrome = LinearGradient(stops: [
-        .init(color: Color(hex: 0xFBFCFD), location: 0),
-        .init(color: Color(hex: 0xDFE3E8), location: 0.3),
-        .init(color: Color(hex: 0xA9B0BA), location: 0.5),
-        .init(color: Color(hex: 0xC9CED6), location: 0.64),
-        .init(color: Color(hex: 0xF1F3F6), location: 1),
-    ], startPoint: .top, endPoint: .bottom)
-
-    static let chromeText = LinearGradient(stops: [
-        .init(color: .white, location: 0),
-        .init(color: Color(hex: 0xE8EBEF), location: 0.38),
-        .init(color: Color(hex: 0x9AA2AD), location: 0.52),
-        .init(color: Color(hex: 0xDFE3E8), location: 0.68),
-        .init(color: Color(hex: 0xB9C0C9), location: 1),
-    ], startPoint: .top, endPoint: .bottom)
-
-    static let goldText = LinearGradient(stops: [
-        .init(color: Color(hex: 0xFFF6CF), location: 0),
-        .init(color: Color(hex: 0xF0CF6C), location: 0.4),
-        .init(color: Color(hex: 0xB98A25), location: 0.56),
-        .init(color: Color(hex: 0xF6DC8C), location: 0.76),
-        .init(color: Color(hex: 0xC99A35), location: 1),
-    ], startPoint: .top, endPoint: .bottom)
-
-    static let gold = LinearGradient(colors: [
-        Color(hex: 0xFFF2B8), Color(hex: 0xE9C45A), Color(hex: 0xA77A1C), Color(hex: 0xF2D47E), Color(hex: 0xB88A2A),
-    ], startPoint: .topLeading, endPoint: .bottomTrailing)
-
-    static let steel = LinearGradient(stops: [
-        .init(color: Color(hex: 0x2C3038), location: 0),
-        .init(color: Color(hex: 0x1E2128), location: 0.55),
-        .init(color: Color(hex: 0x181A20), location: 1),
-    ], startPoint: .top, endPoint: .bottom)
-
-    static let coinRim = AngularGradient(colors: [
-        Color(hex: 0xE9EDF2), Color(hex: 0x8C939E), Color(hex: 0xF6F7F9), Color(hex: 0x6F7681),
-        Color(hex: 0xD9DDE3), Color(hex: 0x9AA1AB), Color(hex: 0xE9EDF2),
-    ], center: .center, angle: .degrees(210))
-
-    static let fire = LinearGradient(colors: [Color(hex: 0xFFE3A3), Color(hex: 0xFF9A4A), Color(hex: 0xE0582E)],
+    /// samarei.com's --creative-gradient and --creative-gradient-light.
+    static let gradient = LinearGradient(colors: [Color(hex: 0x6FB98A), Color(hex: 0x36A3A0), Color(hex: 0x9B8CF2)],
+                                         startPoint: .leading, endPoint: .trailing)
+    static let pastel = LinearGradient(colors: [Color(hex: 0xD6EEDD), Color(hex: 0xC9EBE8), Color(hex: 0xE3DDFC)],
+                                       startPoint: .leading, endPoint: .trailing)
+    static let fire = LinearGradient(colors: [Color(hex: 0xFFC46B), Color(hex: 0xF0703C)],
                                      startPoint: .top, endPoint: .bottom)
 }
 
-/// What a box is made of in Sleek, read from its pixel palette.
-enum MetalMaterial: Equatable {
-    case steel, chrome, gold
+/// What a box looks like in Sleek, read from its pixel palette.
+enum CleanStyle: Equatable {
+    case card, button, featured, selected, right, wrong
     case tint(UInt)
 
     init(_ palette: PixelPalette) {
         switch palette.fillHex {
-        case 0x3FBF6F: self = .chrome             // Pixel.button
-        case 0x2E2358: self = .gold               // Pixel.featured
-        case 0x241E4A, 0x1C173B, 0x4A4870: self = .steel   // Pixel.panel, Pixel.row, a Word Hunt tile
-        case 0x7AB8F5: self = .tint(0xF0D27A)     // a selected Word Hunt tile: lit gold, like the web
-        default: self = .tint(palette.fillHex)    // right/wrong answers…
+        case 0x3FBF6F: self = .button                    // Pixel.button
+        case 0x2E2358: self = .featured                  // Pixel.featured
+        case 0x241E4A, 0x1C173B, 0x4A4870: self = .card  // Pixel.panel, Pixel.row, a Word Hunt tile
+        case 0x7AB8F5: self = .selected                  // a selected Word Hunt tile
+        case 0x2E9E5B: self = .right                     // right answer
+        case 0xB83A44: self = .wrong                     // wrong answer
+        default: self = .tint(palette.fillHex)
         }
     }
 }
 
-/// Faint vertical grain: brushed metal.
-struct BrushedGrain: View {
-    var body: some View {
-        Canvas { ctx, size in
-            var p = Path()
-            var x: CGFloat = 0
-            while x < size.width {
-                p.addRect(CGRect(x: x, y: 0, width: 1, height: size.height))
-                x += 3
-            }
-            ctx.fill(p, with: .color(.white.opacity(0.018)))
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-/// The Sleek `PixelBox`: a rounded metal plate.
-struct MetalBox: View {
-    var material: MetalMaterial
-    var step: CGFloat = 3
+/// The Sleek `PixelBox`: a white card with a hairline (or gradient) border.
+struct CleanBox: View {
+    var style: CleanStyle
     var pressed = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: min(max(step * 5, 10), 22), style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: style == .button ? 6 : 8, style: .continuous)
         ZStack {
-            switch material {
-            case .chrome:
-                shape.fill(Metal.chrome)
-                shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1)
-            case .gold:
-                shape.fill(Metal.steel)
-                shape.fill(RadialGradient(colors: [Metal.goldTone.opacity(0.14), .clear],
-                                          center: .top, startRadius: 0, endRadius: 220))
-                BrushedGrain().clipShape(shape)
-                shape.strokeBorder(Metal.gold, lineWidth: 1.5)
-            case .steel:
-                shape.fill(Metal.steel)
-                BrushedGrain().clipShape(shape)
-                shape.strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+            switch style {
+            case .button:
+                shape.fill(pressed ? AnyShapeStyle(Clean.pastel) : AnyShapeStyle(Color.white))
+                shape.strokeBorder(Clean.gradient, lineWidth: 1.5)
+            case .featured:
+                shape.fill(Color.white)
+                shape.strokeBorder(Clean.gradient, lineWidth: 1.5)
+            case .card:
+                shape.fill(pressed ? Clean.wash : Color.white)
+                shape.strokeBorder(Clean.line, lineWidth: 1)
+            case .selected:
+                shape.fill(Clean.pastel)
+                shape.strokeBorder(Clean.gradient, lineWidth: 1.5)
+            case .right:
+                shape.fill(Color(hex: 0xEEF8F1))
+                shape.strokeBorder(Color(hex: 0x6FB98A), lineWidth: 1)
+            case .wrong:
+                shape.fill(Color(hex: 0xFEF2F2))
+                shape.strokeBorder(Color(hex: 0xFCA5A5), lineWidth: 1)
             case let .tint(hex):
-                shape.fill(Metal.steel)
-                shape.fill(Color(hex: hex).opacity(0.24))
-                shape.strokeBorder(Color(hex: hex).opacity(0.85), lineWidth: 1)
+                shape.fill(Color(hex: hex).opacity(0.1))
+                shape.strokeBorder(Color(hex: hex).opacity(0.6), lineWidth: 1)
             }
-            // Hairline highlight along the top edge.
-            shape.strokeBorder(LinearGradient(colors: [.white.opacity(material == .chrome ? 0.9 : 0.16), .clear],
-                                              startPoint: .top, endPoint: .center), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(pressed ? 0.35 : 0.6), radius: pressed ? 3 : 10, x: 0, y: pressed ? 1 : 7)
-        .scaleEffect(pressed ? 0.98 : 1)
-        .brightness(pressed ? -0.04 : 0)
-        .animation(.easeOut(duration: 0.08), value: pressed)
+        .scaleEffect(pressed && style == .button ? 0.99 : 1)
+        .animation(.easeOut(duration: 0.1), value: pressed)
     }
 }
 
-/// Text inside a chrome button is set dark; `PixelButtonStyle` says so.
-private struct OnChromeKey: EnvironmentKey { static let defaultValue = false }
+/// Text inside a primary button gets samarei's gradient label; `PixelButtonStyle` says so.
+private struct OnButtonKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
-    var onChrome: Bool {
-        get { self[OnChromeKey.self] }
-        set { self[OnChromeKey.self] = newValue }
+    var onButton: Bool {
+        get { self[OnButtonKey.self] }
+        set { self[OnButtonKey.self] = newValue }
     }
 }
 
-/// The Sleek `PixelText`: tight capitals in SF, chrome or gold leaf when big.
-struct MetalText: View {
+/// The Sleek `PixelText`. Big text is a lowercase serif heading; small text in
+/// gold or muted is a tiny uppercase gray label; button labels are lowercase
+/// sans in the gradient. Play arrows and stars go (the layout says enough).
+struct CleanText: View {
     let text: String
     let scale: CGFloat
     let color: Color
-    let shadow: Bool
-    @Environment(\.onChrome) private var onChrome
+    @Environment(\.onButton) private var onButton
 
-    var body: some View {
-        Text(text.uppercased())
-            .font(.system(size: scale * 8.2, weight: scale >= 3 ? .heavy : .bold))
-            .tracking(scale < 2.5 ? scale * 0.55 : -0.3)
-            .foregroundStyle(fill)
-            .shadow(color: .black.opacity(shadow && !onChrome ? 0.55 : 0), radius: 0, x: 0, y: 1)
-            .lineLimit(1)
-            .fixedSize()
+    private var shown: String {
+        if text == "▶" { return "→" }
+        if text == "◀" { return "←" }
+        return text.replacingOccurrences(of: "▶", with: "").replacingOccurrences(of: "★", with: "")
+            .trimmingCharacters(in: .whitespaces)
     }
 
-    private var fill: AnyShapeStyle {
-        if onChrome { return AnyShapeStyle(Metal.onChrome) }
-        if scale >= 2.5, color == Pixel.gold { return AnyShapeStyle(Metal.goldText) }
-        if scale >= 3, color == Pixel.cream { return AnyShapeStyle(Metal.chromeText) }
+    var body: some View {
+        if shown.isEmpty {
+            EmptyView()
+        } else if onButton {
+            Text(shown.lowercased())
+                .font(.system(size: max(14, scale * 6), weight: .medium))
+                .foregroundStyle(Clean.gradient)
+                .lineLimit(1)
+                .fixedSize()
+        } else if scale >= 2.5 {
+            Text(shown.lowercased())
+                .font(.system(size: scale * 7.2, weight: .regular, design: .serif))
+                .tracking(-0.2)
+                .foregroundStyle(heading)
+                .lineLimit(1)
+                .fixedSize()
+        } else if color == Pixel.gold || color == Pixel.muted {
+            Text(shown.uppercased())
+                .font(.system(size: min(max(scale * 5.5, 10), 13), weight: .medium))
+                .tracking(1.6)
+                .foregroundColor(Clean.label)
+                .lineLimit(1)
+                .fixedSize()
+        } else {
+            Text(shown.uppercased())
+                .font(.system(size: min(max(scale * 6, 11), 15), weight: .medium))
+                .tracking(1)
+                .foregroundColor(color == Pixel.cream ? Clean.text : color)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
+    private var heading: AnyShapeStyle {
+        if color == Pixel.gold { return AnyShapeStyle(Clean.gradient) }
+        if color == Pixel.cream || color == Pixel.ink { return AnyShapeStyle(Clean.text) }
         return AnyShapeStyle(color)
     }
 }
 
-/// The Sleek `PixelSprite` for art that has a symbol: game icons as SF
-/// Symbols in a chrome coin; the flame as a hot gradient.
-struct MetalIcon: View {
+/// The Sleek `PixelSprite` for art with a symbol: the game's SF Symbol in the
+/// gradient (no frame); the flame in warm orange.
+struct CleanIcon: View {
     let symbol: String
-    let coin: Bool
+    let game: Bool
     let side: CGFloat
 
     var body: some View {
-        if coin {
-            ZStack {
-                Circle().fill(Metal.coinRim)
-                Circle().fill(RadialGradient(colors: [.white.opacity(0.5), .clear], center: UnitPoint(x: 0.35, y: 0.28),
-                                             startRadius: 0, endRadius: side * 0.35))
-                Circle()
-                    .fill(RadialGradient(colors: [Color(hex: 0x2C3038), Color(hex: 0x101216)],
-                                         center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: side * 0.4))
-                    .padding(side * 0.12)
-                    .shadow(color: .black.opacity(0.8), radius: 2, y: 1)
-                Image(systemName: symbol)
-                    .font(.system(size: side * 0.36, weight: .semibold))
-                    .foregroundStyle(Metal.chromeText)
-            }
+        Image(systemName: symbol)
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(game ? AnyShapeStyle(Clean.gradient) : AnyShapeStyle(Clean.fire))
+            .frame(width: side * (game ? 0.62 : 0.8), height: side * (game ? 0.62 : 0.9))
             .frame(width: side, height: side)
-            .shadow(color: .black.opacity(0.6), radius: side * 0.08, y: side * 0.05)
-        } else {
-            Image(systemName: symbol)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(Metal.fire)
-                .frame(width: side * 0.8, height: side)
-        }
     }
 }
 
-/// The Sleek `PixelSky`: graphite, lit softly from above.
-struct MetalSky: View {
+/// The Sleek `PixelSky`: white.
+struct CleanSky: View {
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Metal.bg1, Metal.bg0], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [Color(hex: 0xBECADC).opacity(0.16), .clear],
-                           center: UnitPoint(x: 0.5, y: -0.08), startRadius: 0, endRadius: 520)
-            RadialGradient(colors: [Metal.goldTone.opacity(0.05), .clear],
-                           center: .bottomTrailing, startRadius: 0, endRadius: 400)
-        }
-        .ignoresSafeArea()
+        Color.white.ignoresSafeArea()
     }
 }
 
-/// Pixel | Sleek switch, top right of the home screens.
+/// pixel · sleek, top right of the home screens.
 struct LookToggle: View {
     @AppStorage(Look.key) private var look = "pixel"
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 10) {
             ForEach(["pixel", "sleek"], id: \.self) { option in
                 let on = look == option
                 Button {
                     look = option
                 } label: {
-                    Text(option == "pixel" ? "Pixel" : "Sleek")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(on ? Metal.onChrome : Metal.dim)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 5)
-                        .background {
-                            if on {
-                                Capsule().fill(option == "sleek" ? AnyShapeStyle(Metal.chrome) : AnyShapeStyle(Color(hex: 0xFFC94A)))
-                            }
-                        }
+                    Text(option)
+                        .font(.system(size: 14))
+                        .underline(on)
+                        .foregroundColor(on ? (Look.sleek ? Clean.text : Color(hex: 0xFFC94A))
+                                            : (Look.sleek ? Clean.label : Color(hex: 0xA59CD6)))
+                        .padding(.vertical, 4)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(2)
-        .background(Capsule().fill(Color.black.opacity(0.45)))
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Look")
     }
@@ -266,13 +216,13 @@ extension Game {
     var symbol: String {
         switch self {
         case .wordHunt: return "textformat.abc"
-        case .flagMatch: return "flag.fill"
+        case .flagMatch: return "flag"
         case .captionMeme: return "photo.artframe"
-        case .reels: return "play.rectangle.on.rectangle.fill"
+        case .reels: return "play.rectangle.on.rectangle"
         case .screenplay: return "film"
-        case .books: return "books.vertical.fill"
+        case .books: return "books.vertical"
         case .magnitudle: return "number"
-        case .hundredOfUs: return "globe.americas.fill"
+        case .hundredOfUs: return "globe.americas"
         }
     }
 }

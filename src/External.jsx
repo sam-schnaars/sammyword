@@ -62,7 +62,7 @@ export default function External({ game, name, setName, onHome }) {
         {doneToday && <p className="ext-done">✓ TODAY: {doneToday}</p>}
       </section>
 
-      <a className="cap-btn ext-play" href={game.site} target="_blank" rel="noreferrer">▶ PLAY ON {host.toUpperCase()}</a>
+      <a className="cap-btn ext-play" href={game.site} target="_blank" rel="noreferrer"><span className="td-star">▶ </span>PLAY ON {host.toUpperCase()}</a>
 
       {!saved ? (
         <section className="ext-report">

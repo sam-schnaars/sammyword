@@ -7,12 +7,16 @@ import SwiftUI
 /// In Sleek (see Sleek.swift) the colors below switch to the metal palette and
 /// the views draw their metallic versions.
 enum Pixel {
-    static var ink: Color { Look.sleek ? Metal.ink : Color(hex: 0x0A0818) }
-    static var cream: Color { Look.sleek ? Metal.text : Color(hex: 0xF6EEDC) }
-    static var muted: Color { Look.sleek ? Metal.dim : Color(hex: 0xA59CD6) }
-    static var gold: Color { Look.sleek ? Metal.goldTone : Color(hex: 0xFFC94A) }
-    static var goldDark: Color { Look.sleek ? Metal.goldDeep : Color(hex: 0x8A4B12) }
-    static var green: Color { Look.sleek ? Metal.good : Color(hex: 0x7BE89A) }
+    static var ink: Color { Look.sleek ? Clean.text : Color(hex: 0x0A0818) }
+    static var cream: Color { Look.sleek ? Clean.text : Color(hex: 0xF6EEDC) }
+    static var muted: Color { Look.sleek ? Clean.dim : Color(hex: 0xA59CD6) }
+    static var gold: Color { Look.sleek ? Clean.teal : Color(hex: 0xFFC94A) }
+    static var goldDark: Color { Look.sleek ? Clean.label : Color(hex: 0x8A4B12) }
+    static var green: Color { Look.sleek ? Clean.green : Color(hex: 0x7BE89A) }
+    /// Outlines and hard drop shadows: ink in Pixel; a gray hairline and no
+    /// shadow in Sleek.
+    static var edge: Color { Look.sleek ? Clean.line : Color(hex: 0x0A0818) }
+    static var dropShadow: Color { Look.sleek ? .clear : Color(hex: 0x0A0818) }
 
     static let panel = PixelPalette(fill: 0x241E4A, light: 0x3D3478, dark: 0x171236)
     static let row = PixelPalette(fill: 0x1C173B, light: 0x302A62, dark: 0x120E2A)
@@ -26,7 +30,7 @@ enum Pixel {
 
 struct PixelPalette {
     let fill: Color, light: Color, dark: Color
-    let fillHex: UInt   // tells Sleek which metal this box is (MetalMaterial)
+    let fillHex: UInt   // tells Sleek what kind of box this is (CleanStyle)
     init(fill: UInt, light: UInt, dark: UInt) {
         self.fill = Color(hex: fill); self.light = Color(hex: light); self.dark = Color(hex: dark)
         self.fillHex = fill
@@ -110,7 +114,7 @@ struct PixelText: View {
 
     var body: some View {
         if Look.sleek {
-            MetalText(text: text, scale: scale, color: color, shadow: shadow != nil)
+            CleanText(text: text, scale: scale, color: color)
                 .accessibilityLabel(text)
         } else {
             pixel
@@ -150,9 +154,9 @@ struct PixelText: View {
 struct PixelArt {
     let rows: [String]
     let palette: [Character: UInt]
-    /// Sleek draws this SF Symbol instead (in a chrome coin when `coin`).
+    /// Sleek draws this SF Symbol instead (in the gradient when it's a game's icon).
     var symbol: String? = nil
-    var coin = true
+    var isGame = true
     var width: Int { rows.map(\.count).max() ?? 0 }
     var height: Int { rows.count }
 }
@@ -163,7 +167,7 @@ struct PixelSprite: View {
 
     var body: some View {
         if Look.sleek, let symbol = art.symbol {
-            MetalIcon(symbol: symbol, coin: art.coin, side: CGFloat(max(art.width, art.height)) * scale)
+            CleanIcon(symbol: symbol, game: art.isGame, side: CGFloat(max(art.width, art.height)) * scale)
                 .frame(width: CGFloat(art.width) * scale, height: CGFloat(art.height) * scale)
                 .accessibilityHidden(true)
         } else {
@@ -350,7 +354,7 @@ enum PixelSprites {
         "oyywwyyo",
         ".oyyyyo.",
         "..oooo..",
-    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0], symbol: "flame.fill", coin: false)
+    ], palette: ["o": 0xFF5A3C, "y": 0xFFB13B, "w": 0xFFF1B0], symbol: "flame.fill", isGame: false)
 }
 
 /// A filled pixel circle `cells` across.
@@ -361,10 +365,10 @@ struct PixelDisc: View {
 
     var body: some View {
         if Look.sleek {
-            // A soft glow instead of a stepped disc.
+            // A faint pastel wash instead of a stepped disc.
             Circle()
-                .fill(RadialGradient(colors: [color, color.opacity(0)], center: .center,
-                                     startRadius: 0, endRadius: CGFloat(cells) * scale / 2))
+                .fill(Clean.pastel)
+                .opacity(0.45)
                 .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
         } else {
             Canvas { ctx, _ in
@@ -421,7 +425,7 @@ struct PixelBox: View {
 
     var body: some View {
         if Look.sleek {
-            MetalBox(material: MetalMaterial(palette), step: step, pressed: pressed)
+            CleanBox(style: CleanStyle(palette), pressed: pressed)
         } else {
             pixel
         }
@@ -465,7 +469,7 @@ struct PixelButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .environment(\.onChrome, Look.sleek && MetalMaterial(palette) == .chrome)
+            .environment(\.onButton, Look.sleek && CleanStyle(palette) == .button)
             .pixelBox(palette, step: step, pressed: configuration.isPressed)
             .contentShape(Rectangle())
     }
@@ -477,7 +481,7 @@ struct PixelButtonStyle: ButtonStyle {
 struct PixelSky: View {
     var body: some View {
         if Look.sleek {
-            MetalSky()
+            CleanSky()
         } else {
             pixel
         }

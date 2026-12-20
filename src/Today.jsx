@@ -82,11 +82,13 @@ export default function Today({ name, onPick, notice }) {
         <div className="td-theme" role="radiogroup" aria-label="Look">
           {['pixel', 'sleek'].map((t) => (
             <button key={t} role="radio" aria-checked={theme === t} className={theme === t ? 'on' : ''} onClick={() => pickTheme(t)}>
-              {t === 'pixel' ? 'Pixel' : 'Sleek'}
+              {t === 'pixel' ? 'pixel' : 'sleek'}
             </button>
           ))}
         </div>
-        <h1 className="td-logo">SAMMY WORD</h1>
+        <h1 className="td-logo">
+          SAMMY <span className="td-logo-word">WORD</span>
+        </h1>
         <p className="td-date">DAY {dayNumber(today)} · {dayLabel(today)}</p>
       </header>
 
@@ -107,7 +109,9 @@ export default function Today({ name, onPick, notice }) {
       ))}
 
       <section className="td-hero">
-        <p className="td-kicker">★ GAME OF THE DAY ★</p>
+        <p className="td-kicker">
+          <span className="td-star">★ </span>GAME OF THE DAY<span className="td-star"> ★</span>
+        </p>
         <div className="td-hero-icon" aria-hidden>
           <span>{hero.icon}</span>
         </div>
@@ -115,7 +119,8 @@ export default function Today({ name, onPick, notice }) {
         <p className="td-hero-blurb">{hero.blurb}</p>
         {heroDone && <p className="td-done">✓ TODAY: {heroDone}</p>}
         <button className="td-play" onClick={() => onPick(hero.mode, { daily: true })}>
-          {heroDone ? '▶ PLAY AGAIN' : '▶ PLAY'}
+          <span className="td-star">▶ </span>
+          {heroDone ? 'PLAY AGAIN' : 'PLAY'}
         </button>
       </section>
 

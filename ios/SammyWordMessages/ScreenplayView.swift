@@ -148,7 +148,7 @@ struct ScreenplayView: View {
         return PixelText(initial.isEmpty ? "?" : initial, scale: 2, color: Pixel.ink, shadow: nil)
             .frame(width: 26, height: 26)
             .background(Color(hex: Screenplay.color(author)))
-            .overlay(Rectangle().stroke(Pixel.ink, lineWidth: 2))
+            .overlay(Rectangle().stroke(Pixel.edge, lineWidth: 2))
     }
 
     private var dayCard: some View {
@@ -239,7 +239,8 @@ struct ScreenplayView: View {
         .padding(.trailing, 16)
         .frame(maxWidth: .infinity, minHeight: 420, alignment: .top)
         .background(Color.white)
-        .background(Pixel.ink.offset(x: 4, y: 4))
+        .background(Pixel.dropShadow.offset(x: 4, y: 4))
+        .overlay(Rectangle().stroke(Look.sleek ? Pixel.edge : .clear, lineWidth: 1))
     }
 
     private func row(_ line: ScriptLine, first: Bool) -> some View {

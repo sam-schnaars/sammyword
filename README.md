@@ -24,11 +24,12 @@ daily game the streak grows. It runs on `api/streaks.js`, the same server as
 the iMessage app's chat streaks.
 
 **Pixel or Sleek:** the switch at the top right picks the look, saved per
-device. Pixel is the 8-bit dusk look (`src/pixel.css`). Sleek is the metallic
-redesign (`src/sleek.css`): graphite, brushed steel, polished chrome buttons,
-chrome-lettered titles, and gold leaf on the game of the day and streaks. It's
-all CSS gradients and system fonts, so it costs nothing to load. The iMessage
-app has the same switch (`ios/SammyWordMessages/Sleek.swift`).
+device. Pixel is the 8-bit dusk look (`src/pixel.css`). Sleek follows
+samarei.com (`src/sleek.css`): a white page, black serif headings in lowercase,
+gray hairline cards, tiny uppercase labels, and Sam's green → teal → lavender
+gradient on buttons and the one word that matters. It uses system fonts only,
+so it costs nothing to load. The iMessage app has the same switch
+(`ios/SammyWordMessages/Sleek.swift`).
 
 ## How to play
 
