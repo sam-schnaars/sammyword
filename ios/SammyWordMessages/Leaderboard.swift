@@ -28,7 +28,7 @@ enum LeaderboardAPI {
 
     /// Which games have a board: everything with a score to beat (not Caption
     /// the Art, Screenplay or Book Club, which are written or read, not scored).
-    static func hasBoard(_ game: Game) -> Bool { game != .captionMeme && game != .screenplay && game != .books && game != .synillion }
+    static func hasBoard(_ game: Game) -> Bool { game != .captionMeme && game != .screenplay && game != .books && game != .synillion && game != .randomCafe }
 
     /// UTC `YYYY-MM-DD`, the key of the date-seeded boards (Word Hunt, Flag Match).
     static func utcKey(_ date: Date = Date()) -> String {

@@ -279,6 +279,22 @@ extension Game {
                 "oppppppppppo",
                 "oooooooooooo",
             ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "k": 0x241E4A, "p": 0xF6EEDC, "l": 0x9C99CC])
+        case .randomCafe:
+            // A steaming cup of coffee.
+            return PixelArt(rows: [
+                "...s..s.....",
+                "....s..s....",
+                "...s..s.....",
+                "............",
+                "oooooooooo..",
+                "occccccccooo",
+                "owwwwwwwwo.o",
+                "owwwwwwwwo.o",
+                "owwwwwwwwooo",
+                ".owwwwwwo...",
+                "..oooooo....",
+                "oooooooooooo",
+            ], palette: ["o": 0x0A0818, "s": 0xD9D2FF, "c": 0x8A5A2B, "w": 0xF6EEDC])
         case .synillion:
             // A cut gem in samarei's green, teal and lavender.
             return PixelArt(rows: [
@@ -336,6 +352,7 @@ extension Game {
         case .screenplay: return 0xFFC94A
         case .books: return 0xFF7A3B
         case .synillion: return 0x36A3A0
+        case .randomCafe: return 0xC98B4F
         case .magnitudle: return 0xFF5A5A
         case .hundredOfUs: return 0x3FC9B0
         }

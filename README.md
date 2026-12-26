@@ -12,7 +12,7 @@ The app opens on today's page: the day number, the **game of the day** (Word
 Hunt and Flag Match take turns, same rotation as the App Store iMessage app),
 your streak (days in a row you finished any daily game, plus a 🔥 per game),
 **friend streaks**, then every game: our own (Word Hunt, Flag Match, Caption
-the Art, Space Facts, Book Club, Screenplay, Synillion, Deep Cut) and the daily games
+the Art, Space Facts, Book Club, Screenplay, Synillion, Random Cafe) and the daily games
 made by other people that we have permission to include (**Magnitudle** and
 **100 of Us**). Those two open on their creators' sites; back here, paste the
 game's share text (or type the score) and it counts toward your streaks and
@@ -51,19 +51,15 @@ They can **Challenge them back** on the same board to keep it going.
 The link only works where the app is hosted — for friends to play it must be
 deployed (e.g. Vercel), not just running on `localhost`.
 
-## Deep Cut
+## Random Cafe
 
-A rare-answer trivia mode. Each round is 5 prompts ("Name a US state", "Name a
-noble gas"…), 20 seconds each. Type any correct answer; the more obscure it is,
-the more it scores (Common 100 → Solid 250 → Rare 500 → Deep cut! 1000). An
-answer not on the list can be retried; one typo is forgiven on longer answers.
-
-The prompt bank is `src/deepcut.json` — each answer is `"Name|alias:tier"`. The
-iOS copy at `ios/SammyWordMessages/Resources/deepcut.json` must stay
-byte-identical (`cp src/deepcut.json ios/SammyWordMessages/Resources/`).
-
-Challenges carry the round seed, score, and the sender's answers, so the friend
-plays the same prompts and the results show both answers side by side.
+Let chance pick the coffee spot. Share your location (or type a
+neighborhood), and `api/cafes.js` finds cafes nearby in OpenStreetMap: the
+Overpass API for cafes, Nominatim for typed places. Coordinates are rounded to
+about 100 m and nothing is stored. A slot-machine spin lands on one at random
+(reroll for another). Then pick the day, the time and where to meet, and send
+the plan: a bubble on iOS, a `#meet=` link on the web. Friends see the plan,
+can open it in Maps, and tap I'm in.
 
 ## Space Facts
 
@@ -216,7 +212,7 @@ npm run build    # production build to dist/
 - `src/App.jsx` — game UI, drag selection, timer, scoring, screens.
 - `src/board.js` — board generation (Boggle dice), adjacency, score table.
 - `src/share.js` — encode/decode a challenge (board + score + name) to/from a URL.
-- `src/deepcut.js` / `src/DeepCut.jsx` / `src/deepcut.json` — Deep Cut logic, UI, and prompt bank.
+- `src/cafe.js` / `src/Cafe.jsx` / `api/cafes.js` — Random Cafe logic, UI, and the OpenStreetMap lookup.
 - `src/App.css` / `src/index.css` — Game Pigeon styling.
 - `public/words.txt` — dictionary for word validation (filtered system word list),
   fetched at runtime.

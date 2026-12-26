@@ -188,6 +188,7 @@ struct GameScreen: View {
         case .screenplay: ScreenplayView(incoming: incoming, session: session, onHome: onHome)
         case .books: BooksView(incoming: incoming, session: session, onHome: onHome)
         case .synillion: SynillionView(incoming: incoming, session: session, onHome: onHome)
+        case .randomCafe: RandomCafeView(incoming: incoming, session: session, onHome: onHome)
         default:
             #if HOSTED_EMBED
             // TestFlight: the sites play inside Messages.

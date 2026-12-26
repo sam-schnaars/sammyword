@@ -23,6 +23,7 @@ enum ScoreImageRenderer {
         case .screenplay: return screenplay(payload, size: size)
         case .books: return books(payload, size: size)
         case .synillion: return synillion(payload, size: size)
+        case .randomCafe: return randomCafe(payload, size: size)
         case .magnitudle: return magnitudle(payload, size: size)
         case .hundredOfUs: return hundredOfUs(payload, size: size)
         }
@@ -221,6 +222,33 @@ enum ScoreImageRenderer {
             text("\(payload.senderName.map { "\($0) got" } ?? "I got") \(score) · can you beat it?",
                  .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.04, y: size * 0.84, width: size * 0.92, height: size * 0.08))
+        }
+    }
+
+    /// Random Cafe: the cafe, when, and where to meet.
+    static func randomCafe(_ payload: ScorePayload, size: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
+            let cg = ctx.cgContext
+            dusk(cg, size)
+            guard let m = payload.meetup else {
+                text("RANDOM\nCAFE", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                     CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
+                return
+            }
+            text(m.going ? "I'M IN ☕" : "RANDOM CAFE ☕", .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 CGRect(x: 0, y: size * 0.08, width: size, height: size * 0.09), kern: 2)
+            text(m.cafe, .systemFont(ofSize: size * 0.09, weight: .black), cream,
+                 CGRect(x: size * 0.06, y: size * 0.22, width: size * 0.88, height: size * 0.26))
+            text(m.whenText, .monospacedSystemFont(ofSize: size * 0.06, weight: .bold), cream,
+                 CGRect(x: 0, y: size * 0.52, width: size, height: size * 0.09))
+            text("Meet: \(m.spot.lowercased())", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
+                 CGRect(x: size * 0.05, y: size * 0.63, width: size * 0.9, height: size * 0.08))
+            if !m.address.isEmpty {
+                text(m.address, .systemFont(ofSize: size * 0.045), lilac,
+                     CGRect(x: size * 0.05, y: size * 0.73, width: size * 0.9, height: size * 0.08))
+            }
+            text(m.going ? "See you there" : "Tap to see the plan · you in?", .systemFont(ofSize: size * 0.05, weight: .semibold), gold,
+                 CGRect(x: size * 0.04, y: size * 0.87, width: size * 0.92, height: size * 0.08))
         }
     }
 

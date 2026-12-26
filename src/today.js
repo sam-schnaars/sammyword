@@ -7,7 +7,7 @@ import { dayNumber } from './screenplay.js'
 export { dayNumber }
 
 // Our games, in menu order. `store` is the dailyStore / iOS game letter (null
-// for Deep Cut, which is web-only and not daily). `mode` is the App.jsx mode.
+// for games that aren't daily). `mode` is the App.jsx mode.
 export const OWN_GAMES = [
   { store: 'w', mode: 'hunt', icon: '🔤', sprite: 'wordHunt', title: 'Word Hunt', daily: true,
     blurb: "Today's board, the same for everyone: trace words before the clock runs out" },
@@ -23,8 +23,8 @@ export const OWN_GAMES = [
     blurb: 'Write a screenplay with friends, a few lines a day. Keep the streak going' },
   { store: 'y', mode: 'synillion', icon: '💠', sprite: 'synillion', title: 'Synillion', daily: true,
     blurb: 'Name a synonym for each word. The rarer it is, the deeper you sink' },
-  { store: null, mode: 'deep', icon: '💎', sprite: 'deepCut', title: 'Deep Cut', daily: false,
-    blurb: 'Name something: the more obscure your answer, the more it scores' },
+  { store: null, mode: 'cafe', icon: '☕', sprite: 'randomCafe', title: 'Random Cafe', daily: false,
+    blurb: 'Let chance pick a cafe near you, then pick a time and where to meet' },
 ]
 
 // Daily games made by other people, played with their permission. They open

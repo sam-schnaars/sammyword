@@ -20,14 +20,12 @@ import {
   clearChallengeFromUrl,
   loadName,
   readChallengeFromUrl,
-  readDeepChallengeFromUrl,
   readFlagChallengeFromUrl,
   saveName,
 } from './share.js'
 import DailyBoard from './Leaderboard.jsx'
 import { record as recordPlayed } from './dailyStore.js'
 import FlagMatch from './FlagMatch.jsx'
-import DeepCut from './DeepCut.jsx'
 import SpaceFacts from './SpaceFacts.jsx'
 import Screenplay from './Screenplay.jsx'
 import Books from './Books.jsx'
@@ -36,6 +34,8 @@ import { readRoomFromUrl } from './screenplay.js'
 import Today from './Today.jsx'
 import Caption, { readCaptionFromUrl } from './Caption.jsx'
 import Synillion from './Synillion.jsx'
+import Cafe from './Cafe.jsx'
+import { readInviteFromUrl } from './cafe.js'
 import External from './External.jsx'
 import { gameByMode } from './today.js'
 import { adopt as adoptFriend, readPairFromUrl } from './friendStreaks.js'
@@ -87,10 +87,10 @@ export default function App() {
   // Top-level mode: the home "mode select" screen, Word Hunt, or Flag Match.
   // A challenge link deep-jumps straight into the relevant mode.
   const [appMode, setAppMode] = useState(() => {
+    if (readInviteFromUrl()) return 'cafe'
     if (readRoomFromUrl()) return 'script'
     if (readClubFromUrl()) return 'books'
     if (readCaptionFromUrl()) return 'caption'
-    if (readDeepChallengeFromUrl()) return 'deep'
     if (readFlagChallengeFromUrl()) return 'flags'
     if (readChallengeFromUrl()) return 'hunt'
     return 'menu'
@@ -99,7 +99,6 @@ export default function App() {
   // Challenge flow: a friend's map + letters + score parsed from the URL, if any.
   const [challenge, setChallenge] = useState(() => readChallengeFromUrl())
   const [flagChallenge, setFlagChallenge] = useState(() => readFlagChallengeFromUrl())
-  const [deepChallenge, setDeepChallenge] = useState(() => readDeepChallengeFromUrl())
   const [name, setName] = useState(() => loadName())
   useEffect(() => {
     saveName((name || '').trim())
@@ -336,6 +335,13 @@ export default function App() {
       </div>
     )
 
+  if (appMode === 'cafe')
+    return (
+      <div className="page-scroll">
+        <Cafe onHome={() => { if (location.hash.includes('meet=')) history.replaceState(null, '', location.pathname); home() }} />
+      </div>
+    )
+
   if (appMode === 'synillion')
     return (
       <div className="page-scroll">
@@ -392,20 +398,6 @@ export default function App() {
         setName={setName}
         onHome={() => {
           history.replaceState(null, '', location.pathname + location.search)
-          setAppMode('menu')
-        }}
-      />
-    )
-
-  if (appMode === 'deep')
-    return (
-      <DeepCut
-        challenge={deepChallenge}
-        name={name}
-        setName={setName}
-        onHome={() => {
-          setDeepChallenge(null)
-          clearChallengeFromUrl()
           setAppMode('menu')
         }}
       />

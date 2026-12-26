@@ -134,7 +134,7 @@ html[data-theme='sleek'] :is(.card, .modal, .lb, .td-friend, .td-row, .td-streak
 
 /* Buttons: samarei's .grad-btn. A gradient border and a gradient label on white;
    pressing (or hovering) fills it with the pastel version, drifting. */
-html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote,
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote,
     .btn-share, .end-btn) {
   border: 1.5px solid transparent !important;
   border-radius: 6px !important;
@@ -156,7 +156,7 @@ html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share,
   animation: s-btn-drift var(--creative-speed) ease-in-out infinite alternate;
   transition: transform 0.08s ease;
 }
-html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote,
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote,
     .btn-share, .end-btn):is(:hover, :active, :focus-visible):not(:disabled) {
   background-image: var(--creative-gradient), var(--creative-gradient-light), var(--creative-gradient) !important;
   background-size: 300% 100%, 300% 100%, 300% 100% !important;
@@ -292,7 +292,7 @@ html[data-theme='sleek'] .td-row-sub { font-size: 13.5px; line-height: 1.45; }
 html[data-theme='sleek'] .td-flame { font: 400 13px var(--s-sans); color: var(--s-mute); }
 html[data-theme='sleek'] .td-go { font: 400 14px var(--s-sans); color: var(--s-faint); }
 
-/* ---------- Word Hunt, Flag Match, Deep Cut, leaderboards (App.css) ---------- */
+/* ---------- Word Hunt, Flag Match, leaderboards (App.css) ---------- */
 
 html[data-theme='sleek'] .card { max-width: 380px; padding: 24px 22px; }
 html[data-theme='sleek'] .card.featured { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
@@ -364,7 +364,7 @@ html[data-theme='sleek'] .quiz-choice { font-family: var(--s-serif) !important; 
 html[data-theme='sleek'] .quiz-choice:hover:not(:disabled) { background: var(--s-wash) !important; }
 html[data-theme='sleek'] :is(.quiz-choice.right, .quiz-choice.correct) { border-color: #6fb98a !important; background: #eef8f1 !important; }
 html[data-theme='sleek'] .quiz-choice.wrong { border-color: #fca5a5 !important; background: #fef2f2 !important; }
-html[data-theme='sleek'] :is(.quiz-prompt, .quiz-progress, .dc-prompt) { color: var(--s-mute) !important; font-family: var(--s-sans) !important; }
+html[data-theme='sleek'] :is(.quiz-prompt, .quiz-progress) { color: var(--s-mute) !important; font-family: var(--s-sans) !important; }
 html[data-theme='sleek'] .quiz-flag { filter: none !important; }
 html[data-theme='sleek'] .streak-line { color: var(--s-body) !important; font-family: var(--s-sans); font-weight: 400; }
 html[data-theme='sleek'] :is(.lb-rank, .lb-count) { color: var(--s-faint) !important; }
@@ -379,14 +379,6 @@ html[data-theme='sleek'] .lb-list li.you {
 html[data-theme='sleek'] .lb-list li :is(.lb-rank) { color: var(--s-faint) !important; text-shadow: none; }
 html[data-theme='sleek'] .modal-backdrop { background: rgba(255, 255, 255, 0.75) !important; backdrop-filter: blur(6px); }
 html[data-theme='sleek'] .modal { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important; }
-html[data-theme='sleek'] .tier-0 { --tier: #d1d5db; }
-html[data-theme='sleek'] .tier-1 { --tier: #9ca3af; }
-html[data-theme='sleek'] .tier-2 { --tier: #4f9e6c; }
-html[data-theme='sleek'] .tier-3 { --tier: #36a3a0; }
-html[data-theme='sleek'] .tier-4 { --tier: #9b8cf2; }
-html[data-theme='sleek'] :is(.dc-chip-answer, .dc-chip-who, .dc-reveal-answer) { color: #000 !important; font-family: var(--s-sans); font-weight: 400; }
-html[data-theme='sleek'] .dc-chip-pts { color: var(--tier) !important; font-family: var(--s-sans); }
-html[data-theme='sleek'] :is(.dc-chip, .dc-input) { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 6px !important; box-shadow: none !important; color: #000 !important; }
 
 /* ---------- Caption the Art, Magnitudle, 100 of Us ---------- */
 
@@ -470,7 +462,7 @@ html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
 
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme='sleek'] :is(.td-logo-word, .s-grad, .btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .dc-go, .sf-go, .cap-vote, .btn-share, .end-btn) {
+  html[data-theme='sleek'] :is(.td-logo-word, .s-grad, .btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote, .btn-share, .end-btn) {
     animation: none !important;
   }
 }
