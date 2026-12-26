@@ -8,7 +8,7 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.1"
+    MARKETING_VERSION: "1.2"
     CURRENT_PROJECT_VERSION: "20"
     SWIFT_VERSION: "5.0"
     # We supply our own Info.plist files, so don't auto-generate them.
@@ -27,11 +27,14 @@ targets:
       - SammyWord
       # Shared with the extension so the host app wears the same pixel art.
       - SammyWordMessages/PixelArt.swift
+      - SammyWordMessages/Sleek.swift
       - SammyWordMessages/Theme.swift
       - SammyWordMessages/GameMessage.swift
       - SammyWordMessages/DailyStore.swift
       - SammyWordMessages/Flags.swift
       - SammyWordMessages/SeededRNG.swift
+      - SammyWordMessages/SpaceFacts.swift
+      - SammyWordMessages/RandomCafe.swift
       - SammyWordMessages/Caption.swift
       - SammyWordMessages/WebGamePage.swift
       - SammyWordMessages/ScoreImageRenderer.swift
@@ -76,5 +79,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: SW Preview
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Random Cafe uses your location to find cafes near you."
         TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.samschnaars.SammyWord.Preview

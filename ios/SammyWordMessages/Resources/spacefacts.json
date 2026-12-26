@@ -1,0 +1,1326 @@
+{
+ "version": 1,
+ "perDay": 8,
+ "questions": [
+  {
+   "q": "How long does sunlight take to reach Earth?",
+   "options": [
+    "About 8 minutes",
+    "About 8 seconds",
+    "About 8 hours",
+    "About a day"
+   ],
+   "fact": "Light leaves the Sun's surface and gets here about 8 minutes 20 seconds later, so you always see the Sun as it was a few minutes ago."
+  },
+  {
+   "q": "On which planet is a day longer than its year?",
+   "options": [
+    "Venus",
+    "Mercury",
+    "Mars",
+    "Neptune"
+   ],
+   "fact": "Venus takes about 243 Earth days to spin once, but only about 225 days to go around the Sun."
+  },
+  {
+   "q": "Which planet spins tipped over on its side?",
+   "options": [
+    "Uranus",
+    "Neptune",
+    "Saturn",
+    "Jupiter"
+   ],
+   "fact": "Uranus is tilted about 98°, so each pole gets roughly 42 years of sunlight followed by 42 years of darkness."
+  },
+  {
+   "q": "Where is the biggest volcano in the solar system?",
+   "options": [
+    "Mars",
+    "Hawaii",
+    "Venus",
+    "Io"
+   ],
+   "fact": "Olympus Mons on Mars is about 22 km high, roughly two and a half times the height of Everest."
+  },
+  {
+   "q": "About how many Earths could fit inside the Sun?",
+   "options": [
+    "1.3 million",
+    "1,000",
+    "50,000",
+    "1 billion"
+   ],
+   "fact": "The Sun holds about 99.8% of all the mass in the solar system."
+  },
+  {
+   "q": "Which is the hottest planet?",
+   "options": [
+    "Venus",
+    "Mercury",
+    "Mars",
+    "Jupiter"
+   ],
+   "fact": "Venus's thick carbon dioxide air traps heat, keeping the ground around 465°C, hot enough to melt lead, even though Mercury is closer to the Sun."
+  },
+  {
+   "q": "Which planet has the most known moons?",
+   "options": [
+    "Saturn",
+    "Jupiter",
+    "Uranus",
+    "Neptune"
+   ],
+   "fact": "Saturn passed 270 known moons in 2025. Many are only a few kilometers wide."
+  },
+  {
+   "q": "What is Jupiter's Great Red Spot?",
+   "options": [
+    "A giant storm",
+    "A volcano",
+    "A crater",
+    "A red ocean"
+   ],
+   "fact": "The storm is wider than Earth, and people have been watching it since at least the 1830s."
+  },
+  {
+   "q": "What sits at the center of our galaxy?",
+   "options": [
+    "A supermassive black hole",
+    "A giant blue star",
+    "A pulsar",
+    "Nothing at all"
+   ],
+   "fact": "Sagittarius A* has about 4 million times the Sun's mass. Its first picture was released in 2022."
+  },
+  {
+   "q": "About how far away is the Moon?",
+   "options": [
+    "384,000 km",
+    "38,000 km",
+    "3.8 million km",
+    "4,000 km"
+   ],
+   "fact": "All the other planets could fit side by side in the gap between Earth and the Moon (at its average distance)."
+  },
+  {
+   "q": "The Moon is drifting away from Earth. By how much each year?",
+   "options": [
+    "About 3.8 cm",
+    "About 3.8 mm",
+    "About 3.8 m",
+    "About 38 m"
+   ],
+   "fact": "Apollo astronauts left mirrors on the Moon. Lasers bounced off them still measure the drift today."
+  },
+  {
+   "q": "Who was the first person in space?",
+   "options": [
+    "Yuri Gagarin",
+    "Neil Armstrong",
+    "Alan Shepard",
+    "John Glenn"
+   ],
+   "fact": "Gagarin orbited Earth once on April 12, 1961, in a flight of about 108 minutes."
+  },
+  {
+   "q": "Who was the first person to walk on the Moon?",
+   "options": [
+    "Neil Armstrong",
+    "Buzz Aldrin",
+    "Michael Collins",
+    "Yuri Gagarin"
+   ],
+   "fact": "Armstrong stepped onto the Moon on July 20, 1969. Buzz Aldrin followed about 20 minutes later."
+  },
+  {
+   "q": "How many people have walked on the Moon?",
+   "options": [
+    "12",
+    "6",
+    "24",
+    "2"
+   ],
+   "fact": "All twelve walked there between 1969 and 1972, on six Apollo missions."
+  },
+  {
+   "q": "About how fast does the International Space Station travel?",
+   "options": [
+    "28,000 km/h",
+    "2,800 km/h",
+    "280,000 km/h",
+    "900 km/h"
+   ],
+   "fact": "That's fast enough to circle Earth about every 90 minutes, so the crew sees around 16 sunrises a day."
+  },
+  {
+   "q": "A light-year measures…",
+   "options": [
+    "Distance",
+    "Time",
+    "Brightness",
+    "Weight"
+   ],
+   "fact": "A light-year is how far light goes in a year: about 9.46 trillion km."
+  },
+  {
+   "q": "Which star is closest to the Sun?",
+   "options": [
+    "Proxima Centauri",
+    "Sirius",
+    "Betelgeuse",
+    "Polaris"
+   ],
+   "fact": "Proxima Centauri is about 4.24 light-years away. With today's spacecraft the trip would take thousands of years."
+  },
+  {
+   "q": "What is the brightest star in the night sky?",
+   "options": [
+    "Sirius",
+    "Polaris",
+    "Betelgeuse",
+    "Vega"
+   ],
+   "fact": "Sirius is bright mostly because it's close, about 8.6 light-years away. Polaris, the North Star, isn't even in the top 40."
+  },
+  {
+   "q": "Why is Polaris famous?",
+   "options": [
+    "It sits almost right above the North Pole",
+    "It's the brightest star",
+    "It's the closest star",
+    "It's actually a planet"
+   ],
+   "fact": "Earth's axis slowly wobbles, so the North Star changes. In about 12,000 years it will be Vega."
+  },
+  {
+   "q": "What are Saturn's rings mostly made of?",
+   "options": [
+    "Water ice",
+    "Gas",
+    "Metal",
+    "Lava rock"
+   ],
+   "fact": "The main rings stretch about 280,000 km across but are mostly only tens of meters thick."
+  },
+  {
+   "q": "Which planet is less dense than water?",
+   "options": [
+    "Saturn",
+    "Jupiter",
+    "Neptune",
+    "Mercury"
+   ],
+   "fact": "Saturn is mostly hydrogen and helium. In a big enough bathtub, it would float."
+  },
+  {
+   "q": "How long is a year on Mercury?",
+   "options": [
+    "88 Earth days",
+    "365 Earth days",
+    "30 Earth days",
+    "225 Earth days"
+   ],
+   "fact": "Mercury is the fastest planet, racing around the Sun at about 47 km per second."
+  },
+  {
+   "q": "Which planet has the fastest winds?",
+   "options": [
+    "Neptune",
+    "Jupiter",
+    "Earth",
+    "Mars"
+   ],
+   "fact": "Winds on Neptune reach about 2,000 km/h, faster than the speed of sound on Earth."
+  },
+  {
+   "q": "What color is a sunset on Mars?",
+   "options": [
+    "Blue",
+    "Red",
+    "Green",
+    "Purple"
+   ],
+   "fact": "Fine Martian dust scatters blue light forward, so the sky glows blue around the setting Sun."
+  },
+  {
+   "q": "What did Voyager 1 become the first spacecraft to do, in 2012?",
+   "options": [
+    "Reach interstellar space",
+    "Land on Mars",
+    "Orbit Jupiter",
+    "Bring back asteroid dust"
+   ],
+   "fact": "Launched in 1977, Voyager 1 is the most distant human-made object, more than 24 billion km away."
+  },
+  {
+   "q": "What's on the Golden Record carried by both Voyagers?",
+   "options": [
+    "Sounds and pictures of Earth",
+    "Seeds from Earth's plants",
+    "A map of the internet",
+    "Gold bars for aliens"
+   ],
+   "fact": "It holds greetings in 55 languages, music from Bach to Chuck Berry, and sounds like rain, laughter and a mother's kiss."
+  },
+  {
+   "q": "In 2006 Pluto was renamed a…",
+   "options": [
+    "Dwarf planet",
+    "Asteroid",
+    "Comet",
+    "Moon"
+   ],
+   "fact": "When New Horizons flew past in 2015, it found a giant heart-shaped patch on Pluto, partly a plain of frozen nitrogen."
+  },
+  {
+   "q": "Which moon has a thick atmosphere and lakes of liquid methane?",
+   "options": [
+    "Titan",
+    "Europa",
+    "Io",
+    "Ganymede"
+   ],
+   "fact": "Titan is the only place besides Earth known to have stable liquid on its surface."
+  },
+  {
+   "q": "Which world has the most active volcanoes in the solar system?",
+   "options": [
+    "Io",
+    "Earth",
+    "Venus",
+    "Mars"
+   ],
+   "fact": "Jupiter's gravity squeezes and stretches Io so hard that it has hundreds of active volcanoes."
+  },
+  {
+   "q": "What is the biggest moon in the solar system?",
+   "options": [
+    "Ganymede",
+    "Titan",
+    "Earth's Moon",
+    "Callisto"
+   ],
+   "fact": "Jupiter's Ganymede is bigger than the planet Mercury, and it's the only moon known to make its own magnetic field."
+  },
+  {
+   "q": "Which moon shoots geysers of water from an ocean under its ice?",
+   "options": [
+    "Enceladus",
+    "Phobos",
+    "Deimos",
+    "Mimas"
+   ],
+   "fact": "The Cassini spacecraft flew right through Enceladus's plumes and found water, salt and organic molecules."
+  },
+  {
+   "q": "About how old is the universe?",
+   "options": [
+    "13.8 billion years",
+    "4.6 billion years",
+    "100 billion years",
+    "1 million years"
+   ],
+   "fact": "Earth and the Sun are about 4.6 billion years old, roughly a third of the age of the universe."
+  },
+  {
+   "q": "What is the Sun mostly made of?",
+   "options": [
+    "Hydrogen",
+    "Oxygen",
+    "Iron",
+    "Carbon"
+   ],
+   "fact": "Every second the Sun turns about 600 million tonnes of hydrogen into helium."
+  },
+  {
+   "q": "What is a supernova?",
+   "options": [
+    "An exploding star",
+    "A newborn planet",
+    "A very bright comet",
+    "A new galaxy"
+   ],
+   "fact": "For a few weeks, a single supernova can outshine its entire galaxy of billions of stars."
+  },
+  {
+   "q": "A teaspoon of neutron star would weigh about…",
+   "options": [
+    "Billions of tonnes",
+    "A kilogram",
+    "A tonne",
+    "Nothing"
+   ],
+   "fact": "A neutron star packs more than the Sun's mass into a ball about 20 km across."
+  },
+  {
+   "q": "What can escape from inside a black hole's event horizon?",
+   "options": [
+    "Nothing, not even light",
+    "Light",
+    "X-rays",
+    "Sound"
+   ],
+   "fact": "The first image of a black hole, M87*, was released in 2019 by the Event Horizon Telescope."
+  },
+  {
+   "q": "Which big galaxy is heading toward the Milky Way?",
+   "options": [
+    "Andromeda",
+    "Sombrero",
+    "Whirlpool",
+    "Pinwheel"
+   ],
+   "fact": "Andromeda is closing in at about 110 km per second and may merge with us in billions of years. Stars are so far apart they'd almost never collide."
+  },
+  {
+   "q": "About how many stars are in the Milky Way?",
+   "options": [
+    "100 to 400 billion",
+    "About 1 million",
+    "About 5,000",
+    "Exactly 88"
+   ],
+   "fact": "On a dark night, with no telescope, you can see only a few thousand of them."
+  },
+  {
+   "q": "The Kármán line, a common edge of space, is about how high?",
+   "options": [
+    "100 km",
+    "10 km",
+    "1,000 km",
+    "400,000 km"
+   ],
+   "fact": "The US military and NASA use about 80 km instead, so where space begins depends on who you ask."
+  },
+  {
+   "q": "Why do astronauts float on the space station?",
+   "options": [
+    "They're always falling around Earth",
+    "There's no gravity up there",
+    "The station uses magnets",
+    "They're above the air"
+   ],
+   "fact": "At the station's height, gravity is still about 90% as strong as on the ground."
+  },
+  {
+   "q": "How long is a year on Mars?",
+   "options": [
+    "About 687 Earth days",
+    "About 365 Earth days",
+    "About 88 Earth days",
+    "About 12 Earth years"
+   ],
+   "fact": "A day on Mars, called a sol, is about 24 hours and 40 minutes, almost the same as ours."
+  },
+  {
+   "q": "What are the names of Mars's two moons?",
+   "options": [
+    "Phobos and Deimos",
+    "Io and Europa",
+    "Castor and Pollux",
+    "Titan and Rhea"
+   ],
+   "fact": "Phobos is slowly spiraling in. In tens of millions of years it will crash into Mars or break up into a ring."
+  },
+  {
+   "q": "What makes Mars red?",
+   "options": [
+    "Rusty iron in its dust",
+    "Its hot ground",
+    "Red plants",
+    "Light from the Sun"
+   ],
+   "fact": "Mars dust storms can cover the whole planet for weeks. One in 2018 ended the Opportunity rover's mission."
+  },
+  {
+   "q": "Which Mars rover brought along a helicopter?",
+   "options": [
+    "Perseverance",
+    "Curiosity",
+    "Opportunity",
+    "Sojourner"
+   ],
+   "fact": "The Ingenuity helicopter was meant to fly 5 times. It flew 72, the first powered flights on another planet."
+  },
+  {
+   "q": "The main asteroid belt lies between…",
+   "options": [
+    "Mars and Jupiter",
+    "Earth and Mars",
+    "Jupiter and Saturn",
+    "Neptune and Pluto"
+   ],
+   "fact": "Unlike in the movies, the belt is mostly empty space. Spacecraft cross it without having to dodge anything."
+  },
+  {
+   "q": "What is the biggest object in the asteroid belt?",
+   "options": [
+    "Ceres",
+    "Vesta",
+    "Eros",
+    "Bennu"
+   ],
+   "fact": "Ceres is a dwarf planet about 940 km across, holding about a quarter of the belt's mass."
+  },
+  {
+   "q": "What did NASA's DART spacecraft do in 2022?",
+   "options": [
+    "Crashed into an asteroid to move it",
+    "Landed on the Moon",
+    "Flew a helicopter on Mars",
+    "Photographed a black hole"
+   ],
+   "fact": "DART hit the small asteroid Dimorphos and shortened its orbit by about 32 minutes, the first test of planetary defense."
+  },
+  {
+   "q": "What is a comet's tail made of?",
+   "options": [
+    "Gas and dust",
+    "Fire",
+    "Smoke",
+    "Lightning"
+   ],
+   "fact": "A comet's tail always points away from the Sun, even when the comet is heading away from it."
+  },
+  {
+   "q": "About how often does Halley's Comet come back?",
+   "options": [
+    "Every 76 years",
+    "Every 7 years",
+    "Every 760 years",
+    "Every year"
+   ],
+   "fact": "It was last seen in 1986 and will be back in 2061."
+  },
+  {
+   "q": "What are shooting stars?",
+   "options": [
+    "Space dust burning up in our air",
+    "Stars falling out of the sky",
+    "Satellites",
+    "Lightning"
+   ],
+   "fact": "Most meteors are made by bits no bigger than a grain of sand."
+  },
+  {
+   "q": "What causes the northern lights?",
+   "options": [
+    "Particles from the Sun hitting our air",
+    "Moonlight on ice",
+    "City lights",
+    "Volcanic gas"
+   ],
+   "fact": "The green glow comes from oxygen about 100 to 250 km up. Red comes from even higher."
+  },
+  {
+   "q": "What causes Earth's seasons?",
+   "options": [
+    "The tilt of Earth's axis",
+    "Our distance from the Sun",
+    "The Moon",
+    "Solar storms"
+   ],
+   "fact": "Earth is actually closest to the Sun in early January, in the middle of the northern winter."
+  },
+  {
+   "q": "What mostly causes the ocean's tides?",
+   "options": [
+    "The Moon's gravity",
+    "The wind",
+    "Earth's spin alone",
+    "The Sun's heat"
+   ],
+   "fact": "The Sun pulls on the oceans too. When the Sun and Moon line up, we get extra-high spring tides."
+  },
+  {
+   "q": "Why do we always see the same side of the Moon?",
+   "options": [
+    "It spins once for every trip around Earth",
+    "It doesn't spin",
+    "The other side is dark",
+    "Earth blocks the other side"
+   ],
+   "fact": "It's called tidal locking. The far side gets just as much sunlight; it isn't a dark side."
+  },
+  {
+   "q": "Which country first landed a spacecraft on the far side of the Moon?",
+   "options": [
+    "China",
+    "USA",
+    "Russia",
+    "India"
+   ],
+   "fact": "China's Chang'e 4 touched down in January 2019, sending signals home through a relay satellite."
+  },
+  {
+   "q": "Which country first landed near the Moon's south pole?",
+   "options": [
+    "India",
+    "China",
+    "USA",
+    "Japan"
+   ],
+   "fact": "India's Chandrayaan-3 landed near the south pole in August 2023."
+  },
+  {
+   "q": "What kind of light does the James Webb Space Telescope mainly see?",
+   "options": [
+    "Infrared",
+    "X-rays",
+    "Radio waves",
+    "Ultraviolet"
+   ],
+   "fact": "Webb's gold-coated mirror is 6.5 m wide, kept cold behind a sunshield about the size of a tennis court."
+  },
+  {
+   "q": "When did the Hubble Space Telescope launch?",
+   "options": [
+    "1990",
+    "1969",
+    "2005",
+    "1977"
+   ],
+   "fact": "Astronauts visited Hubble five times to fix and upgrade it. The first visit fixed its blurry mirror."
+  },
+  {
+   "q": "What is a pulsar?",
+   "options": [
+    "A spinning dead star sending out beams",
+    "A planet that pulses",
+    "A comet's heartbeat",
+    "A flashing satellite"
+   ],
+   "fact": "The first pulsar, found in 1967, ticked so regularly it was jokingly nicknamed LGM-1, for little green men."
+  },
+  {
+   "q": "What is the temperature of deep space, far from any star?",
+   "options": [
+    "About −270°C",
+    "About 0°C",
+    "About −100°C",
+    "About −1,000°C"
+   ],
+   "fact": "That faint warmth is the leftover glow of the Big Bang, the cosmic microwave background."
+  },
+  {
+   "q": "Which planet has a six-sided storm at its north pole?",
+   "options": [
+    "Saturn",
+    "Jupiter",
+    "Uranus",
+    "Mars"
+   ],
+   "fact": "Each side of Saturn's hexagon is wider than Earth."
+  },
+  {
+   "q": "On which planets might it rain diamonds?",
+   "options": [
+    "Uranus and Neptune",
+    "Mars and Venus",
+    "Mercury and Mars",
+    "Earth and Venus"
+   ],
+   "fact": "Scientists think the crushing pressure deep inside these planets could squeeze carbon into diamonds that sink toward the core."
+  },
+  {
+   "q": "Which planet has recorded the coldest temperatures?",
+   "options": [
+    "Uranus",
+    "Neptune",
+    "Saturn",
+    "Mars"
+   ],
+   "fact": "Uranus has dipped to about −224°C, even though Neptune is farther from the Sun."
+  },
+  {
+   "q": "About how long did Apollo 11 take to reach the Moon?",
+   "options": [
+    "About 3 days",
+    "About 3 hours",
+    "About 3 weeks",
+    "About 3 months"
+   ],
+   "fact": "New Horizons, launched fast toward Pluto in 2006, passed the Moon's orbit in about 9 hours."
+  },
+  {
+   "q": "Why can't sound travel through space?",
+   "options": [
+    "There's no air to carry it",
+    "It's too cold",
+    "It's too dark",
+    "Sound is too slow"
+   ],
+   "fact": "NASA has still turned pressure waves and light from space into sounds people can hear, like the hum of a galaxy cluster."
+  },
+  {
+   "q": "On which planet would you feel heaviest?",
+   "options": [
+    "Jupiter",
+    "Saturn",
+    "Earth",
+    "Neptune"
+   ],
+   "fact": "Jupiter's pull is about 2.5 times Earth's, so 50 kg would feel like about 125 kg."
+  },
+  {
+   "q": "How much would you weigh on the Moon, compared to Earth?",
+   "options": [
+    "About a sixth",
+    "About half",
+    "About a tenth",
+    "The same"
+   ],
+   "fact": "Apollo astronauts found it easier to hop like kangaroos than to walk."
+  },
+  {
+   "q": "Who was the first animal to orbit Earth?",
+   "options": [
+    "Laika the dog",
+    "Ham the chimpanzee",
+    "Félicette the cat",
+    "Albert the monkey"
+   ],
+   "fact": "Laika flew on Sputnik 2 in 1957. The first animals in space at all were fruit flies, in 1947."
+  },
+  {
+   "q": "What was the first artificial satellite?",
+   "options": [
+    "Sputnik 1",
+    "Explorer 1",
+    "Hubble",
+    "Telstar"
+   ],
+   "fact": "Sputnik 1 (1957) was a metal ball about 58 cm wide that beeped radio signals anyone could pick up."
+  },
+  {
+   "q": "How hot is the center of the Sun?",
+   "options": [
+    "About 15 million °C",
+    "About 5,500 °C",
+    "About 100,000 °C",
+    "About 1 billion °C"
+   ],
+   "fact": "Strangely, the Sun's outer atmosphere, the corona, is over a million degrees, far hotter than its surface."
+  },
+  {
+   "q": "What is a blue moon, usually?",
+   "options": [
+    "The second full moon in a month",
+    "A moon that looks blue",
+    "A moon of Neptune",
+    "An eclipse"
+   ],
+   "fact": "They come around every two to three years, which is where once in a blue moon comes from."
+  },
+  {
+   "q": "What happens in a solar eclipse?",
+   "options": [
+    "The Moon passes between Earth and the Sun",
+    "Earth passes between the Sun and Moon",
+    "The Sun dims for a day",
+    "A planet blocks the Sun"
+   ],
+   "fact": "The Sun is about 400 times wider than the Moon but also about 400 times farther away, so they look the same size."
+  },
+  {
+   "q": "What makes Uranus and Neptune look blue?",
+   "options": [
+    "Methane gas",
+    "Water oceans",
+    "Blue rocks",
+    "Ice crystals"
+   ],
+   "fact": "Methane soaks up red light and sends blue light back out."
+  },
+  {
+   "q": "Which planet was found by math before anyone saw it?",
+   "options": [
+    "Neptune",
+    "Uranus",
+    "Mars",
+    "Saturn"
+   ],
+   "fact": "In 1846, wobbles in Uranus's orbit pointed to an unseen planet. Neptune was found within about a degree of the prediction."
+  },
+  {
+   "q": "Who discovered Uranus?",
+   "options": [
+    "William Herschel",
+    "Galileo Galilei",
+    "Nicolaus Copernicus",
+    "Isaac Newton"
+   ],
+   "fact": "Uranus was the first planet found with a telescope, in 1781. Herschel wanted to name it after King George III."
+  },
+  {
+   "q": "What did Galileo spot with his telescope in 1610?",
+   "options": [
+    "Four moons of Jupiter",
+    "Uranus",
+    "A black hole",
+    "Pluto"
+   ],
+   "fact": "Io, Europa, Ganymede and Callisto are still called the Galilean moons."
+  },
+  {
+   "q": "Which planet has the shortest day?",
+   "options": [
+    "Jupiter",
+    "Earth",
+    "Mercury",
+    "Venus"
+   ],
+   "fact": "Jupiter spins once in under 10 hours, so fast that it bulges at the middle."
+  },
+  {
+   "q": "How long is it from one sunrise to the next on the Moon?",
+   "options": [
+    "About a month",
+    "About a day",
+    "About a week",
+    "About a year"
+   ],
+   "fact": "That's about two weeks of daylight followed by two weeks of night."
+  },
+  {
+   "q": "How long could the Apollo footprints last on the Moon?",
+   "options": [
+    "Millions of years",
+    "About 10 years",
+    "About a day",
+    "About 100 years"
+   ],
+   "fact": "With no wind or rain, only tiny meteorites slowly wear them away."
+  },
+  {
+   "q": "How far through its life is the Sun?",
+   "options": [
+    "About halfway",
+    "Just born",
+    "Almost finished",
+    "Already a red giant"
+   ],
+   "fact": "In about 5 billion years the Sun will swell into a red giant, then shrink into a white dwarf."
+  },
+  {
+   "q": "What will the Sun become at the very end?",
+   "options": [
+    "A white dwarf",
+    "A black hole",
+    "A neutron star",
+    "A planet"
+   ],
+   "fact": "The Sun isn't heavy enough to explode as a supernova or collapse into a black hole."
+  },
+  {
+   "q": "How fast does Earth travel around the Sun?",
+   "options": [
+    "About 107,000 km/h",
+    "About 1,000 km/h",
+    "About 10 km/h",
+    "About 10 million km/h"
+   ],
+   "fact": "That's about 30 km every second. Earth covers about 940 million km each year."
+  },
+  {
+   "q": "About how much of the universe is ordinary matter, like stars, planets and us?",
+   "options": [
+    "About 5%",
+    "About 50%",
+    "About 95%",
+    "About 25%"
+   ],
+   "fact": "The rest is dark matter and dark energy, which no one has ever seen directly."
+  },
+  {
+   "q": "What is an exoplanet?",
+   "options": [
+    "A planet orbiting another star",
+    "A planet with no moons",
+    "A dead planet",
+    "A planet's core"
+   ],
+   "fact": "Astronomers have confirmed more than 6,000 of them."
+  },
+  {
+   "q": "What makes the star TRAPPIST-1 famous?",
+   "options": [
+    "Seven Earth-sized planets",
+    "It's the biggest star known",
+    "It's a black hole",
+    "It's the brightest star"
+   ],
+   "fact": "The whole TRAPPIST-1 system would fit inside Mercury's orbit around our Sun."
+  },
+  {
+   "q": "What is the Oort Cloud?",
+   "options": [
+    "A vast shell of icy objects around the solar system",
+    "A storm on Jupiter",
+    "A cloud where stars are born",
+    "Earth's ozone layer"
+   ],
+   "fact": "It may reach more than a light-year from the Sun, and it's where many long-period comets come from."
+  },
+  {
+   "q": "Which spacecraft flew past Arrokoth, a snowman-shaped space rock?",
+   "options": [
+    "New Horizons",
+    "Voyager 2",
+    "Juno",
+    "Cassini"
+   ],
+   "fact": "In 2019 Arrokoth became the most distant object ever visited by a spacecraft."
+  },
+  {
+   "q": "What color are the hottest stars?",
+   "options": [
+    "Blue",
+    "Red",
+    "Yellow",
+    "Orange"
+   ],
+   "fact": "Blue stars can top 30,000°C. Red ones are the coolest, around 3,000°C."
+  },
+  {
+   "q": "What kind of star is Betelgeuse?",
+   "options": [
+    "A red supergiant",
+    "A white dwarf",
+    "A neutron star",
+    "A brown dwarf"
+   ],
+   "fact": "If Betelgeuse took the Sun's place, it would stretch past the orbit of Mars."
+  },
+  {
+   "q": "What are the Pillars of Creation?",
+   "options": [
+    "Clouds where new stars are born",
+    "Ruins on Mars",
+    "Mountains on the Moon",
+    "Rings of Saturn"
+   ],
+   "fact": "Hubble made them famous in 1995. They sit in the Eagle Nebula, thousands of light-years away."
+  },
+  {
+   "q": "Which planet has the most volcanoes?",
+   "options": [
+    "Venus",
+    "Earth",
+    "Mars",
+    "Mercury"
+   ],
+   "fact": "Venus has more than 1,600 major volcanoes, and probably far more smaller ones."
+  },
+  {
+   "q": "What's strange about how Venus spins?",
+   "options": [
+    "It spins backwards",
+    "It doesn't spin",
+    "It spins the fastest",
+    "It spins on its side"
+   ],
+   "fact": "On Venus the Sun rises in the west and sets in the east."
+  },
+  {
+   "q": "Which two planets have no moons?",
+   "options": [
+    "Mercury and Venus",
+    "Mars and Earth",
+    "Uranus and Neptune",
+    "Jupiter and Saturn"
+   ],
+   "fact": "Earth's Moon is unusually big next to its planet: about a quarter of Earth's width."
+  },
+  {
+   "q": "Where does much of the space station's drinking water come from?",
+   "options": [
+    "Recycled sweat, breath and urine",
+    "Shipped from Earth each week",
+    "Melted comets",
+    "Made by plants"
+   ],
+   "fact": "The station's system now recovers about 98% of its water."
+  },
+  {
+   "q": "What happens to astronauts' height in space?",
+   "options": [
+    "They get a few cm taller",
+    "They get shorter",
+    "Nothing",
+    "They double"
+   ],
+   "fact": "Without gravity squashing it, the spine stretches out. They shrink back once they're home."
+  },
+  {
+   "q": "What's the longest single trip anyone has spent in space?",
+   "options": [
+    "About 437 days",
+    "About 100 days",
+    "About 3 years",
+    "About 30 days"
+   ],
+   "fact": "Cosmonaut Valeri Polyakov spent about 437 days on the Mir space station in 1994 and 1995."
+  },
+  {
+   "q": "Which spacecraft has flown closest to the Sun?",
+   "options": [
+    "Parker Solar Probe",
+    "Voyager 2",
+    "Juno",
+    "Hubble"
+   ],
+   "fact": "In December 2024 Parker passed about 6.1 million km from the Sun's surface at about 690,000 km/h, the fastest any human-made object has gone."
+  },
+  {
+   "q": "NASA's Juno spacecraft orbits which planet?",
+   "options": [
+    "Jupiter",
+    "Saturn",
+    "Mars",
+    "Venus"
+   ],
+   "fact": "Juno carries three small LEGO figures: Galileo, the god Jupiter, and his wife Juno."
+  },
+  {
+   "q": "Which planet did the Cassini spacecraft explore?",
+   "options": [
+    "Saturn",
+    "Jupiter",
+    "Mars",
+    "Uranus"
+   ],
+   "fact": "In 2017 Cassini dove into Saturn on purpose, so it could never crash into a moon that might hold life."
+  },
+  {
+   "q": "What is Jupiter mostly made of?",
+   "options": [
+    "Hydrogen and helium",
+    "Rock",
+    "Water ice",
+    "Iron"
+   ],
+   "fact": "Jupiter is more than twice as massive as all the other planets put together."
+  },
+  {
+   "q": "About how many Earths could fit inside Jupiter?",
+   "options": [
+    "About 1,300",
+    "About 13",
+    "About 130,000",
+    "About 2"
+   ],
+   "fact": "Jupiter's magnetic field is the strongest of any planet, nearly 20,000 times Earth's."
+  },
+  {
+   "q": "What shields Earth from the solar wind?",
+   "options": [
+    "Its magnetic field",
+    "The ozone layer",
+    "The clouds",
+    "The Moon"
+   ],
+   "fact": "Mars lost most of its magnetic field long ago, and the solar wind stripped away much of its air."
+  },
+  {
+   "q": "In 2015, which rocket booster first launched a mission to orbit and then landed back upright?",
+   "options": [
+    "Falcon 9",
+    "Saturn V",
+    "The Space Shuttle",
+    "Soyuz"
+   ],
+   "fact": "Some Falcon 9 boosters have since flown more than 25 times."
+  },
+  {
+   "q": "Which rocket carried astronauts to the Moon?",
+   "options": [
+    "Saturn V",
+    "Falcon Heavy",
+    "Atlas V",
+    "Soyuz"
+   ],
+   "fact": "The Saturn V stood 110 m tall, taller than the Statue of Liberty on its pedestal."
+  },
+  {
+   "q": "What is the biggest thing humans have built in space?",
+   "options": [
+    "The International Space Station",
+    "Hubble",
+    "Mir",
+    "Skylab"
+   ],
+   "fact": "The station is about the size of a football field and has had people aboard nonstop since November 2000."
+  },
+  {
+   "q": "What does spaghettification describe?",
+   "options": [
+    "Being stretched near a black hole",
+    "Astronaut food",
+    "A comet's tail",
+    "Rocket exhaust"
+   ],
+   "fact": "Near a small black hole, gravity would pull your feet much harder than your head, stretching you like a noodle."
+  },
+  {
+   "q": "What is a nebula?",
+   "options": [
+    "A cloud of gas and dust in space",
+    "A small galaxy",
+    "A dying planet",
+    "A kind of moon"
+   ],
+   "fact": "The Orion Nebula, where stars are being born, is visible without a telescope as a fuzzy spot in Orion's sword."
+  },
+  {
+   "q": "How far away is the Andromeda galaxy?",
+   "options": [
+    "About 2.5 million light-years",
+    "About 25,000 light-years",
+    "About 2.5 billion light-years",
+    "About 250 light-years"
+   ],
+   "fact": "It's the farthest thing most people can see with bare eyes. Its light set out before modern humans existed."
+  },
+  {
+   "q": "What shape is the Milky Way?",
+   "options": [
+    "A barred spiral",
+    "A ball",
+    "A ring",
+    "A cube"
+   ],
+   "fact": "The Sun sits about 26,000 light-years from the center and takes about 230 million years to go around once."
+  },
+  {
+   "q": "What is the longest a total solar eclipse can last in one spot?",
+   "options": [
+    "About 7.5 minutes",
+    "About an hour",
+    "About 30 seconds",
+    "About 3 hours"
+   ],
+   "fact": "The longest total eclipse of this century, on July 22, 2009, lasted 6 minutes 39 seconds."
+  },
+  {
+   "q": "Astronauts say space leaves a smell on their suits. Like what?",
+   "options": [
+    "Seared steak or gunpowder",
+    "Roses",
+    "The sea",
+    "Nothing at all"
+   ],
+   "fact": "One idea is that it comes from reactive oxygen atoms that stick to suits and tools during spacewalks."
+  },
+  {
+   "q": "About how many galaxies are in the observable universe?",
+   "options": [
+    "Hundreds of billions or more",
+    "About 100",
+    "About a million",
+    "Just one"
+   ],
+   "fact": "Hubble's Ultra Deep Field found about 10,000 galaxies in a tiny patch of sky."
+  },
+  {
+   "q": "Which planet was hit by pieces of Comet Shoemaker–Levy 9 in 1994?",
+   "options": [
+    "Jupiter",
+    "Saturn",
+    "Mars",
+    "Earth"
+   ],
+   "fact": "The impacts left dark scars on Jupiter bigger than Earth, visible for months."
+  },
+  {
+   "q": "About how wide was the asteroid tied to the dinosaurs' extinction?",
+   "options": [
+    "About 10 km",
+    "About 10 m",
+    "About 1,000 km",
+    "About 100 m"
+   ],
+   "fact": "It hit near Mexico's Yucatán Peninsula 66 million years ago, leaving the Chicxulub crater."
+  },
+  {
+   "q": "How hot and cold does Mercury get?",
+   "options": [
+    "430°C by day, −180°C at night",
+    "20°C by day, 0°C at night",
+    "1,000°C day and night",
+    "−50°C day and night"
+   ],
+   "fact": "With almost no air to hold heat, Mercury's nights are freezing even though it's closest to the Sun."
+  },
+  {
+   "q": "Where is the tallest known cliff in the solar system?",
+   "options": [
+    "Miranda, a moon of Uranus",
+    "Mars",
+    "Earth",
+    "Titan"
+   ],
+   "fact": "Verona Rupes may be about 20 km tall. In Miranda's weak gravity, a fall from the top could take around 12 minutes."
+  },
+  {
+   "q": "Which planet is closest to Earth, averaged over time?",
+   "options": [
+    "Mercury",
+    "Venus",
+    "Mars",
+    "Jupiter"
+   ],
+   "fact": "Venus gets closest at times, but Mercury always hugs the Sun, so on average it's the closest planet to every other planet."
+  },
+  {
+   "q": "Which planets have rings?",
+   "options": [
+    "Jupiter, Saturn, Uranus and Neptune",
+    "Only Saturn",
+    "Saturn and Mars",
+    "All eight"
+   ],
+   "fact": "Saturn's are the showiest. The others' rings are thin, dark and hard to see."
+  },
+  {
+   "q": "What famously went wrong on Apollo 13?",
+   "options": [
+    "An oxygen tank exploded",
+    "It landed in the wrong crater",
+    "It ran out of food",
+    "It lost a crew member"
+   ],
+   "fact": "The crew swung around the Moon and made it home safely, using their lunar lander as a lifeboat."
+  },
+  {
+   "q": "About how fast does light travel?",
+   "options": [
+    "300,000 km per second",
+    "300 km per second",
+    "3 million km per second",
+    "30,000 km per hour"
+   ],
+   "fact": "In one second, light could circle Earth about 7.5 times."
+  },
+  {
+   "q": "Where is the biggest canyon in the solar system?",
+   "options": [
+    "Mars",
+    "Earth",
+    "Venus",
+    "Mercury"
+   ],
+   "fact": "Valles Marineris is about 4,000 km long, roughly the width of the United States."
+  },
+  {
+   "q": "How do most scientists think the Moon formed?",
+   "options": [
+    "A Mars-sized world smashed into young Earth",
+    "Earth captured a passing rock",
+    "It broke off the Sun",
+    "It formed from a comet"
+   ],
+   "fact": "That lost world has a name: Theia."
+  },
+  {
+   "q": "Which of these is a dwarf planet?",
+   "options": [
+    "Eris",
+    "Europa",
+    "Titan",
+    "Phobos"
+   ],
+   "fact": "Finding Eris, almost as big as Pluto, in 2005 is what forced astronomers to define a planet."
+  },
+  {
+   "q": "Which is the brightest planet in our night sky?",
+   "options": [
+    "Venus",
+    "Jupiter",
+    "Mars",
+    "Saturn"
+   ],
+   "fact": "Only the Sun and Moon outshine Venus. It's often mistaken for a UFO."
+  },
+  {
+   "q": "What is the Pale Blue Dot?",
+   "options": [
+    "A photo of Earth from about 6 billion km away",
+    "A blue star",
+    "Neptune's storm",
+    "A crater on the Moon"
+   ],
+   "fact": "Voyager 1 took it in 1990 at Carl Sagan's request. Earth fills less than a single pixel."
+  },
+  {
+   "q": "How long does a message take to reach Voyager 1?",
+   "options": [
+    "Almost a day",
+    "About a minute",
+    "About a year",
+    "About a second"
+   ],
+   "fact": "Voyager 1's radio transmitter runs on about 23 watts, roughly a fridge light bulb."
+  },
+  {
+   "q": "NASA was founded in…",
+   "options": [
+    "1958",
+    "1945",
+    "1969",
+    "1975"
+   ],
+   "fact": "It started months after the Soviet Union launched Sputnik, the first satellite."
+  },
+  {
+   "q": "What is a red dwarf?",
+   "options": [
+    "A small, cool star",
+    "A red planet",
+    "A dying giant",
+    "A type of comet"
+   ],
+   "fact": "Red dwarfs are the most common stars in the galaxy and can shine for trillions of years."
+  },
+  {
+   "q": "Which planet is tilted most like Earth?",
+   "options": [
+    "Mars",
+    "Venus",
+    "Uranus",
+    "Jupiter"
+   ],
+   "fact": "Mars is tilted about 25°, close to Earth's 23.5°, so it has seasons too, each about twice as long."
+  },
+  {
+   "q": "What lies at the edge of the Sun's influence, where the solar wind meets interstellar space?",
+   "options": [
+    "The heliopause",
+    "The Kármán line",
+    "The ozone layer",
+    "The event horizon"
+   ],
+   "fact": "Voyager 1 crossed it in 2012 and Voyager 2 in 2018."
+  },
+  {
+   "q": "What did Apollo astronauts drive on the Moon?",
+   "options": [
+    "A battery-powered rover",
+    "A gas-powered jeep",
+    "A motorbike",
+    "Nothing, they only walked"
+   ],
+   "fact": "Three lunar rovers are still parked on the Moon from Apollo 15, 16 and 17."
+  },
+  {
+   "q": "What is a meteorite?",
+   "options": [
+    "A space rock that reaches the ground",
+    "A rock still in space",
+    "A streak of light",
+    "A small moon"
+   ],
+   "fact": "Some meteorites found on Earth were blasted off Mars and the Moon by ancient impacts."
+  }
+ ]
+}

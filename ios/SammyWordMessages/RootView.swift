@@ -4,6 +4,8 @@ import SwiftUI
 /// only to `GameSession` — no Messages/UIKit here.
 struct RootView: View {
     @ObservedObject var session: GameSession
+    /// Pixel or Sleek (Sleek.swift); everything redraws when it changes.
+    @AppStorage(Look.key) private var look = "pixel"
 
     var body: some View {
         ZStack {
@@ -15,6 +17,7 @@ struct RootView: View {
                 ExpandedView(session: session)
             }
         }
+        .id(look)
     }
 }
 
@@ -29,11 +32,7 @@ struct CompactView: View {
                 VStack(spacing: 10) {
                     PixelSprite(art: p.game.sprite, scale: 4)
                     PixelText("SAMMY WORD", scale: 3, color: Pixel.gold, shadow: Pixel.goldDark)
-                    Text(p.game == .captionMeme && p.captionText != nil
-                         ? "\(p.senderName ?? "A friend") captioned today's painting — tap to see it and write yours"
-                         : p.score == nil
-                         ? "\(p.senderName ?? "A friend") wants to play \(p.game.title) — tap to play"
-                         : "\(p.senderName ?? "A friend") \(p.brag) on \(p.game.title) — tap to beat it")
+                    Text(Self.tapLine(p))
                         .font(Pixel.mono(14, .semibold))
                         .foregroundColor(Pixel.cream)
                         .multilineTextAlignment(.center)
@@ -57,9 +56,12 @@ struct CompactView: View {
                         PixelText("\(streak)", scale: 2, color: Color(hex: 0xFFB13B))
                     }
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                    ForEach(Game.own + Game.web, id: \.self) { game in
-                        CompactTile(game: game, featured: game == today) { session.launch(game) }
+                // Ten games make three rows: scroll if the bar is too short for them.
+                ScrollView(showsIndicators: false) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                        ForEach(Game.own + Game.web, id: \.self) { game in
+                            CompactTile(game: game, featured: game == today) { session.launch(game) }
+                        }
                     }
                 }
             }
@@ -67,6 +69,29 @@ struct CompactView: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+extension CompactView {
+    /// "Alex wrote 3 lines of the screenplay — tap to write the next bit".
+    static func tapLine(_ p: ScorePayload) -> String {
+        let who = p.senderName ?? "A friend"
+        if p.game == .captionMeme, p.captionText != nil {
+            return "\(who) captioned today's painting — tap to see it and write yours"
+        }
+        if p.game == .books {
+            return p.score == nil
+                ? "\(who) wants to read a book with you — tap to pick one"
+                : "\(who) \(p.brag) of \(p.title ?? "the book") — tap to read along"
+        }
+        if p.game == .screenplay {
+            return p.score == nil
+                ? "\(who) wants to write a screenplay with you — tap to start"
+                : "\(who) \(p.brag) of the screenplay — tap to write the next bit"
+        }
+        return p.score == nil
+            ? "\(who) wants to play \(p.game.title) — tap to play"
+            : "\(who) \(p.brag) on \(p.game.title) — tap to beat it"
     }
 }
 
@@ -159,16 +184,15 @@ struct GameScreen: View {
         case .wordHunt: WordHuntView(incoming: incoming, session: session, onHome: onHome)
         case .flagMatch: FlagMatchView(incoming: incoming, session: session, onHome: onHome)
         case .captionMeme: CaptionView(incoming: incoming, session: session, onHome: onHome)
-        case .reels: ReelsView(incoming: incoming, session: session, onHome: onHome)
+        case .spaceFacts: SpaceFactsView(incoming: incoming, session: session, onHome: onHome)
+        case .screenplay: ScreenplayView(incoming: incoming, session: session, onHome: onHome)
+        case .books: BooksView(incoming: incoming, session: session, onHome: onHome)
+        case .synillion: SynillionView(incoming: incoming, session: session, onHome: onHome)
+        case .randomCafe: RandomCafeView(incoming: incoming, session: session, onHome: onHome)
         default:
             #if HOSTED_EMBED
-            // TestFlight: sites play inside Messages, except Eraly, whose
-            // creators asked to stay out until they've tried the app.
-            if game == .eraly {
-                ExternalGameView(game: game, incoming: incoming, session: session, onHome: onHome)
-            } else {
-                WebGameView(game: game, incoming: incoming, session: session, onHome: onHome)
-            }
+            // TestFlight: the sites play inside Messages.
+            WebGameView(game: game, incoming: incoming, session: session, onHome: onHome)
             #else
             if game.playsInApp {
                 InAppGameView(game: game, incoming: incoming, session: session, onHome: onHome)
@@ -195,12 +219,17 @@ struct GameMenu: View {
         let featured = Daily.game(for: today)
         let streak = DailyStore.anyStreak(today: today)
         return VStack(spacing: 20) {
+            HStack {
+                Spacer()
+                LookToggle()
+            }
+            .padding(.top, 12)
             VStack(spacing: 10) {
                 PixelText("SAMMY WORD", scale: 4, color: Pixel.gold, shadow: Pixel.goldDark)
                 PixelText("DAY \(Daily.number(today)) · \(Daily.label(today))",
                           scale: 2, color: Pixel.muted, shadow: nil)
             }
-            .padding(.top, 22)
+            .padding(.top, 2)
 
             if let friend, friend.configured { FriendStreakCard(streak: friend, name: friendName) }
 

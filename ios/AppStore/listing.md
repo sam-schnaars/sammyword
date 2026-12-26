@@ -1,4 +1,4 @@
-# Sammy Word: App Store listing (version 1.1)
+# Sammy Word: App Store listing (version 1.2)
 
 Paste each field into App Store Connect. Character limits are in brackets.
 
@@ -12,7 +12,7 @@ Daily games for group chats
 
 ## Promotional text [170]
 
-Caption a famous old painting, scroll space reels and test your memory, or race the clock on today's letters and flags. Scores drop right into the chat.
+Caption a famous old painting, take a daily space quiz, write a screenplay with friends, or let Random Cafe pick where you get coffee. It all drops right into the chat.
 
 ## Description [4000]
 
@@ -21,33 +21,41 @@ Sammy Word puts a daily game in your group chat.
 Open it from the + menu in any Messages conversation and pick a game. Finish a round and your result drops into the chat as a picture bubble, so everyone can see how you did and take their turn.
 
 OUR GAMES
-• Caption the Meme: one famous old painting or space photo a day, the same for everyone. Write the funniest caption, then see everyone else's and vote for the best.
-• Scroll Recall: scroll through 8 short NASA space reels, then answer 5 questions about what you saw.
+• Caption the Art: one famous old painting a day, the same for everyone. Write the funniest caption, then see everyone else's and vote for the best.
+• Space Facts: 8 space questions a day, and every answer comes with a fact worth knowing.
+• Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
 • Word Hunt: today's letter grid. Drag across touching letters to spell as many words as you can in 30 seconds.
-• Flag Match: today's 5 flags, one minute. Name each country.
+• Flag Match: today's flags, one minute. Name each country.
+• Book Club: great free books, about 7 minutes a day. Read along with your chat and keep the streak going.
+• Screenplay: write a screenplay together with your chat, a few lines a day.
+• Random Cafe: let chance pick a cafe near you, choose a time and where to meet, and send the plan. Friends tap "I'm in".
 
 MORE DAILY GAMES
 • Magnitudle and 100 of Us play right in the Sammy Word app, with their creators' permission. When you finish, your score is ready to send to a chat.
-• Krillion and Eraly open on their creators' websites.
 
 WHAT YOU GET
 • A featured game every day, plus a streak for the days you play
 • Score bubbles anyone in the chat can tap to play the same game
-• A pixel-art look, with no account or sign-up
+• Friend streaks for every chat you play in
+• Two looks: pixel art, or a clean sleek mode
+• No account or sign-up
 
 Captions are moderated: slurs and sexual terms are filtered, and you can report any caption. The daily games from other creators are theirs, and Sammy Word isn't affiliated with them.
 
 ## What's New in This Version [4000]
 
-New games and a fresh look at the old ones:
-• Caption the Meme: caption today's famous painting or space photo, then vote for the funniest.
-• Scroll Recall: scroll 8 space reels, then see how much you remember.
-• Magnitudle and 100 of Us now play right in the Sammy Word app, with their creators' blessing.
-• Faster Word Hunt (30 seconds) and Flag Match (5 flags).
+Version 1.2:
+• Random Cafe: chance picks a cafe near you. Choose a time and where to meet, send it, and friends tap "I'm in".
+• Space Facts: a daily space quiz with a fact behind every answer (it replaces Scroll Recall).
+• Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
+• Book Club: read great free books together, about 7 minutes a day, with a streak.
+• Screenplay: write a screenplay with your chat, a few lines a day.
+• Sleek mode: a clean new look. Switch between pixel and sleek any time.
+• New pixel icons for every game, and friend streaks for each chat.
 
 ## Keywords [100, comma-separated, no spaces]
 
-caption,meme,trivia,word,puzzle,flags,space,quiz,group chat,imessage,friends,daily,streak,party
+caption,trivia,word,puzzle,flags,space,quiz,cafe,coffee,books,imessage,friends,daily,streak,party
 
 ## Support URL
 
@@ -75,14 +83,20 @@ Sammy Word is an iMessage app. To test it:
 
 1. Open Messages and start a conversation (any contact).
 2. Tap + next to the text field, then More, then Sammy Word.
-3. Play Word Hunt, Flag Match or Scroll Recall: when the round ends, the result is added to the conversation as an interactive message.
-4. Caption the Meme: write a caption and submit it to today's shared board, then vote for another player's caption. Captions are filtered for slurs and sexual terms; any caption can be reported (3 reports hide it, and we review reports), and you can hide a person's captions from your own view. The rules and a contact link are shown above the Submit button.
+3. Play Word Hunt, Flag Match or Space Facts: when the round ends, the result is added to the conversation as an interactive message.
+4. Caption the Art: write a caption and submit it to today's shared board, then vote for another player's caption. Captions are filtered for slurs and sexual terms; any caption can be reported (3 reports hide it, and we review reports), and you can hide a person's captions from your own view. The rules and a contact link are shown above the Submit button.
 
 New in 1.1:
 - Magnitudle (magnitudle.com) and 100 of Us (logicers.com) are now played inside the Sammy Word app, not inside the iMessage extension, because the extension can't show ads. Their creators gave written permission for their games, including their ads, to be shown in Sammy Word (emails dated Nov 24 and Nov 26, 2026; available on request). The extension's "Play in Sammy Word" button opens the app, which shows the site; links that leave the site, including ad clicks, open in Safari. When a round finishes, the app offers a Messages sheet with the score.
-- Krillion and Eraly still just open their websites in Safari.
+- Krillion and Eraly are no longer in the app (no permission from their creators).
 - Caption the Meme uses public-domain images (classic paintings and NASA photos) from Wikimedia Commons.
-- Scroll Recall uses public-domain NASA video.
+
+New in 1.2:
+- Random Cafe asks for location ("while using") to find cafes near you. The location is rounded to about 100 m, sent to our server (sammyword.vercel.app/api/cafes) only to look up cafes in OpenStreetMap, and not stored. Location is optional: you can type a neighborhood instead. Messages doesn't always show the permission prompt inside an iMessage app, so the Sammy Word app also has an "Allow location" button. To test: open Random Cafe, tap Use my location (or type "Mission District, San Francisco"), pick a time and a meeting spot, and tap Send the invite. Opening the bubble shows the plan with "I'm in".
+- Space Facts replaces Scroll Recall: 8 multiple-choice space questions a day. No video.
+- Synillion is the developer's own game from samarei.com. Answers not on its list are checked by samarei.com.
+- Book Club serves public-domain books from Project Gutenberg. Screenplay and Book Club are shared per conversation, using a random code for each chat. No conversation contents or contacts are collected.
+- Deep Cut was a web-only game and isn't in the iOS app.
 
 No account or login is required.
 

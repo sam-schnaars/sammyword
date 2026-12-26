@@ -20,15 +20,25 @@ import {
   clearChallengeFromUrl,
   loadName,
   readChallengeFromUrl,
-  readDeepChallengeFromUrl,
   readFlagChallengeFromUrl,
   saveName,
 } from './share.js'
 import DailyBoard from './Leaderboard.jsx'
-import { anyStreak, record as recordPlayed, streak } from './dailyStore.js'
+import { record as recordPlayed } from './dailyStore.js'
 import FlagMatch from './FlagMatch.jsx'
-import DeepCut from './DeepCut.jsx'
-import Reels from './Reels.jsx'
+import SpaceFacts from './SpaceFacts.jsx'
+import Screenplay from './Screenplay.jsx'
+import Books from './Books.jsx'
+import { readClubFromUrl } from './books.js'
+import { readRoomFromUrl } from './screenplay.js'
+import Today from './Today.jsx'
+import Caption, { readCaptionFromUrl } from './Caption.jsx'
+import Synillion from './Synillion.jsx'
+import Cafe from './Cafe.jsx'
+import { readInviteFromUrl } from './cafe.js'
+import External from './External.jsx'
+import { gameByMode } from './today.js'
+import { adopt as adoptFriend, readPairFromUrl } from './friendStreaks.js'
 
 const fmtTime = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -52,6 +62,16 @@ export function hapticForWord(len) {
 const wordsToFound = (words = []) =>
   words.map((word) => ({ word, points: scoreForWord(word) }))
 
+// A friend's streak link (#ps=…&pn=…): add them once, at load, and tidy the URL.
+const linkNotice = (() => {
+  const pair = readPairFromUrl()
+  if (!pair) return ''
+  const isNew = adoptFriend(pair)
+  history.replaceState(null, '', location.pathname + location.search)
+  const who = pair.name || 'your friend'
+  return isNew ? `You and ${who} now share a streak. Play a daily game today to start it.` : `You already have a streak with ${who}.`
+})()
+
 export default function App() {
   const [phase, setPhase] = useState('start') // 'start' | 'playing' | 'over'
   const [dictionary, setDictionary] = useState(null)
@@ -67,7 +87,10 @@ export default function App() {
   // Top-level mode: the home "mode select" screen, Word Hunt, or Flag Match.
   // A challenge link deep-jumps straight into the relevant mode.
   const [appMode, setAppMode] = useState(() => {
-    if (readDeepChallengeFromUrl()) return 'deep'
+    if (readInviteFromUrl()) return 'cafe'
+    if (readRoomFromUrl()) return 'script'
+    if (readClubFromUrl()) return 'books'
+    if (readCaptionFromUrl()) return 'caption'
     if (readFlagChallengeFromUrl()) return 'flags'
     if (readChallengeFromUrl()) return 'hunt'
     return 'menu'
@@ -76,12 +99,14 @@ export default function App() {
   // Challenge flow: a friend's map + letters + score parsed from the URL, if any.
   const [challenge, setChallenge] = useState(() => readChallengeFromUrl())
   const [flagChallenge, setFlagChallenge] = useState(() => readFlagChallengeFromUrl())
-  const [deepChallenge, setDeepChallenge] = useState(() => readDeepChallengeFromUrl())
   const [name, setName] = useState(() => loadName())
   useEffect(() => {
     saveName((name || '').trim())
   }, [name])
   const [shareMsg, setShareMsg] = useState('')
+  const [friendCaption] = useState(() => readCaptionFromUrl())
+
+  const [notice, setNotice] = useState(linkNotice)
 
   // Map of the Day: the day key of the current daily round (null for others).
   const [dailyDate, setDailyDate] = useState(null)
@@ -281,17 +306,54 @@ export default function App() {
     })
     .filter(Boolean)
 
+  // Home: the game of the day. `daily` jumps straight into today's board.
+  const pick = (mode, { daily } = {}) => {
+    setNotice('')
+    if (mode === 'hunt' && daily && dictionary) {
+      setAppMode('hunt')
+      newGame('daily')
+      return
+    }
+    setAppMode(mode)
+  }
+  const home = () => {
+    history.replaceState(null, '', location.pathname + location.search)
+    setAppMode('menu')
+  }
+
   if (appMode === 'menu')
     return (
-      <Overlay>
-        <ModeSelect
-          ready={dictionary != null}
-          onWordHunt={() => setAppMode('hunt')}
-          onFlags={() => setAppMode('flags')}
-          onDeep={() => setAppMode('deep')}
-          onReels={() => setAppMode('reels')}
-        />
-      </Overlay>
+      <div className="page-scroll">
+        <Today name={name} onPick={pick} notice={notice} />
+      </div>
+    )
+
+  if (appMode === 'caption')
+    return (
+      <div className="page-scroll">
+        <Caption name={name} setName={setName} onHome={home} friend={friendCaption} />
+      </div>
+    )
+
+  if (appMode === 'cafe')
+    return (
+      <div className="page-scroll">
+        <Cafe onHome={() => { if (location.hash.includes('meet=')) history.replaceState(null, '', location.pathname); home() }} />
+      </div>
+    )
+
+  if (appMode === 'synillion')
+    return (
+      <div className="page-scroll">
+        <Synillion onHome={home} />
+      </div>
+    )
+
+  if (appMode === 'magnitudle' || appMode === 'hundred')
+    return (
+      <div className="page-scroll">
+        <External game={gameByMode(appMode)} name={name} setName={setName} onHome={home} />
+      </div>
     )
 
   if (appMode === 'flags')
@@ -308,17 +370,34 @@ export default function App() {
       />
     )
 
-  if (appMode === 'reels') return <Reels onHome={() => setAppMode('menu')} />
-
-  if (appMode === 'deep')
+  if (appMode === 'space')
     return (
-      <DeepCut
-        challenge={deepChallenge}
+      <div className="page-scroll">
+        <SpaceFacts onHome={home} />
+      </div>
+    )
+
+  if (appMode === 'books')
+    return (
+      <Books
+        room={readClubFromUrl()}
         name={name}
         setName={setName}
         onHome={() => {
-          setDeepChallenge(null)
-          clearChallengeFromUrl()
+          history.replaceState(null, '', location.pathname + location.search)
+          setAppMode('menu')
+        }}
+      />
+    )
+
+  if (appMode === 'script')
+    return (
+      <Screenplay
+        room={readRoomFromUrl()}
+        name={name}
+        setName={setName}
+        onHome={() => {
+          history.replaceState(null, '', location.pathname + location.search)
           setAppMode('menu')
         }}
       />
@@ -608,45 +687,10 @@ function NameRow({ name, setName }) {
 }
 
 // The home screen: pick which game mode to play.
-function ModeSelect({ ready, onWordHunt, onFlags, onDeep, onReels }) {
-  const total = anyStreak()
-  const tile = (icon, title, sub, onClick, store, disabled) => {
-    const run = store ? streak(store) : 0
-    return (
-      <button className="mode-tile" onClick={onClick} disabled={disabled}>
-        <span className="mode-tile-icon">{icon}</span>
-        <span className="mode-tile-text">
-          <span className="mode-tile-title">{title}</span>
-          <span className="mode-tile-sub">{sub}</span>
-        </span>
-        {run > 1 && <span className="mode-streak">🔥 {run}</span>}
-      </button>
-    )
-  }
-  return (
-    <div className="card">
-      <h1>Sammy Word</h1>
-      <p>Choose a game mode.</p>
-      {total > 0 && (
-        <p className="streak-line">
-          🔥 {total} day streak <span className="lb-count">· days in a row you finished a daily game</span>
-        </p>
-      )}
-      <div className="mode-list">
-        {tile('🔤', 'Word Hunt', 'Trace letters on a board to find as many words as you can', onWordHunt, 'w', !ready)}
-        {tile('🚩', 'Flag Match', "Today's 12 flags: match each one to its country against the clock", onFlags, 'f')}
-        {tile('💎', 'Deep Cut', 'Name something — the more obscure your answer, the more it scores', onDeep)}
-        {tile('📱', 'Scroll Recall', "Scroll today's 8 space reels, then see how much you remember", onReels, 'r')}
-      </div>
-      {!ready && <p className="muted-note">Loading dictionary…</p>}
-    </div>
-  )
-}
-
 function Home({ onStart, ready, mapId, onBack }) {
   return (
     <div className="card">
-      <button className="btn-back" onClick={onBack}>← Modes</button>
+      <button className="btn-back" onClick={onBack}>← Home</button>
       <h1>Word Hunt</h1>
       <p>Pick a map to play. Drag to connect letters and make words!</p>
 

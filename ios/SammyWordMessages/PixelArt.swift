@@ -3,13 +3,20 @@ import SwiftUI
 /// The pixel-art kit: palette, a 5×7 bitmap font, game sprites, bevelled
 /// "8-bit" boxes and the night-sky backdrop. Everything is drawn from tiny
 /// bitmaps with square cells, so it stays crisp at any size.
+///
+/// In Sleek (see Sleek.swift) the colors below switch to the metal palette and
+/// the views draw their metallic versions.
 enum Pixel {
-    static let ink = Color(hex: 0x0A0818)
-    static let cream = Color(hex: 0xF6EEDC)
-    static let muted = Color(hex: 0xA59CD6)
-    static let gold = Color(hex: 0xFFC94A)
-    static let goldDark = Color(hex: 0x8A4B12)
-    static let green = Color(hex: 0x7BE89A)
+    static var ink: Color { Look.sleek ? Clean.text : Color(hex: 0x0A0818) }
+    static var cream: Color { Look.sleek ? Clean.text : Color(hex: 0xF6EEDC) }
+    static var muted: Color { Look.sleek ? Clean.dim : Color(hex: 0xA59CD6) }
+    static var gold: Color { Look.sleek ? Clean.teal : Color(hex: 0xFFC94A) }
+    static var goldDark: Color { Look.sleek ? Clean.label : Color(hex: 0x8A4B12) }
+    static var green: Color { Look.sleek ? Clean.green : Color(hex: 0x7BE89A) }
+    /// Outlines and hard drop shadows: ink in Pixel; a gray hairline and no
+    /// shadow in Sleek.
+    static var edge: Color { Look.sleek ? Clean.line : Color(hex: 0x0A0818) }
+    static var dropShadow: Color { Look.sleek ? .clear : Color(hex: 0x0A0818) }
 
     static let panel = PixelPalette(fill: 0x241E4A, light: 0x3D3478, dark: 0x171236)
     static let row = PixelPalette(fill: 0x1C173B, light: 0x302A62, dark: 0x120E2A)
@@ -17,14 +24,16 @@ enum Pixel {
     static let featured = PixelPalette(fill: 0x2E2358, light: 0xFFC94A, dark: 0xB5762A)
 
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(size: size, weight: weight, design: Look.sleek ? .default : .monospaced)
     }
 }
 
 struct PixelPalette {
     let fill: Color, light: Color, dark: Color
+    let fillHex: UInt   // tells Sleek what kind of box this is (CleanStyle)
     init(fill: UInt, light: UInt, dark: UInt) {
         self.fill = Color(hex: fill); self.light = Color(hex: light); self.dark = Color(hex: dark)
+        self.fillHex = fill
     }
 }
 
@@ -104,11 +113,20 @@ struct PixelText: View {
     }
 
     var body: some View {
+        if Look.sleek {
+            CleanText(text: text, scale: scale, color: color)
+                .accessibilityLabel(text)
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         let chars = Array(text.uppercased())
         let lift = shadow == nil ? 0 : scale
         let width = CGFloat(max(chars.count * 6 - 1, 0)) * scale + lift
         let height = CGFloat(PixelFont.height) * scale + lift
-        Canvas { ctx, _ in
+        return Canvas { ctx, _ in
             var path = Path()
             for (i, ch) in chars.enumerated() {
                 guard let rows = PixelFont.glyphs[ch] else { continue }
@@ -163,6 +181,7 @@ struct PixelSprite: View {
 }
 
 extension Game {
+    /// The game's icon, in both looks.
     var sprite: PixelArt {
         switch self {
         case .wordHunt:
@@ -211,36 +230,87 @@ extension Game {
                 "oooooooooooo",
             ], palette: ["o": 0x0A0818, "y": 0xFFC94A, "b": 0x7AB8F5, "s": 0xF6EEDC,
                          "g": 0x4CD07D, "w": 0xF6EEDC, "k": 0x0A0818])
-        case .reels:
+        case .spaceFacts:
+            // A ringed planet with a few stars.
             return PixelArt(rows: [
-                "...oooooo...",
-                "...owwwwo...",
-                "...obbbbo...",
-                "...obybbo...",
-                "...obbbbo...",
-                "...obbybo...",
-                "...obbbbo...",
-                "...oryybo...",
-                "...obbbbo...",
-                "...owwwwo...",
-                "...ow..wo...",
-                "...oooooo...",
-            ], palette: ["o": 0x0A0818, "w": 0x9C99CC, "b": 0x241E4A, "y": 0xFFC94A, "r": 0xFF6AD5])
-        case .krillion:
+                "..w.........",
+                "....oooo..w.",
+                "...oyyppo...",
+                "..oyppppdo..",
+                "oooooooooooo",
+                "orrrrrrrrrro",
+                "oooooooooooo",
+                "..opppppdo..",
+                "...oppddo...",
+                "....oooo....",
+                "w.........w.",
+                "............",
+            ], palette: ["o": 0x0A0818, "y": 0xFFE7A8, "p": 0xFF9F43, "d": 0xC4621F, "r": 0xB18CFF, "w": 0xF6EEDC])
+        case .books:
+            // A stack of three books.
             return PixelArt(rows: [
-                "ff..........",
-                "..f.pppp....",
-                "...ppeppkp..",
-                "..pppppppkp.",
-                "..ff.pppppkp",
-                "..f.f.ppppkp",
-                "......ppppkp",
-                ".....pppppk.",
-                "...ppppppk..",
-                "..ppkkkk....",
-                ".pp.pp......",
-                "pp...p......",
-            ], palette: ["p": 0xFF8A65, "k": 0xD9533A, "e": 0x0A0818, "f": 0xFFC2A8])
+                "............",
+                ".oooooooooo.",
+                ".orrrrrrrro.",
+                ".oryyyyyyro.",
+                ".oooooooooo.",
+                "oooooooooooo",
+                "obbbbbbbbbbo",
+                "obwwwwwwwwbo",
+                "oooooooooooo",
+                ".oooooooooo.",
+                ".oggggggggo.",
+                ".oooooooooo.",
+            ], palette: ["o": 0x0A0818, "r": 0xC8463C, "y": 0xFFC94A, "b": 0x3F7FBF,
+                         "w": 0xF6EEDC, "g": 0x3FBF6F])
+        case .screenplay:
+            // A clapperboard over a script page.
+            return PixelArt(rows: [
+                ".ooooooooooo",
+                "owwkkwwkkwwo",
+                "oooooooooooo",
+                "owwkkwwkkwwo",
+                "oooooooooooo",
+                "oppppppppppo",
+                "oplllllllppo",
+                "oppppppppppo",
+                "opllllllpppo",
+                "oppplllllppo",
+                "oppppppppppo",
+                "oooooooooooo",
+            ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "k": 0x241E4A, "p": 0xF6EEDC, "l": 0x9C99CC])
+        case .randomCafe:
+            // A steaming cup of coffee.
+            return PixelArt(rows: [
+                "...s..s.....",
+                "....s..s....",
+                "...s..s.....",
+                "............",
+                "oooooooooo..",
+                "occccccccooo",
+                "owwwwwwwwo.o",
+                "owwwwwwwwo.o",
+                "owwwwwwwwooo",
+                ".owwwwwwo...",
+                "..oooooo....",
+                "oooooooooooo",
+            ], palette: ["o": 0x0A0818, "s": 0xD9D2FF, "c": 0x8A5A2B, "w": 0xF6EEDC])
+        case .synillion:
+            // A cut gem in samarei's green, teal and lavender.
+            return PixelArt(rows: [
+                "............",
+                "...oooooo...",
+                "..owgttllo..",
+                ".owggttlllo.",
+                "oooooooooooo",
+                ".oggttttllo.",
+                "..ogtttllo..",
+                "...ogttlo...",
+                "....otto....",
+                ".....oo.....",
+                "............",
+                "............",
+            ], palette: ["o": 0x0A0818, "w": 0xF6EEDC, "g": 0x6FB98A, "t": 0x36A3A0, "l": 0x9B8CF2])
         case .magnitudle:
             return PixelArt(rows: [
                 "...oooooo...",
@@ -269,21 +339,6 @@ extension Game {
                 "..oowwwwoo..",
                 "....oooo....",
             ], palette: ["o": 0x0A0818, "w": 0x3B82F6, "l": 0x4CD07D])
-        case .eraly:
-            return PixelArt(rows: [
-                "bbbbbbbbbbbb",
-                ".bggggggggb.",
-                ".byyyyyyyyb.",
-                "..byyyyyyb..",
-                "...byyyyb...",
-                "....byyb....",
-                "....bgyb....",
-                "...bggygb...",
-                "..bgggyggb..",
-                ".bgggyyyggb.",
-                ".byyyyyyyyb.",
-                "bbbbbbbbbbbb",
-            ], palette: ["b": 0xA0612E, "g": 0xBFE3FF, "y": 0xFFC94A])
         }
     }
 
@@ -293,11 +348,13 @@ extension Game {
         case .wordHunt: return 0x7AB8F5
         case .flagMatch: return 0xE5484D
         case .captionMeme: return 0xFF6AD5
-        case .reels: return 0x6EC3FF
-        case .krillion: return 0xFF8A65
+        case .spaceFacts: return 0xFF9F43
+        case .screenplay: return 0xFFC94A
+        case .books: return 0xFF7A3B
+        case .synillion: return 0x36A3A0
+        case .randomCafe: return 0xC98B4F
         case .magnitudle: return 0xFF5A5A
         case .hundredOfUs: return 0x3FC9B0
-        case .eraly: return 0xFFC94A
         }
     }
 }
@@ -323,10 +380,16 @@ struct PixelDisc: View {
     var color: Color
 
     var body: some View {
-        Canvas { ctx, _ in
-            ctx.fill(Self.path(cells: cells, scale: scale, origin: .zero), with: .color(color))
+        if Look.sleek {
+            // Nothing behind the sprite: icons stay solid pixels on white.
+            Color.clear
+                .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
+        } else {
+            Canvas { ctx, _ in
+                ctx.fill(Self.path(cells: cells, scale: scale, origin: .zero), with: .color(color))
+            }
+            .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
         }
-        .frame(width: CGFloat(cells) * scale, height: CGFloat(cells) * scale)
     }
 
     static func path(cells: Int, scale: CGFloat, origin: CGPoint) -> Path {
@@ -375,6 +438,14 @@ struct PixelBox: View {
     var pressed = false
 
     var body: some View {
+        if Look.sleek {
+            CleanBox(style: CleanStyle(palette), pressed: pressed)
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         Canvas { ctx, size in
             let s = step
             let box = CGRect(x: pressed ? s : 0, y: pressed ? s : 0,
@@ -412,6 +483,7 @@ struct PixelButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .environment(\.onButton, Look.sleek && CleanStyle(palette) == .button)
             .pixelBox(palette, step: step, pressed: configuration.isPressed)
             .contentShape(Rectangle())
     }
@@ -422,6 +494,14 @@ struct PixelButtonStyle: ButtonStyle {
 /// Dithered dusk sky with pixel stars, a moon and rolling hills.
 struct PixelSky: View {
     var body: some View {
+        if Look.sleek {
+            CleanSky()
+        } else {
+            pixel
+        }
+    }
+
+    private var pixel: some View {
         Canvas { ctx, size in
             let p: CGFloat = 4
             let cols = Int((size.width / p).rounded(.up))
