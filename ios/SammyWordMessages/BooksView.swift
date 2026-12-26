@@ -468,7 +468,8 @@ struct BookCover: View {
             .padding(.bottom, small ? 7 : 9)
         }
         .aspectRatio(2 / 3, contentMode: .fit)
-        .overlay(Rectangle().stroke(Pixel.ink, lineWidth: 2))
-        .background(Pixel.ink.offset(x: 3, y: 3))
+        .overlay(Rectangle().stroke(Pixel.edge, lineWidth: Look.sleek ? 0 : 2))
+        .background(Pixel.dropShadow.offset(x: 3, y: 3))
+        .shadow(color: .black.opacity(Look.sleek ? 0.14 : 0), radius: 6, y: 3)
     }
 }

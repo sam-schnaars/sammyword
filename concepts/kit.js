@@ -1,6 +1,6 @@
 // Shared helpers for the redesign concepts (pixel-art prototypes of Deep Cut).
 // Each concept is a standalone page that reuses the real question bank + scoring.
-export * from '../src/deepcut.js'
+export * from './deepcut.js' // the retired Deep Cut bank, kept for these concepts
 
 export const $ = (s) => document.querySelector(s)
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

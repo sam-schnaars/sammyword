@@ -104,7 +104,7 @@ enum Daily {
     /// our own games (the web ones are listed below them); TestFlight builds
     /// rotate through the web games too.
     #if HOSTED_EMBED
-    static let rotation: [Game] = [.wordHunt, .krillion, .flagMatch, .magnitudle, .hundredOfUs, .eraly]
+    static let rotation: [Game] = [.wordHunt, .flagMatch, .magnitudle, .hundredOfUs]
     #else
     static let rotation: [Game] = [.wordHunt, .flagMatch]
     #endif

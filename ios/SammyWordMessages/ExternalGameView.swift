@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// A daily game that lives on its creator's website (Krillion, Magnitudle,
-/// 100 of Us, Eraly). Sammy Word doesn't show the site: it opens it in Safari,
+/// A daily game that lives on its creator's website (Magnitudle, 100 of Us). Sammy Word doesn't show the site: it opens it in Safari,
 /// and when you come back you paste the game's share text (or type your score)
 /// to post a bubble to the chat.
 struct ExternalGameView: View {
@@ -103,7 +102,6 @@ struct ExternalGameView: View {
     private var scoreLabel: String {
         switch game {
         case .magnitudle: return "SCORE OUT OF 100"
-        case .eraly: return "SCORE OUT OF 700"
         case .hundredOfUs: return "HOW FAR OFF WERE YOU?"
         default: return "YOUR SCORE"
         }
@@ -129,7 +127,6 @@ enum ScoreParser {
         let score: Int?
         switch game {
         case .magnitudle: score = first(#"(\d+)\s*/\s*100\b"#, in: text)
-        case .eraly: score = first(#"(\d+)\s*/\s*700\b"#, in: text)
         case .hundredOfUs: score = first(#"(?i)off by\s*(\d+)"#, in: text)
             ?? (text.range(of: "spot on", options: .caseInsensitive) != nil ? 0 : nil)
         default: score = first(#"(?i)(\d[\d,]*)\s*(?:pts|points)"#, in: text)

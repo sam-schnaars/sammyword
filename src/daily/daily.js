@@ -7,7 +7,7 @@
 // so 30% → 43, 10% → 83, 1% → 166, 0.1% → 249, 0.01% → 332. Every halving
 // of how common an answer is adds the same 25 points, which keeps one lucky
 // deep cut from swamping the day but still makes niche answers the way to win.
-import { normalize, editDistance } from '../deepcut.js'
+import { normalize, editDistance } from './match.js'
 import { DAYS, DAY_ONE } from './days.js'
 
 export const PICKS = 3 // answers to bank per day

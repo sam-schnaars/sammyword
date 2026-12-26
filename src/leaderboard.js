@@ -1,6 +1,6 @@
 // Client for the daily leaderboards (/api/leaderboard): one board per game per
 // day, first round of the day counts. Mirrors ios/.../Leaderboard.swift.
-// Games: wh Word Hunt Map of the Day (web), f Flag Match, r Scroll Recall.
+// Games: wh Word Hunt Map of the Day (web), f Flag Match, r Space Facts.
 // Each browser gets a stable anonymous id.
 
 export function getClientId() {

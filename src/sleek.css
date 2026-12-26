@@ -1,0 +1,468 @@
+/* ===== Sleek: the samarei.com look =====
+   An opt-in look (Home → pixel · sleek, saved as "sw-theme"); everything here
+   is scoped to html[data-theme='sleek'] and pixel.css applies only without it.
+   It follows samarei.com: a white page, black serif headings in lowercase,
+   small UI text in the system sans, gray hairline cards with 8px corners and no
+   shadows, tiny uppercase gray labels, and Sam's signature green → teal →
+   lavender gradient used sparingly: .grad-btn style buttons (gradient border,
+   gradient label, pastel fill on press) and the word that matters most.
+   Same CSS variables as samarei.com (--creative-gradient and friends). System
+   fonts only, no images, so it costs nothing to load.
+   Mirrors ios/SammyWordMessages/Sleek.swift. */
+
+html[data-theme='sleek'] {
+  --creative-gradient: linear-gradient(100deg, #6fb98a 0%, #36a3a0 33%, #9b8cf2 66%, #6fb98a 100%);
+  --creative-gradient-light: linear-gradient(100deg, #d6eedd 0%, #c9ebe8 33%, #e3ddfc 66%, #d6eedd 100%);
+  --creative-speed: 6s;
+  --s-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --s-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --s-text: #000;
+  --s-body: #374151; /* gray-700 */
+  --s-dim: #4b5563; /* gray-600 */
+  --s-mute: #6b7280; /* gray-500 */
+  --s-faint: #9ca3af; /* gray-400 */
+  --s-line: #e5e7eb; /* gray-200 */
+  --s-line2: #d1d5db; /* gray-300 */
+  --s-wash: #f9fafb; /* gray-50 */
+  --s-green: #4f9e6c;
+  --s-red: #dc2626;
+
+  /* Re-point the base theme's palette so anything not styled below still fits. */
+  --neon-pink: #9b8cf2;
+  --neon-pink-deep: #6b7280;
+  --neon-pink-soft: #4b5563;
+  --neon-green: #6fb98a;
+  --neon-green-deep: #4f9e6c;
+  --neon-green-soft: #4f9e6c;
+  --board-panel: #fff;
+  --board-rim: #e5e7eb;
+  --board-rim-dark: #d1d5db;
+  --tile-base: #fff;
+  --tile-text: #000;
+  --tile-selected: #e3ddfc;
+  --path-red: #9b8cf2;
+  --start-green: #000;
+  --start-green-dark: #000;
+  --header-text: #000;
+  --surface: #fff;
+  --surface-2: #f9fafb;
+  --line: #e5e7eb;
+
+  font-family: var(--s-serif);
+  color: var(--s-text);
+  color-scheme: light;
+}
+
+html[data-theme='sleek'] body {
+  background: #fff;
+  color: var(--s-text);
+  font-family: var(--s-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme='sleek'] :is(button, input, textarea, select) {
+  font-family: var(--s-sans);
+}
+
+/* No glows or hard drop shadows anywhere: samarei.com is flat. */
+html[data-theme='sleek'] * { text-shadow: none !important; }
+
+@keyframes s-drift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes s-btn-drift {
+  from { background-position: 0% 50%, 0% 50%, 0% 50%; }
+  to { background-position: 100% 50%, 100% 50%, 100% 50%; }
+}
+
+/* ---------- Shared pieces ---------- */
+
+/* No leftover outlines from the base theme's graffiti lettering. */
+html[data-theme='sleek'] * { -webkit-text-stroke: 0 !important; }
+
+/* Headings: black serif, regular weight, lowercase, tight. */
+html[data-theme='sleek'] :is(h1, h2, .td-logo, .td-hero-title, .modal-title, .final-score, .graffiti, .cap-title,
+    .bk-bar-title, .ext-card h2, .bk-detail h1, .bk-club-body h2, .bk-intro h2, .td-row-title, .td-friend-big,
+    .td-streak-big, .mode-tile-title) {
+  font-family: var(--s-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: lowercase;
+  color: var(--s-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  filter: none !important;
+}
+
+/* The signature gradient on the one word that matters. */
+html[data-theme='sleek'] :is(.td-logo-word, .s-grad) {
+  background-image: var(--creative-gradient);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: s-drift var(--creative-speed) ease-in-out infinite alternate;
+}
+html[data-theme='sleek'] .td-logo .td-logo-word { background-image: var(--creative-gradient) !important; background-size: 300% 100% !important; }
+
+/* Small labels: sans, tiny, uppercase, widely tracked, light gray. */
+html[data-theme='sleek'] :is(.td-kicker, .td-section h3, .td-date, .td-friend-with, .cap-list-head, .cap-day, .bk-members h3,
+    .bk-shelf h3, .ext-report h3, .lb-head, .mode-head, .cap-row-votes small, .bk-badge) {
+  font-family: var(--s-sans) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  color: var(--s-faint) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  filter: none !important;
+}
+
+/* Cards: white, gray hairline, 8px corners, flat. */
+html[data-theme='sleek'] :is(.card, .modal, .lb, .td-friend, .td-row, .td-streak, .td-invite-form, .ext-card, .cap-row,
+    .bk-intro, .bk-members li, .compare-card, .duel-col, .vs-col, .quiz-choice, .mode-opt, .daily-card,
+    .bk-done, .sp-prompt) {
+  background: #fff !important;
+  border: 1px solid var(--s-line) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: var(--s-text) !important;
+}
+
+/* Buttons: samarei's .grad-btn. A gradient border and a gradient label on white;
+   pressing (or hovering) fills it with the pastel version, drifting. */
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote,
+    .btn-share, .end-btn) {
+  border: 1.5px solid transparent !important;
+  border-radius: 6px !important;
+  background-image: var(--creative-gradient), linear-gradient(#fff, #fff), var(--creative-gradient) !important;
+  background-size: 300% 100%, 100% 100%, 300% 100% !important;
+  background-position: 0% 50%, 0 0, 0% 50%;
+  background-origin: border-box !important;
+  -webkit-background-clip: text, padding-box, border-box !important;
+  background-clip: text, padding-box, border-box !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  box-shadow: none !important;
+  font-family: var(--s-sans) !important;
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase;
+  padding: 9px 22px !important;
+  animation: s-btn-drift var(--creative-speed) ease-in-out infinite alternate;
+  transition: transform 0.08s ease;
+}
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote,
+    .btn-share, .end-btn):is(:hover, :active, :focus-visible):not(:disabled) {
+  background-image: var(--creative-gradient), var(--creative-gradient-light), var(--creative-gradient) !important;
+  background-size: 300% 100%, 300% 100%, 300% 100% !important;
+}
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .end-btn):active:not(:disabled) { transform: scale(0.99); }
+html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .cap-vote):disabled { opacity: 0.45; }
+html[data-theme='sleek'] :is(.cap-vote, .ext-paste) { font-size: 13px !important; padding: 4px 12px !important; }
+
+/* Quiet links: gray, underlined, black on hover. */
+html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .sf-back, .bk-nav button) {
+  color: var(--s-faint) !important;
+  font-family: var(--s-sans) !important;
+  font-weight: 400 !important;
+  font-size: 14px !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme='sleek'] :is(.btn-back, .btn-link, .td-link, .cap-link, .bk-link, .bk-back, .cap-back, .sp-back, .sf-back):hover { color: #000 !important; }
+html[data-theme='sleek'] :is(.bk-back, .cap-back, .sp-back) { text-decoration: none; font-size: 20px !important; }
+
+/* Inputs: hairline, rounded-md, black border on focus. */
+html[data-theme='sleek'] :is(input, textarea):not([type='checkbox']):not(.sp-input):not(.sp-title) {
+  background: #fff !important;
+  border: 1px solid var(--s-line2) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: #000 !important;
+  font-family: var(--s-sans) !important;
+  outline: none;
+}
+html[data-theme='sleek'] :is(input, textarea):focus { border-color: #000 !important; }
+html[data-theme='sleek'] ::placeholder { color: var(--s-faint); }
+
+/* Body copy in cards. */
+html[data-theme='sleek'] :is(.td-note, .td-hero-blurb, .td-row-sub, .cap-hint, .cap-meta, .cap-rules, .cap-name, .cap-label,
+    .ext-card p, .cap-row-text span, .bk-dim, .bk-by, .bk-m-part, .muted-note, .modal-sub, .lb-note, .daily-sub,
+    .bk-intro p, .bk-club-place, .bk-length, .sp-status, .sp-dim, .sp-help) {
+  font-family: var(--s-sans) !important;
+  color: var(--s-dim) !important;
+}
+html[data-theme='sleek'] :is(.td-done, .td-row-sub.done, .ext-done, .cap-ok, .td-note.ok, .td-go.done, .bk-m-today, .cap-row-votes small.ok) {
+  color: var(--s-green) !important;
+  font-family: var(--s-sans) !important;
+}
+html[data-theme='sleek'] :is(.cap-problem, .bk-error) { color: var(--s-red) !important; font-family: var(--s-sans); }
+html[data-theme='sleek'] :is(.cap-rules a, .cap-row-text span.you) { color: #000 !important; }
+
+/* Numbers: tabular. */
+html[data-theme='sleek'] :is(.score, .header-stats, .vs-score, .duel-score, .goal-count, .lb-score, .quiz-score, .timer-pill, .cap-row-votes b) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Home (Today.jsx) ---------- */
+
+html[data-theme='sleek'] .td { max-width: 42rem; padding: 22px 20px 80px; gap: 18px; color: #000; }
+html[data-theme='sleek'] .td-head { text-align: left; padding-top: 6px; display: flex; flex-direction: column; }
+html[data-theme='sleek'] .td-logo { font-size: 36px !important; line-height: 1.1; order: 2; }
+html[data-theme='sleek'] .td-date { margin: 4px 0 0; order: 3; }
+html[data-theme='sleek'] .td-theme {
+  position: static;
+  order: 1;
+  align-self: flex-end;
+  margin-bottom: 6px;
+  border: none;
+  box-shadow: none;
+  background: none;
+  gap: 4px;
+}
+html[data-theme='sleek'] .td-theme button {
+  background: none;
+  color: var(--s-faint);
+  font: 400 14px var(--s-sans);
+  padding: 2px 4px;
+  text-transform: lowercase;
+}
+html[data-theme='sleek'] .td-theme button.on { color: #000; text-decoration: underline; text-underline-offset: 4px; }
+html[data-theme='sleek'] .td-notice {
+  background: #fff;
+  border: none;
+  border-left: 2px solid;
+  border-image: var(--creative-gradient) 1;
+  padding: 2px 0 2px 12px;
+  font: 400 14px/1.6 var(--s-sans);
+  color: var(--s-body);
+}
+
+/* The game of the day: the one card with the gradient border. */
+html[data-theme='sleek'] .td-hero {
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 18px 18px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box;
+  box-shadow: none;
+}
+html[data-theme='sleek'] .td-star { display: none; }
+html[data-theme='sleek'] .td-hero { position: relative; }
+html[data-theme='sleek'] .td-hero-icon { position: absolute; top: 18px; right: 18px; width: auto; height: auto; background: none; }
+html[data-theme='sleek'] .td-hero-icon .sprite { width: 60px; height: 60px; }
+html[data-theme='sleek'] :is(.td-hero-blurb, .td-hero-title, .td-kicker) { padding-right: 72px; }
+html[data-theme='sleek'] .td-hero-title { font-size: 30px !important; line-height: 1.15; margin-top: 2px; }
+html[data-theme='sleek'] .td-hero-blurb { font-size: 15px; line-height: 1.55; max-width: none; }
+html[data-theme='sleek'] .td-done { font-size: 13px; letter-spacing: 0; }
+html[data-theme='sleek'] .td-play { width: auto; margin-top: 10px; }
+html[data-theme='sleek'] .td-play.small { align-self: flex-start; }
+
+html[data-theme='sleek'] .td-streak { text-align: left; padding: 12px 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+html[data-theme='sleek'] .td-streak-big { font-size: 22px !important; margin: 0; }
+html[data-theme='sleek'] .td-streak .td-note { margin: 0; }
+html[data-theme='sleek'] .td-friend { padding: 14px 16px; gap: 12px; align-items: flex-start; }
+html[data-theme='sleek'] .td-friend-flame { font-size: 20px; line-height: 1.4; }
+html[data-theme='sleek'] .td-friend-big { font-size: 22px !important; margin: 0; }
+html[data-theme='sleek'] .td-friend-with { margin: 2px 0 4px; }
+html[data-theme='sleek'] .td-x { color: var(--s-faint); font-family: var(--s-sans); }
+html[data-theme='sleek'] .td-invite { text-align: left; }
+html[data-theme='sleek'] .td-invite-form label { font: 400 13px var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .td-linkbox { font-size: 12px !important; }
+
+html[data-theme='sleek'] .td-section { gap: 10px; }
+html[data-theme='sleek'] .td-section h3 { margin: 14px 0 0; }
+html[data-theme='sleek'] .td-row { padding: 14px 16px; gap: 14px; transition: background-color 0.15s ease; }
+html[data-theme='sleek'] .td-row:hover { background: var(--s-wash) !important; }
+html[data-theme='sleek'] .td-row:active { transform: none; background: var(--s-wash) !important; }
+html[data-theme='sleek'] .td-icon { width: 34px; }
+html[data-theme='sleek'] .td-icon .sprite { width: 32px; height: 32px; }
+html[data-theme='sleek'] .td-row-title { font-size: 21px !important; line-height: 1.2; }
+html[data-theme='sleek'] .td-row-sub { font-size: 13.5px; line-height: 1.45; }
+html[data-theme='sleek'] .td-flame { font: 400 13px var(--s-sans); color: var(--s-mute); }
+html[data-theme='sleek'] .td-go { font: 400 14px var(--s-sans); color: var(--s-faint); }
+
+/* ---------- Word Hunt, Flag Match, leaderboards (App.css) ---------- */
+
+html[data-theme='sleek'] .card { max-width: 380px; padding: 24px 22px; }
+html[data-theme='sleek'] .card.featured { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
+html[data-theme='sleek'] .card :is(p, .muted-note, .modal-sub, .lb-note, .daily-sub, .mode-tile-sub) { color: var(--s-dim); font-family: var(--s-sans); }
+html[data-theme='sleek'] .final-score { font-size: 48px !important; }
+html[data-theme='sleek'] .header-card {
+  background: #fff !important;
+  border: none !important;
+  border-bottom: 1px solid var(--s-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='sleek'] :is(.header-stats, .header-stats *, .score) {
+  color: #000 !important;
+  font-family: var(--s-serif) !important;
+  font-weight: 400 !important;
+  text-transform: lowercase;
+}
+html[data-theme='sleek'] .avatar { border-color: var(--s-line) !important; box-shadow: none !important; background: #fff !important; }
+html[data-theme='sleek'] .timer-pill {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid var(--s-line2) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  font: 400 15px var(--s-sans) !important;
+}
+html[data-theme='sleek'] .timer-pill.low { color: var(--s-red) !important; border-color: #fca5a5 !important; animation: none; }
+
+/* The board: white keys on a hairline tray; selected keys fill with the pastel gradient. */
+html[data-theme='sleek'] .board-frame {
+  background: var(--s-wash) !important;
+  border: 1px solid var(--s-line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+html[data-theme='sleek'] .tile {
+  background: #fff !important;
+  border: 1px solid var(--s-line2) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+html[data-theme='sleek'] .tile.selected {
+  border: 1.5px solid transparent !important;
+  background: var(--creative-gradient-light) padding-box, var(--creative-gradient) border-box !important;
+}
+html[data-theme='sleek'] .glyph {
+  color: #000 !important;
+  font-family: var(--s-serif) !important;
+  font-weight: 400 !important;
+  text-transform: lowercase;
+}
+html[data-theme='sleek'] .path-seg { stroke: #9b8cf2 !important; opacity: 0.75; filter: none !important; }
+html[data-theme='sleek'] .word-bubble {
+  background: #fff !important;
+  border: 1px solid var(--s-line2) !important;
+  border-radius: 6px !important;
+  color: #000 !important;
+  font-family: var(--s-serif) !important;
+  box-shadow: none !important;
+}
+html[data-theme='sleek'] .word-bubble.valid { border-color: #6fb98a !important; color: var(--s-green) !important; }
+html[data-theme='sleek'] .word-bubble.dupe { color: var(--s-mute) !important; }
+html[data-theme='sleek'] .found-chip { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 999px !important; color: #000 !important; font-family: var(--s-serif); }
+html[data-theme='sleek'] .goal { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 6px !important; box-shadow: none !important; color: var(--s-dim) !important; font-family: var(--s-sans); }
+html[data-theme='sleek'] .goal.done { border-color: #6fb98a !important; color: var(--s-green) !important; }
+html[data-theme='sleek'] :is(.daily-card.sel, .mode-opt.sel) { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
+html[data-theme='sleek'] .quiz-choice { font-family: var(--s-serif) !important; font-weight: 400 !important; font-size: 18px !important; }
+html[data-theme='sleek'] .quiz-choice:hover:not(:disabled) { background: var(--s-wash) !important; }
+html[data-theme='sleek'] :is(.quiz-choice.right, .quiz-choice.correct) { border-color: #6fb98a !important; background: #eef8f1 !important; }
+html[data-theme='sleek'] .quiz-choice.wrong { border-color: #fca5a5 !important; background: #fef2f2 !important; }
+html[data-theme='sleek'] :is(.quiz-prompt, .quiz-progress) { color: var(--s-mute) !important; font-family: var(--s-sans) !important; }
+html[data-theme='sleek'] .quiz-flag { filter: none !important; }
+html[data-theme='sleek'] .streak-line { color: var(--s-body) !important; font-family: var(--s-sans); font-weight: 400; }
+html[data-theme='sleek'] :is(.lb-rank, .lb-count) { color: var(--s-faint) !important; }
+html[data-theme='sleek'] .lb-name { font-family: var(--s-serif); }
+html[data-theme='sleek'] .lb-list li { color: var(--s-body) !important; font-weight: 400 !important; font-family: var(--s-sans); }
+html[data-theme='sleek'] .lb-list li.you {
+  background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important;
+  border: 1.5px solid transparent;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+html[data-theme='sleek'] .lb-list li :is(.lb-rank) { color: var(--s-faint) !important; text-shadow: none; }
+html[data-theme='sleek'] .modal-backdrop { background: rgba(255, 255, 255, 0.75) !important; backdrop-filter: blur(6px); }
+html[data-theme='sleek'] .modal { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important; }
+
+/* ---------- Caption the Art, Magnitudle, 100 of Us ---------- */
+
+html[data-theme='sleek'] .cap { color: #000; max-width: 42rem; }
+html[data-theme='sleek'] .cap-title { font-size: 26px !important; }
+html[data-theme='sleek'] .cap-frame {
+  padding: 0;
+  border: 1px solid var(--s-line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+  overflow: hidden;
+}
+html[data-theme='sleek'] .cap-placeholder { color: var(--s-faint); font-family: var(--s-sans); }
+html[data-theme='sleek'] .cap-row.voted { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
+html[data-theme='sleek'] .cap-row-text b { font-family: var(--s-serif); font-weight: 400; font-size: 17px; }
+html[data-theme='sleek'] .cap-row-votes b { font: 400 20px var(--s-serif); }
+html[data-theme='sleek'] .cap-flag { color: var(--s-faint); }
+html[data-theme='sleek'] .ext-card { align-items: flex-start; text-align: left; }
+html[data-theme='sleek'] .ext-icon { font-size: 28px; }
+html[data-theme='sleek'] .ext-card h2 { font-size: 30px !important; }
+html[data-theme='sleek'] .ext-play { align-self: flex-start; display: inline-block; }
+html[data-theme='sleek'] .ext-done.big { font: 400 28px var(--s-serif) !important; color: #000 !important; text-align: left; }
+html[data-theme='sleek'] .ext-row label { background: #fff; border: 1px solid var(--s-line2); border-radius: 6px; color: var(--s-mute); font-family: var(--s-sans); }
+html[data-theme='sleek'] .ext-row input { border: none !important; padding: 0 !important; font-family: var(--s-serif) !important; font-size: 26px !important; }
+
+/* ---------- Book Club ---------- */
+
+html[data-theme='sleek'] .bk-page { background: #fff; color: #000; font-family: var(--s-serif); }
+html[data-theme='sleek'] :is(.bk-bar, .bk-readbar) { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--s-line); }
+html[data-theme='sleek'] .bk-bar-title { font-size: 22px !important; }
+html[data-theme='sleek'] .bk-cover {
+  border: none;
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: inset 5px 0 6px -4px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+html[data-theme='sleek'] button.bk-cover:active { transform: scale(0.99); box-shadow: inset 5px 0 6px -4px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12); }
+html[data-theme='sleek'] .bk-cover-band { opacity: 0.5; }
+html[data-theme='sleek'] .bk-streaks { font-family: var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .bk-streaks b { color: #000; font-family: var(--s-serif); font-weight: 400; }
+html[data-theme='sleek'] .bk-members li.you { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
+html[data-theme='sleek'] .bk-m-name { font-family: var(--s-serif); font-weight: 400; }
+html[data-theme='sleek'] .bk-m-streak { color: var(--s-mute); font-family: var(--s-sans); }
+html[data-theme='sleek'] .bk-badge { background: #fff !important; border: 1px solid var(--s-line2) !important; border-radius: 999px; color: #000 !important; padding: 2px 8px; }
+html[data-theme='sleek'] .bk-name { font-family: var(--s-sans); color: var(--s-dim); font-weight: 400; }
+html[data-theme='sleek'] .bk-blurb { color: var(--s-body); }
+html[data-theme='sleek'] .bk-detail h1 { font-size: 32px !important; }
+html[data-theme='sleek'] .bk-reading { background: #fff; color: #111; }
+html[data-theme='sleek'] .bk-readtitle b { color: #000; font-weight: 400; }
+html[data-theme='sleek'] .bk-readtitle span { color: var(--s-mute); font-family: var(--s-sans); }
+html[data-theme='sleek'] .bk-font button { background: #fff !important; border: 1px solid var(--s-line2) !important; border-radius: 6px !important; color: #000 !important; }
+html[data-theme='sleek'] .bk-progress { background: var(--s-line); top: 53px; height: 3px; }
+html[data-theme='sleek'] .bk-progress span { background: var(--creative-gradient); background-size: 300% 100%; }
+html[data-theme='sleek'] .bk-h { color: #000; font-weight: 400; letter-spacing: 0.12em; }
+html[data-theme='sleek'] .bk-end { border-top: 1px solid var(--s-line); }
+html[data-theme='sleek'] .bk-done-flame { font-size: 30px; }
+html[data-theme='sleek'] .bk-done-big { font-weight: 400; color: #000 !important; font-family: var(--s-serif); }
+html[data-theme='sleek'] .bk-done p { font-family: var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .bk-toast { background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 6px; font-family: var(--s-sans); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+
+/* ---------- Screenplay (already a white page; the chrome around it goes light too) ---------- */
+
+html[data-theme='sleek'] .sp-page { background: var(--s-wash); color: #000; font-family: var(--s-sans); }
+html[data-theme='sleek'] :is(.sp-bar, .sp-tools) { background: #fff; border-bottom: 1px solid var(--s-line); }
+html[data-theme='sleek'] .sp-title { font-family: var(--s-serif); font-weight: 400; font-size: 20px; color: #000; }
+html[data-theme='sleek'] .sp-kind {
+  background: #fff !important;
+  border: 1px solid var(--s-line2) !important;
+  border-radius: 6px !important;
+  color: var(--s-dim) !important;
+  font: 500 11px var(--s-sans) !important;
+}
+html[data-theme='sleek'] .sp-kind.on { border: 1.5px solid transparent !important; background: var(--creative-gradient-light) padding-box, var(--creative-gradient) border-box !important; color: #000 !important; }
+html[data-theme='sleek'] .sp-avatar { border: 1px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--s-line2); font-family: var(--s-sans); }
+html[data-theme='sleek'] .sp-streak b { color: #000; font-family: var(--s-serif); font-weight: 400; }
+html[data-theme='sleek'] .sp-prompt { border: none !important; border-left: 2px solid !important; border-image: var(--creative-gradient) 1 !important; border-radius: 0 !important; padding-left: 12px; font-family: var(--s-sans); }
+html[data-theme='sleek'] .sp-paper { border: 1px solid var(--s-line); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+html[data-theme='sleek'] .sp-start { border-radius: 8px; background: #fff; }
+html[data-theme='sleek'] .sp-foot-row button { border-radius: 6px !important; background: #fff !important; border: 1px solid var(--s-line2) !important; color: #000 !important; font: 400 13px var(--s-sans) !important; }
+html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='sleek'] :is(.td-logo-word, .s-grad, .btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote, .btn-share, .end-btn) {
+    animation: none !important;
+  }
+}

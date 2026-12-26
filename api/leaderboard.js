@@ -17,7 +17,7 @@
 //   POST { action: 'remove', game, day, id }             drop an entry
 //
 // `day` is the puzzle the score belongs to: the UTC date for boards seeded by
-// date (Word Hunt, Flag Match), the Sammy Word day number for Scroll Recall,
+// date (Word Hunt, Flag Match), the Sammy Word day number for Space Facts,
 // and the site's own puzzle number for the creators' games. Requests without
 // `game` are the web's Map of the Day (`wh`), kept on its original keys.
 import { Redis } from '@upstash/redis'
@@ -30,11 +30,9 @@ export const GAMES = {
   wh: { title: 'Word Hunt · Map of the Day', max: 999999, day: 'date' }, // web (heart board)
   w: { title: 'Word Hunt', max: 99999, day: 'date' }, // iOS daily 4×4
   f: { title: 'Flag Match', max: 12, day: 'date', bonusMax: 60 }, // flags right; bonus = seconds left
-  r: { title: 'Scroll Recall', max: 5, day: 'number' },
-  k: { title: 'Krillion', max: 999999, day: 'site' },
+  r: { title: 'Space Facts', max: 8, day: 'number' },
   m: { title: 'Magnitudle', max: 100, day: 'site' },
   h: { title: '100 of Us', max: 100, day: 'site', lowerWins: true }, // how far off
-  e: { title: 'Eraly', max: 700, day: 'site' },
 }
 
 export const LIMITS = {

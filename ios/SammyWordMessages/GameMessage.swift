@@ -1,43 +1,44 @@
 import Foundation
 
-/// Every game in Sammy Word. Six are ours (Word Hunt, Flag Match, Caption the
-/// Meme, Scroll Recall, Screenplay, Book Club);
-/// four are daily games that live on their creators' websites.
+/// Every game in Sammy Word. Seven are ours (Word Hunt, Flag Match, Caption the
+/// Meme, Space Facts, Book Club, Screenplay, Synillion from samarei.com);
+/// two are daily games that live on their creators' websites, played with
+/// their permission (Magnitudle, 100 of Us).
 enum Game: String, Equatable, CaseIterable {
     case wordHunt = "w"      // trace words on today's letter grid, 30 s
     case flagMatch = "f"     // today's 12 flags, 60 s
     case captionMeme = "c"   // caption today's painting; friends answer with theirs
-    case reels = "r"         // Scroll Recall: watch 8 NASA reels, then 5 questions
+    case spaceFacts = "r"    // Space Facts: today's 8 space questions, a fact with each answer
     case screenplay = "s"    // write the chat's shared screenplay, a few lines a day
     case books = "b"         // Book Club: read a great free book, one short part a day
-    case krillion = "k"      // krillion.io: daily rare-answer dive
+    case synillion = "y"     // samarei.com/synillion: name rare synonyms, sink deeper
+    case randomCafe = "a"    // Random Cafe: chance picks a cafe nearby; you pick when and where to meet
     case magnitudle = "m"    // magnitudle.com/daily: one estimate a day, scored /100
     case hundredOfUs = "h"   // logicers.com/100-of-us: "of 100 people, how many…?"
-    case eraly = "e"         // eraly.io: guess the year of 7 moments, up to 700
 
     /// Our own games, in menu order.
-    static let own: [Game] = [.wordHunt, .flagMatch, .captionMeme, .reels, .books, .screenplay]
+    static let own: [Game] = [.wordHunt, .flagMatch, .captionMeme, .spaceFacts, .books, .screenplay, .synillion, .randomCafe]
     /// The daily games that live on other people's websites.
-    static let web: [Game] = [.krillion, .magnitudle, .hundredOfUs, .eraly]
+    static let web: [Game] = [.magnitudle, .hundredOfUs]
 
     /// Played on its creator's site rather than inside Sammy Word.
     var isWeb: Bool { Game.web.contains(self) }
 
     /// Has one puzzle a day.
-    var isDaily: Bool { true }
+    var isDaily: Bool { self != .randomCafe }
 
     var title: String {
         switch self {
         case .wordHunt: return "Word Hunt"
         case .flagMatch: return "Flag Match"
         case .captionMeme: return "Caption the Art"
-        case .reels: return "Scroll Recall"
+        case .spaceFacts: return "Space Facts"
         case .screenplay: return "Screenplay"
         case .books: return "Book Club"
-        case .krillion: return "Krillion"
+        case .synillion: return "Synillion"
+        case .randomCafe: return "Random Cafe"
         case .magnitudle: return "Magnitudle"
         case .hundredOfUs: return "100 of Us"
-        case .eraly: return "Eraly"
         }
     }
 
@@ -46,13 +47,13 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "🔤"
         case .flagMatch: return "🚩"
         case .captionMeme: return "🖼️"
-        case .reels: return "📱"
+        case .spaceFacts: return "🪐"
         case .screenplay: return "🎬"
         case .books: return "📚"
-        case .krillion: return "🦐"
+        case .synillion: return "💠"
+        case .randomCafe: return "☕"
         case .magnitudle: return "🧮"
         case .hundredOfUs: return "🌍"
-        case .eraly: return "⏳"
         }
     }
 
@@ -62,13 +63,13 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Today's letter grid: drag to spell as many words as you can in 30 seconds"
         case .flagMatch: return "Today's 12 flags: name each country before the minute runs out"
         case .captionMeme: return "Today's weird old portrait, the same for everyone: write the funniest caption"
-        case .reels: return "Scroll today's 8 space reels, then see how much you remember"
+        case .spaceFacts: return "Today's 8 space questions. Every answer comes with a fact worth knowing"
         case .screenplay: return "Write this chat's screenplay together, a few lines a day. Keep the streak going"
         case .books: return "Great free books, 7 minutes a day. Commit with this chat and keep the streak"
-        case .krillion: return "Today's dive: the rarer your answers, the bigger the score"
+        case .synillion: return "Name a synonym for each word. The rarer it is, the deeper you sink"
+        case .randomCafe: return "Let chance pick a cafe near you, then pick a time and where to meet"
         case .magnitudle: return "One mind-bending number a day. Guess it, scored out of 100"
         case .hundredOfUs: return "Of 100 people in the world, how many…? Get closest"
-        case .eraly: return "Seven moments from history: guess the year of each, up to 700"
         }
     }
 
@@ -77,23 +78,21 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Hunt today's words with me"
         case .flagMatch: return "Name today's flags with me"
         case .captionMeme: return "Caption today's painting with me"
-        case .reels: return "Scroll today's reels with me"
+        case .spaceFacts: return "Take today's space quiz with me"
         case .screenplay: return "Write a screenplay with me, a few lines a day"
         case .books: return "Read a great book with me, one short part a day"
-        case .krillion: return "Dive into today's Krillion with me"
+        case .synillion: return "Dive into today's Synillion with me"
+        case .randomCafe: return "Let's get coffee somewhere random"
         case .magnitudle: return "Try today's Magnitudle question"
         case .hundredOfUs: return "Guess today's 100 of Us with me"
-        case .eraly: return "Time-travel through today's Eraly with me"
         }
     }
 
     /// Where a web game lives.
     var site: URL? {
         switch self {
-        case .krillion: return URL(string: "https://krillion.io/")
         case .magnitudle: return URL(string: "https://magnitudle.com/daily")
         case .hundredOfUs: return URL(string: "https://logicers.com/100-of-us/")
-        case .eraly: return URL(string: "https://eraly.io/")
         default: return nil
         }
     }
@@ -117,9 +116,8 @@ enum Game: String, Equatable, CaseIterable {
     var maxScore: Int? {
         switch self {
         case .flagMatch: return Flags.questions
-        case .reels: return 5
+        case .spaceFacts: return SpaceFacts.perDay
         case .magnitudle: return 100
-        case .eraly: return 700
         case .hundredOfUs: return 100
         default: return nil
         }
@@ -129,19 +127,21 @@ enum Game: String, Equatable, CaseIterable {
 /// A result (or an invite, when `score` is nil) traded in chat.
 ///
 /// `score` is each game's headline number: Word Hunt points, Flag Match flags
-/// right out of 12, Krillion points,
-/// Magnitudle points out of 100, Eraly points out of 700, and for 100 of Us how
+/// right out of 12,
+/// Magnitudle points out of 100, and for 100 of Us how
 /// far off the guess was (lower wins). Caption the Meme has no score: the
 /// caption itself (`captionText`) is the result.
 struct ScorePayload: Equatable {
     var game: Game
     var score: Int?
     var day: Int?             // puzzle number (ours: Sammy Word day; web: the site's own)
-    var marks: [String] = []  // detail: Word Hunt best words; Krillion tiers; 100 of Us [guess, answer]; Eraly rounds
+    var marks: [String] = []  // detail: Word Hunt best words; 100 of Us [guess, answer]; Book Club [streak];
+                              // Synillion one line of marks per set ("💎🟩🟦")
     var senderName: String?
     var captionText: String?  // Caption the Meme: the caption written for day `day`
     var pairToken: String?    // the chat's friend-streak token (`ps`)
     var pairStreak: Int?      // the friend streak this result makes (`pn`)
+    var meetup: Meetup?       // Random Cafe: the plan (`mc` `ma` `mla` `mlo` `mt` `mw`); `mr=in` = "I'm in"
     var title: String?        // `st`. Screenplay: the script's title (`score` = lines you wrote today,
                               // `captionText` = your latest line). Book Club: the book's title
                               // (`score` = the part you just finished; `marks` = [your reading streak]).
@@ -150,15 +150,16 @@ struct ScorePayload: Equatable {
     var scoreText: String {
         guard let score else { return "" }
         switch game {
-        case .wordHunt, .krillion: return String(score)
+        case .wordHunt: return String(score)
         case .captionMeme: return "captioned"
         case .screenplay: return score == 1 ? "1 line" : "\(score) lines"
         case .books: return "part \(score)"
-        case .reels: return "\(score)/5"
+        case .synillion: return depthMeters(score)
+        case .randomCafe: return ""
+        case .spaceFacts: return "\(score)/\(SpaceFacts.perDay)"
         case .flagMatch: return "\(score)/\(Flags.questions)"
         case .magnitudle: return "\(score)/100"
         case .hundredOfUs: return score == 0 ? "spot on" : "off by \(score)"
-        case .eraly: return "\(score)/700"
         }
     }
 
@@ -168,9 +169,10 @@ struct ScorePayload: Equatable {
         case .hundredOfUs: return score == 0 ? "nailed it" : "was \(scoreText)"
         case .captionMeme: return "captioned today's painting"
         case .flagMatch: return "named \(scoreText) flags"
-        case .reels: return "remembered \(scoreText)"
+        case .spaceFacts: return "got \(scoreText)"
         case .screenplay: return "wrote \(scoreText)"
         case .books: return "read \(scoreText)"
+        case .synillion: return "dove \(scoreText)"
         default: return "scored \(scoreText)"
         }
     }
@@ -186,6 +188,11 @@ struct ScorePayload: Equatable {
         if game == .captionMeme {
             guard let text = captionText else { return game.invite }
             return "\(who) captioned today's painting: \u{201C}\(text)\u{201D} Your turn"
+        }
+        if game == .randomCafe {
+            guard let m = meetup else { return game.invite }
+            if m.going { return "\(senderName.map { "\($0) is" } ?? "I'm") in ☕ See you at \(m.cafe), \(m.whenText)" }
+            return "\(who) picked a random cafe ☕ \(m.cafe), \(m.whenText). Meet: \(m.spot.lowercased()). You in?"
         }
         if game == .screenplay {
             guard score != nil else { return game.invite }
@@ -226,6 +233,7 @@ enum GameMessage {
         if let title = payload.title, !title.isEmpty { items.append(URLQueryItem(name: "st", value: title)) }
         if let t = payload.pairToken { items.append(URLQueryItem(name: "ps", value: t)) }
         if let n = payload.pairStreak { items.append(URLQueryItem(name: "pn", value: String(n))) }
+        if let m = payload.meetup { items += m.queryItems }
         components.queryItems = items
         return components.url ?? URL(string: "https://sammyword.app/play")!
     }
@@ -247,7 +255,91 @@ enum GameMessage {
             captionText: value("ct").map(Caption.clean).flatMap { $0.isEmpty ? nil : $0 },
             pairToken: value("ps").map { String($0.filter { $0.isLetter || $0.isNumber }.prefix(40)) },
             pairStreak: value("pn").flatMap { Int($0) },
+            meetup: Meetup(value),
             title: value("st").map { String($0.prefix(60)) }
         )
+    }
+}
+
+/// Synillion depth: "5,097 m" (en-US grouping, like samarei.com).
+func depthMeters(_ n: Int) -> String {
+    let f = NumberFormatter()
+    f.numberStyle = .decimal
+    f.locale = Locale(identifier: "en_US")
+    return "\(f.string(from: NSNumber(value: n)) ?? String(n)) m"
+}
+
+/// A Random Cafe plan, carried in the bubble's URL (same fields as the web's
+/// `#meet=` links in src/cafe.js).
+struct Meetup: Equatable {
+    var cafe: String
+    var address: String
+    var lat: Double
+    var lng: Double
+    var time: Date
+    var spot: String
+    /// This bubble is a friend's "I'm in" reply.
+    var going = false
+
+    init(cafe: String, address: String, lat: Double, lng: Double, time: Date, spot: String, going: Bool = false) {
+        self.cafe = cafe
+        self.address = address
+        self.lat = lat
+        self.lng = lng
+        self.time = time
+        self.spot = spot
+        self.going = going
+    }
+
+    init?(_ value: (String) -> String?) {
+        guard let cafe = value("mc"), !cafe.isEmpty,
+              let lat = value("mla").flatMap(Double.init), let lng = value("mlo").flatMap(Double.init),
+              let t = value("mt").flatMap(Double.init)
+        else { return nil }
+        self.cafe = String(cafe.prefix(80))
+        self.address = String((value("ma") ?? "").prefix(120))
+        self.lat = lat
+        self.lng = lng
+        self.time = Date(timeIntervalSince1970: t)
+        self.spot = String((value("mw") ?? "Inside").prefix(60))
+        self.going = value("mr") == "in"
+    }
+
+    var queryItems: [URLQueryItem] {
+        var items = [
+            URLQueryItem(name: "mc", value: cafe),
+            URLQueryItem(name: "mla", value: String(lat)),
+            URLQueryItem(name: "mlo", value: String(lng)),
+            URLQueryItem(name: "mt", value: String(Int(time.timeIntervalSince1970))),
+            URLQueryItem(name: "mw", value: spot),
+        ]
+        if !address.isEmpty { items.append(URLQueryItem(name: "ma", value: address)) }
+        if going { items.append(URLQueryItem(name: "mr", value: "in")) }
+        return items
+    }
+
+    /// "Today · 3:30 PM", "Tomorrow · 9:00 AM", "Sat, Dec 27 · 3:30 PM".
+    var whenText: String {
+        let cal = Calendar.current
+        let tf = DateFormatter()
+        tf.locale = Locale(identifier: "en_US")
+        tf.dateFormat = "h:mm a"
+        let day: String
+        if cal.isDateInToday(time) { day = "Today" }
+        else if cal.isDateInTomorrow(time) { day = "Tomorrow" }
+        else {
+            let df = DateFormatter()
+            df.locale = Locale(identifier: "en_US")
+            df.dateFormat = "EEE, MMM d"
+            day = df.string(from: time)
+        }
+        return "\(day) · \(tf.string(from: time))"
+    }
+
+    /// Apple Maps, pinned on the cafe.
+    var mapsURL: URL? {
+        var c = URLComponents(string: "https://maps.apple.com/")!
+        c.queryItems = [URLQueryItem(name: "ll", value: "\(lat),\(lng)"), URLQueryItem(name: "q", value: cafe)]
+        return c.url
     }
 }
