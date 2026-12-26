@@ -39,9 +39,6 @@ export function pick(cafes, shown = new Set()) {
   return pool[Math.floor(Math.random() * pool.length)]
 }
 
-// Where to meet: the same choices as iOS.
-export const SPOTS = ['Inside', 'Out front', 'At the counter', 'Grab a table outside']
-
 /** Today, tomorrow, then the next five days, as { label, date (midnight) }. */
 export function dayChoices(now = new Date()) {
   return Array.from({ length: 7 }, (_, i) => {
@@ -84,7 +81,8 @@ export function mapsUrl(c) {
 }
 
 // Invite links: #meet=<base64url JSON>, the same fields as the iOS bubble
-// (mc name, ma address, mla/mlo position, mt time in epoch seconds, mw spot).
+// (mc name, ma address, mla/mlo position, mt time in epoch seconds, mw where to
+// meet: optional free text, "" when left blank).
 export function encodeInvite({ cafe, time, spot, name }) {
   return toB64Url(JSON.stringify({ mc: cafe.name, ma: cafe.address || '', mla: cafe.lat, mlo: cafe.lng, mt: Math.round(time / 1000), mw: spot, n: name || '' }))
 }
@@ -96,7 +94,7 @@ export function decodeInvite(s) {
     return {
       cafe: { name: String(p.mc).slice(0, 80), address: String(p.ma || '').slice(0, 120), lat: p.mla, lng: p.mlo },
       time: p.mt * 1000,
-      spot: String(p.mw || 'Inside').slice(0, 60),
+      spot: String(p.mw || '').slice(0, 60),
       name: String(p.n || '').slice(0, 24),
     }
   } catch {
@@ -112,5 +110,5 @@ export function readInviteFromUrl() {
 export const inviteUrl = (data) => `${location.origin}${location.pathname}#meet=${encodeInvite(data)}`
 
 export function inviteText({ cafe, time, spot, name }) {
-  return `${name || 'I'} picked a random cafe ☕ ${cafe.name}, ${whenText(time)}. Meet: ${spot.toLowerCase()}. You in?`
+  return `${name || 'I'} picked a random cafe ☕ ${cafe.name}, ${whenText(time)}.${spot ? ` Meet: ${spot}.` : ''} You in?`
 }

@@ -241,8 +241,10 @@ enum ScoreImageRenderer {
                  CGRect(x: size * 0.06, y: size * 0.22, width: size * 0.88, height: size * 0.26))
             text(m.whenText, .monospacedSystemFont(ofSize: size * 0.06, weight: .bold), cream,
                  CGRect(x: 0, y: size * 0.52, width: size, height: size * 0.09))
-            text("Meet: \(m.spot.lowercased())", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
+            if !m.spot.isEmpty {
+            text("Meet: \(m.spot)", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.05, y: size * 0.63, width: size * 0.9, height: size * 0.08))
+            }
             if !m.address.isEmpty {
                 text(m.address, .systemFont(ofSize: size * 0.045), lilac,
                      CGRect(x: size * 0.05, y: size * 0.73, width: size * 0.9, height: size * 0.08))

@@ -35,6 +35,7 @@
 .cafe-pick { display: grid; gap: 8px; padding: 14px; background: #0a0818; border: 3px solid #ffc94a; animation: cafe-in 0.2s ease-out; }
 @keyframes cafe-in { from { opacity: 0; transform: scale(0.97); } }
 .cafe-pick h2 { margin: 0; font: 700 24px/1.2 'Silkscreen', monospace; color: #f6eedc; }
+.cafe-opt { font-weight: 400; opacity: 0.7; }
 .cafe-label { margin: 0; font: 700 12px 'Silkscreen', monospace; color: #ffc94a; letter-spacing: 1px; }
 .cafe-sub { margin: 0; font: 13px/1.45 'Space Mono', monospace; color: #a59cd6; }
 .cafe-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
@@ -47,6 +48,20 @@
 .cafe-chips button.on { border-color: #ffc94a; background: #4a3f12; }
 .cafe-summary { display: grid; gap: 2px; padding: 10px 12px; background: #1c173b; border: 3px solid #3d3478; font: 13px 'Space Mono', monospace; }
 .cafe-summary b { font: 700 16px 'Space Mono', monospace; color: #ffc94a; }
+
+/* Send the invite: filled, breathing slowly so it's the obvious next step. */
+.cafe-send {
+  font: 700 19px 'Silkscreen', monospace; padding: 14px; cursor: pointer; color: #0a0818;
+  background: #3fbf6f; border: 4px solid #0a0818; box-shadow: 0 0 0 0 rgba(63, 191, 111, 0.55);
+  animation: cafe-breathe 2.6s ease-in-out infinite;
+  transition: transform 0.08s ease;
+}
+.cafe-send:active { transform: scale(0.97); animation-play-state: paused; }
+@keyframes cafe-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(63, 191, 111, 0.5); }
+  50% { transform: scale(1.025); box-shadow: 0 0 0 10px rgba(63, 191, 111, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .cafe-send { animation: none; } }
 
 /* ---------- sleek ---------- */
 html[data-theme='sleek'] .cafe-card { background: #fff; color: #000; border: 1px solid var(--s-line); border-radius: 8px; box-shadow: none; padding: 22px 20px; }
@@ -73,3 +88,14 @@ html[data-theme='sleek'] .cafe-chips button.on { border-color: transparent; back
 html[data-theme='sleek'] .cafe-summary { background: var(--s-wash); border: 0; border-radius: 6px; font: 400 14px var(--s-sans); color: var(--s-dim); }
 html[data-theme='sleek'] .cafe-summary b { font: 400 20px var(--s-serif); color: #000; }
 html[data-theme='sleek'] .cafe-pick h2 { text-transform: none !important; }
+html[data-theme='sleek'] .cafe-send {
+  font: 500 17px var(--s-sans); color: #fff; border: 0; border-radius: 8px; padding: 14px;
+  background: linear-gradient(100deg, #6fb98a, #36a3a0 45%, #9b8cf2) 0 0 / 200% 100%;
+  -webkit-text-fill-color: #fff !important;
+  animation: cafe-breathe-sleek 3s ease-in-out infinite;
+}
+@keyframes cafe-breathe-sleek {
+  0%, 100% { transform: scale(1); background-position: 0% 0; box-shadow: 0 0 0 0 rgba(54, 163, 160, 0.35); }
+  50% { transform: scale(1.02); background-position: 100% 0; box-shadow: 0 0 0 9px rgba(54, 163, 160, 0); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-theme='sleek'] .cafe-send { animation: none; } }

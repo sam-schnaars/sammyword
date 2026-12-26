@@ -192,7 +192,7 @@ struct ScorePayload: Equatable {
         if game == .randomCafe {
             guard let m = meetup else { return game.invite }
             if m.going { return "\(senderName.map { "\($0) is" } ?? "I'm") in ☕ See you at \(m.cafe), \(m.whenText)" }
-            return "\(who) picked a random cafe ☕ \(m.cafe), \(m.whenText). Meet: \(m.spot.lowercased()). You in?"
+            return "\(who) picked a random cafe ☕ \(m.cafe), \(m.whenText).\(m.spot.isEmpty ? "" : " Meet: \(m.spot).") You in?"
         }
         if game == .screenplay {
             guard score != nil else { return game.invite }
@@ -277,7 +277,7 @@ struct Meetup: Equatable {
     var lat: Double
     var lng: Double
     var time: Date
-    var spot: String
+    var spot: String          // where to meet: optional free text, "" if left blank
     /// This bubble is a friend's "I'm in" reply.
     var going = false
 
@@ -301,7 +301,7 @@ struct Meetup: Equatable {
         self.lat = lat
         self.lng = lng
         self.time = Date(timeIntervalSince1970: t)
-        self.spot = String((value("mw") ?? "Inside").prefix(60))
+        self.spot = String((value("mw") ?? "").prefix(60))
         self.going = value("mr") == "in"
     }
 
@@ -311,8 +311,8 @@ struct Meetup: Equatable {
             URLQueryItem(name: "mla", value: String(lat)),
             URLQueryItem(name: "mlo", value: String(lng)),
             URLQueryItem(name: "mt", value: String(Int(time.timeIntervalSince1970))),
-            URLQueryItem(name: "mw", value: spot),
         ]
+        if !spot.isEmpty { items.append(URLQueryItem(name: "mw", value: spot)) }
         if !address.isEmpty { items.append(URLQueryItem(name: "ma", value: address)) }
         if going { items.append(URLQueryItem(name: "mr", value: "in")) }
         return items

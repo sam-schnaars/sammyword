@@ -92,7 +92,7 @@ New in 1.1:
 - Caption the Meme uses public-domain images (classic paintings and NASA photos) from Wikimedia Commons.
 
 New in 1.2:
-- Random Cafe asks for location ("while using") to find cafes near you. The location is rounded to about 100 m, sent to our server (sammyword.vercel.app/api/cafes) only to look up cafes in OpenStreetMap, and not stored. Location is optional: you can type a neighborhood instead. Messages doesn't always show the permission prompt inside an iMessage app, so the Sammy Word app also has an "Allow location" button. To test: open Random Cafe, tap Use my location (or type "Mission District, San Francisco"), pick a time and a meeting spot, and tap Send the invite. Opening the bubble shows the plan with "I'm in".
+- Random Cafe asks for location ("while using") to find cafes near you. The location is rounded to about 100 m, sent to our server (sammyword.vercel.app/api/cafes) only to look up cafes in OpenStreetMap, and not stored. Location is optional: you can type a neighborhood instead. Messages doesn't always show the permission prompt inside an iMessage app, so the Sammy Word app also has an "Allow location" button. To test: open Random Cafe, tap Use my location (or type "Mission District, San Francisco"), pick a time (a meeting spot is optional), and tap Send the invite. Opening the bubble shows the plan with "I'm in".
 - Space Facts replaces Scroll Recall: 8 multiple-choice space questions a day. No video.
 - Synillion is the developer's own game from samarei.com. Answers not on its list are checked by samarei.com.
 - Book Club serves public-domain books from Project Gutenberg. Screenplay and Book Club are shared per conversation, using a random code for each chat. No conversation contents or contacts are collected.

@@ -7,9 +7,6 @@ import Foundation
 enum RandomCafe {
     static let endpoint = URL(string: "https://sammyword.vercel.app/api/cafes")!
 
-    /// Where to meet: the same choices as the web.
-    static let spots = ["Inside", "Out front", "At the counter", "Grab a table outside"]
-
     struct Cafe: Decodable, Equatable, Identifiable {
         let id: String
         let name: String

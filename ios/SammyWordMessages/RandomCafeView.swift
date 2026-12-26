@@ -41,9 +41,7 @@ private struct CafePlanner: View {
     @State private var shown = Set<String>()
     @State private var day = 0
     @State private var time = RandomCafe.defaultTime()
-    @State private var spot = RandomCafe.spots[0]
-    @State private var custom = ""
-    @State private var useCustom = false
+    @State private var spot = ""
     @State private var status: SendStatus = .idle
     @StateObject private var locator = CafeLocator()
 
@@ -161,9 +159,7 @@ private struct CafePlanner: View {
     // MARK: Plan
 
     private var when: Date { RandomCafe.combine(day: days[day].date, time: time) }
-    private var meetSpot: String {
-        useCustom ? (custom.trimmingCharacters(in: .whitespaces).isEmpty ? "Inside" : String(custom.prefix(60))) : spot
-    }
+    private var meetSpot: String { String(spot.trimmingCharacters(in: .whitespaces).prefix(60)) }
 
     private var payload: ScorePayload? {
         guard let cafe else { return nil }
@@ -211,28 +207,26 @@ private struct CafePlanner: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .pixelBox(Pixel.row, step: 2)
 
-            PixelText("WHERE TO MEET", scale: 1.5, color: Pixel.gold, shadow: nil)
-            chips(RandomCafe.spots + ["Somewhere else…"], selected: useCustom ? "Somewhere else…" : spot) { s in
-                if s == "Somewhere else…" { useCustom = true } else { useCustom = false; spot = s }
-            }
-            if useCustom {
-                TextField("", text: $custom, prompt: Text("e.g. by the big window").foregroundColor(Pixel.muted.opacity(0.7)))
-                    .font(Pixel.mono(15, .bold))
-                    .foregroundColor(Pixel.cream)
-                    .padding(.horizontal, 10).padding(.vertical, 9)
-                    .pixelBox(Pixel.row, step: 2)
-            }
+            PixelText("WHERE TO MEET (OPTIONAL)", scale: 1.5, color: Pixel.gold, shadow: nil)
+            TextField("", text: $spot, prompt: Text("e.g. out front, by the big window").foregroundColor(Pixel.muted.opacity(0.7)))
+                .font(Pixel.mono(15, .bold))
+                .foregroundColor(Pixel.cream)
+                .submitLabel(.done)
+                .padding(.horizontal, 10).padding(.vertical, 9)
+                .pixelBox(Pixel.row, step: 2)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(payload?.meetup?.whenText ?? "").font(Pixel.mono(16, .bold)).foregroundColor(Pixel.gold)
-                Text("Meet: \(meetSpot.lowercased())").font(Pixel.mono(13)).foregroundColor(Pixel.cream)
+                if !meetSpot.isEmpty {
+                    Text("Meet: \(meetSpot)").font(Pixel.mono(13)).foregroundColor(Pixel.cream)
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .pixelBox(Pixel.row, step: 2)
 
             if let payload {
-                SendButton(title: "SEND THE INVITE", payload: payload, session: session, status: $status)
+                PulseSendButton(title: "SEND THE INVITE", payload: payload, session: session, status: $status)
             }
         }
     }
@@ -288,7 +282,9 @@ private struct CafeInvite: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.whenText).font(Pixel.mono(16, .bold)).foregroundColor(Pixel.gold)
-                    Text("Meet: \(plan.spot.lowercased())").font(Pixel.mono(13)).foregroundColor(Pixel.cream)
+                    if !plan.spot.isEmpty {
+                        Text("Meet: \(plan.spot)").font(Pixel.mono(13)).foregroundColor(Pixel.cream)
+                    }
                 }
                 if past { Text("This one already happened.").font(Pixel.mono(12)).foregroundColor(Pixel.muted) }
                 PixelActionButton(title: "OPEN IN MAPS", palette: Pixel.row, scale: 1.5) {
@@ -304,5 +300,70 @@ private struct CafeInvite: View {
             }
             PixelActionButton(title: "PICK MY OWN RANDOM CAFE", palette: Pixel.row, scale: 1.5, action: onOwn)
         }
+    }
+}
+
+/// Random Cafe's send: a filled button that breathes slowly (bigger, with a
+/// soft ring) until it's tapped, then a haptic tap and the bubble goes out.
+/// Holds still with Reduce Motion on. Mirrors `.cafe-send` in src/cafe.css.
+private struct PulseSendButton: View {
+    let title: String
+    let payload: ScorePayload
+    @ObservedObject var session: GameSession
+    @Binding var status: SendStatus
+    @State private var breathe = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var fill: Color { Look.sleek ? Color(hex: 0x36A3A0) : Color(hex: 0x3FBF6F) }
+    private var done: Bool { status == .sent || status == .sending }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Button {
+                Haptics.send()
+                Delivery.send(payload, session: session, status: $status)
+            } label: {
+                Text(status == .sent ? "SENT ✓" : status == .sending ? "SENDING…" : title)
+                    .font(Look.sleek ? .system(size: 17, weight: .semibold) : Pixel.mono(18, .bold))
+                    .foregroundColor(Look.sleek ? .white : Color(hex: 0x0A0818))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background {
+                        if Look.sleek {
+                            RoundedRectangle(cornerRadius: 8).fill(Clean.gradient)
+                        } else {
+                            Rectangle().fill(fill).overlay(Rectangle().strokeBorder(Color(hex: 0x0A0818), lineWidth: 4))
+                        }
+                    }
+                    .background {
+                        // The soft ring that swells and fades with each breath.
+                        RoundedRectangle(cornerRadius: Look.sleek ? 12 : 2)
+                            .fill(fill.opacity(breathe && !done ? 0 : 0.35))
+                            .padding(breathe && !done ? -9 : 0)
+                    }
+            }
+            .buttonStyle(PressScale())
+            .scaleEffect(breathe && !done ? 1.025 : 1)
+            .disabled(done)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { breathe = true }
+            }
+            if status == .staged {
+                Text("It's waiting in the text field. Tap the send arrow.")
+                    .font(Pixel.mono(12))
+                    .foregroundColor(Pixel.muted)
+            }
+        }
+        .padding(.top, 4)
+    }
+}
+
+/// Squishes a little while pressed.
+private struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }
