@@ -3,7 +3,7 @@ import './cafe.css'
 import Sprite from './Sprite.jsx'
 import { loadName } from './share.js'
 import {
-  SPOTS, at, cafesNear, dayChoices, defaultTime, distText, inviteText, inviteUrl, locate, mapsUrl, pick,
+  at, cafesNear, dayChoices, defaultTime, distText, inviteText, inviteUrl, locate, mapsUrl, pick,
   readInviteFromUrl, whenText,
 } from './cafe.js'
 
@@ -40,8 +40,7 @@ function Planner() {
   const days = useMemo(() => dayChoices(), [])
   const [day, setDay] = useState(0)
   const [time, setTime] = useState(() => defaultTime())
-  const [spot, setSpot] = useState(SPOTS[0])
-  const [custom, setCustom] = useState('')
+  const [spot, setSpot] = useState('')
   const [shareMsg, setShareMsg] = useState('')
 
   async function find(how) {
@@ -84,11 +83,12 @@ function Planner() {
     tick()
   }
 
-  const where = spot === 'custom' ? custom.trim() || 'Inside' : spot
+  const where = spot.trim().slice(0, 60)
   const when = at(days[day].date, time).getTime()
   const data = cafe && { cafe, time: when, spot: where, name: loadName() }
 
   async function send() {
+    navigator.vibrate?.(18) // a tap where the browser supports it (Android); iOS gets it in the app
     const url = inviteUrl(data)
     const text = inviteText(data)
     try {
@@ -156,23 +156,15 @@ function Planner() {
           </div>
           <input className="cafe-time" type="time" value={time} step={300} onChange={(e) => e.target.value && setTime(e.target.value)} aria-label="Time" />
 
-          <p className="cafe-label">WHERE TO MEET</p>
-          <div className="cafe-chips">
-            {SPOTS.map((s) => (
-              <button key={s} className={spot === s ? 'on' : ''} onClick={() => setSpot(s)} aria-pressed={spot === s}>{s}</button>
-            ))}
-            <button className={spot === 'custom' ? 'on' : ''} onClick={() => setSpot('custom')} aria-pressed={spot === 'custom'}>Somewhere else…</button>
-          </div>
-          {spot === 'custom' && (
-            <input className="cafe-custom" value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={60}
-              placeholder="e.g. by the big window" aria-label="Where to meet" autoFocus />
-          )}
+          <p className="cafe-label">WHERE TO MEET <span className="cafe-opt">(optional)</span></p>
+          <input className="cafe-custom" value={spot} onChange={(e) => setSpot(e.target.value)} maxLength={60}
+            placeholder="e.g. out front, by the big window" aria-label="Where to meet (optional)" />
 
           <div className="cafe-summary">
             <b>{whenText(when)}</b>
-            <span>Meet: {where.toLowerCase()}</span>
+            {where && <span>Meet: {where}</span>}
           </div>
-          <button className="cafe-go" onClick={send}>Send the invite</button>
+          <button className="cafe-send" onClick={send}>Send the invite</button>
         </>
       )}
 
@@ -180,7 +172,7 @@ function Planner() {
         <>
           <div className="cafe-summary">
             <b>{whenText(when)}</b>
-            <span>Meet: {where.toLowerCase()}</span>
+            {where && <span>Meet: {where}</span>}
           </div>
           {shareMsg && <p className="cafe-ok">{shareMsg}</p>}
           <button className="cafe-btn" onClick={() => { setShareMsg(''); setPhase('plan') }}>Change the plan</button>
@@ -218,7 +210,7 @@ function Invite({ invite }) {
         {invite.cafe.address && <p className="cafe-sub">{invite.cafe.address}</p>}
         <div className="cafe-summary">
           <b>{whenText(invite.time)}</b>
-          <span>Meet: {invite.spot.toLowerCase()}</span>
+          {invite.spot && <span>Meet: {invite.spot}</span>}
         </div>
         {past && <p className="cafe-sub">This one already happened.</p>}
         <div className="cafe-row">

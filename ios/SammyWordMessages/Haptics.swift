@@ -4,6 +4,16 @@ import UIKit
 /// satisfying double-thump for the big ones. (No-op on devices without a Taptic
 /// Engine / in the simulator.)
 enum Haptics {
+    /// A firm tap for a button that sends something (Random Cafe's invite).
+    static func send() {
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.prepare()
+        generator.impactOccurred(intensity: 1.0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.8)
+        }
+    }
+
     static func wordScored(length: Int) {
         let style: UIImpactFeedbackGenerator.FeedbackStyle
         let intensity: CGFloat
