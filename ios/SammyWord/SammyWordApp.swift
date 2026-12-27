@@ -49,7 +49,6 @@ struct ContentView: View {
         ZStack(alignment: .topTrailing) {
             PixelSky()
             ScrollView { content }
-            LookToggle().padding(.top, 8).padding(.trailing, 14)
         }
         .id(look)
     }

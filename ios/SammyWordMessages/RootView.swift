@@ -219,11 +219,6 @@ struct GameMenu: View {
         let featured = Daily.game(for: today)
         let streak = DailyStore.anyStreak(today: today)
         return VStack(spacing: 20) {
-            HStack {
-                Spacer()
-                LookToggle()
-            }
-            .padding(.top, 12)
             VStack(spacing: 10) {
                 PixelText("SAMMY WORD", scale: 4, color: Pixel.gold, shadow: Pixel.goldDark)
                 PixelText("DAY \(Daily.number(today)) · \(Daily.label(today))",

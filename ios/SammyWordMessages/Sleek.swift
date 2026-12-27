@@ -16,9 +16,11 @@ import SwiftUI
 /// Sam's green → teal → lavender gradient used sparingly (button borders and
 /// labels, the game of the day, the word that matters). Game icons stay the
 /// pixel sprites, in their own colors, in both looks (Sam's pick).
+/// Sleek is the only look (Sam, 2026-12-26); the pixel code paths stay for the
+/// bubble pictures and in case it ever comes back.
 enum Look {
     static let key = "sw-theme"
-    static var sleek: Bool { UserDefaults.standard.string(forKey: key) == "sleek" }
+    static var sleek: Bool { true }
 }
 
 enum Clean {

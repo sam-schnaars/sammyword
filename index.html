@@ -12,10 +12,8 @@
     />
     <title>Sammy Word</title>
     <script>
-      // Sleek or Pixel, before the first paint (see src/theme.js).
-      try {
-        if (localStorage.getItem('sw-theme') === 'sleek') document.documentElement.dataset.theme = 'sleek'
-      } catch (e) {}
+      // Sleek is the only look, set before the first paint (see src/theme.js).
+      document.documentElement.dataset.theme = 'sleek'
     </script>
   </head>
   <body>

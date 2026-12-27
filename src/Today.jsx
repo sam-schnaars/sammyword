@@ -4,7 +4,6 @@ import './today.css'
 import { OWN_GAMES, WEB_GAMES, dayLabel, dayNumber, featured } from './today.js'
 import { anyStreak, played, streak } from './dailyStore.js'
 import { fetchStreak, forget, friends as loadFriends, invite, streakNote } from './friendStreaks.js'
-import { getTheme, setTheme } from './theme.js'
 
 // The home screen: today's day number, the game of the day, your streak,
 // friend streaks, then every other game. Mirrors `GameMenu` in
@@ -13,7 +12,6 @@ export default function Today({ name, onPick, notice }) {
   const today = new Date()
   const hero = featured(today)
   const total = anyStreak()
-  const [theme, setThemeState] = useState(getTheme)
   const [pals, setPals] = useState(() => loadFriends().map((f) => ({ ...f, s: null })))
   const [inviting, setInviting] = useState(false)
   const [friendName, setFriendName] = useState('')
@@ -31,11 +29,6 @@ export default function Today({ name, onPick, notice }) {
       alive = false
     }
   }, [link])
-
-  const pickTheme = (t) => {
-    setTheme(t)
-    setThemeState(t)
-  }
 
   const makeInvite = async () => {
     const url = invite(name, friendName)
@@ -80,13 +73,6 @@ export default function Today({ name, onPick, notice }) {
   return (
     <div className="td">
       <header className="td-head">
-        <div className="td-theme" role="radiogroup" aria-label="Look">
-          {['pixel', 'sleek'].map((t) => (
-            <button key={t} role="radio" aria-checked={theme === t} className={theme === t ? 'on' : ''} onClick={() => pickTheme(t)}>
-              {t === 'pixel' ? 'pixel' : 'sleek'}
-            </button>
-          ))}
-        </div>
         <h1 className="td-logo">
           SAMMY <span className="td-logo-word">WORD</span>
         </h1>
