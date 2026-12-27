@@ -7,7 +7,10 @@
 // -> { center: { lat, lng, label? }, cafes: [{ id, name, lat, lng, address, hours, dist }] }
 //
 // Coordinates are rounded to 3 decimals (~100 m) before anything leaves this
-// server, nothing is stored, and responses are cached by the CDN for an hour.
+// server and nothing about who asked is stored. Public cafe listings are
+// cached per ~1 km map square for a week, and responses by the CDN for an hour.
+import { Redis } from '@upstash/redis'
+
 // Public Overpass servers, tried in order; any one of them is often busy.
 export const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
@@ -59,24 +62,50 @@ export function toCafes(elements, center) {
 export function createHandler(opts = {}) {
   const fetchImpl = opts.fetchImpl || fetch
 
-  async function overpass(center, radius) {
-    const q = `[out:json][timeout:10];(node["amenity"="cafe"](around:${radius},${center.lat},${center.lng});way["amenity"="cafe"](around:${radius},${center.lat},${center.lng}););out center tags ${MAX * 2};`
-    let lastErr
-    for (const url of opts.overpass || OVERPASS) {
-      try {
-        const r = await fetchImpl(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': UA },
-          body: `data=${encodeURIComponent(q)}`,
-          signal: AbortSignal.timeout?.(7000),
-        })
-        if (!r.ok) throw new Error(`overpass ${r.status}`)
-        return (await r.json()).elements
-      } catch (err) {
-        lastErr = err
-      }
+  // Ask every Overpass server at once and take the first good answer: any
+  // one of them is often busy, and asking them in turn ran past the time
+  // limit. Answers are kept for a week per map square (about 1 km, public
+  // listings only, nothing about who asked), so a repeat search is instant
+  // and still works when Overpass is down.
+  const cache = opts.redis === undefined ? defaultRedis() : opts.redis
+  async function overpassLive(center, radius) {
+    const q = `[out:json][timeout:12];(node["amenity"="cafe"](around:${radius},${center.lat},${center.lng});way["amenity"="cafe"](around:${radius},${center.lat},${center.lng}););out center tags ${MAX * 3};`
+    const stop = new AbortController()
+    const one = async (url) => {
+      const signal = AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(9000)]) : stop.signal
+      const r = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': UA },
+        body: `data=${encodeURIComponent(q)}`,
+        signal,
+      })
+      if (!r.ok) throw new Error(`overpass ${r.status}`)
+      const body = await r.json()
+      if (!Array.isArray(body?.elements)) throw new Error('overpass: no elements')
+      return body.elements
     }
-    throw lastErr
+    try {
+      return await Promise.any((opts.overpass || OVERPASS).map(one))
+    } catch (err) {
+      throw err?.errors?.[0] || err
+    } finally {
+      stop.abort()
+    }
+  }
+  // The square's center (2 decimals) and a radius that covers anyone in it.
+  async function overpass(center, radius) {
+    const sq = { lat: Math.round(center.lat * 100) / 100, lng: Math.round(center.lng * 100) / 100 }
+    const r = radius + 800
+    const key = `sw:cafes:${sq.lat},${sq.lng},${r}`
+    try {
+      const hit = cache && (await cache.get(key))
+      if (hit) return hit
+    } catch {}
+    const elements = await overpassLive(sq, r)
+    try {
+      if (cache && elements.length) await cache.set(key, elements, { ex: 60 * 60 * 24 * 7 })
+    } catch {}
+    return elements
   }
 
   return async function handler(req, res) {
@@ -99,14 +128,28 @@ export function createHandler(opts = {}) {
         }
         center = { lat: round3(lat), lng: round3(lng) }
       }
-      let cafes = toCafes(await overpass(center, 1500), center)
-      if (cafes.length < 5) cafes = toCafes(await overpass(center, 5000), center)
+      const near = (els, m) => toCafes(els, center).filter((c) => c.dist <= m)
+      let cafes = near(await overpass(center, 1500), 1500)
+      if (cafes.length < 5) cafes = near(await overpass(center, 5000), 5000)
       res.setHeader('cache-control', 'public, s-maxage=3600, stale-while-revalidate=86400')
       return res.status(200).json({ center, cafes })
     } catch (err) {
       return res.status(502).json({ error: "Couldn't load cafes right now. Try again in a minute.", detail: String(err?.message || err) })
     }
   }
+}
+
+// Upstash Redis when this deploy has it (the same store the other APIs use).
+function defaultRedis() {
+  const e = typeof process === 'undefined' ? {} : process.env
+  let url = e.KV_REST_API_URL || e.UPSTASH_REDIS_REST_URL
+  let token = e.KV_REST_API_TOKEN || e.UPSTASH_REDIS_REST_TOKEN
+  for (const [k, v] of Object.entries(e)) {
+    if (!v) continue
+    if (!url && /(REST_API_URL|REDIS_REST_URL)$/.test(k)) url = v
+    if (!token && /(REST_API_TOKEN|REDIS_REST_TOKEN)$/.test(k)) token = v
+  }
+  return url && token ? new Redis({ url, token }) : null
 }
 
 export default createHandler()

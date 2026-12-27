@@ -23,7 +23,9 @@ const fetchImpl = async (url, init) => {
   const small = decodeURIComponent(init.body).includes('around:1500')
   return { ok: true, json: async () => ({ elements: small ? els : many }) }
 }
-const h = createHandler({ fetchImpl, overpass: ['https://down', 'https://up'] })
+class FakeRedis { m = new Map(); async get(k) { return this.m.get(k) ?? null } async set(k, v) { this.m.set(k, v); return 'OK' } }
+const redis = new FakeRedis()
+const h = createHandler({ fetchImpl, redis, overpass: ['https://down', 'https://up'] })
 const res = () => {
   const r = { code: 0, body: null, headers: {} }
   r.status = (n) => ((r.code = n), r)
@@ -52,4 +54,16 @@ assert.equal(r.code, 404)
 r = res()
 await h({ query: { lat: 'x', lng: '1' } }, r)
 assert.equal(r.code, 400)
+// A second search in the same square comes from the cache, even with Overpass down.
+const before = calls.filter((x) => x.url === 'https://up').length
+const h2 = createHandler({ fetchImpl: async (url, init) => (url.startsWith('https://nom') ? fetchImpl(url, init) : { ok: false, status: 504 }), redis, overpass: ['https://down'] })
+r = res()
+await h2({ query: { lat: '37.7612', lng: '-122.4199' } }, r)
+assert.equal(r.code, 200)
+assert.ok(r.body.cafes.length >= 1)
+assert.equal(calls.filter((x) => x.url === 'https://up').length, before)
+// All servers down and nothing cached: a clean error.
+r = res()
+await createHandler({ fetchImpl: async () => ({ ok: false, status: 504 }), redis: null, overpass: ['https://down'] })({ query: { lat: '10', lng: '10' } }, r)
+assert.equal(r.code, 502)
 console.log('cafes ok')
