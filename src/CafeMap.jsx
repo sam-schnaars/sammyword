@@ -1,78 +1,91 @@
 import { useEffect, useRef } from 'react'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
 
-// Random Cafe's map: CARTO's light basemap (OpenStreetMap data), every
-// nearby cafe as a soft dot, you as a blue dot, and the pick as a gradient
-// pin with a pulse. While the spin runs, `focus` hops from cafe to cafe and
-// the map glides after it; when it lands, it settles on the pick.
-// Mirrors CafeMapView in ios/SammyWordMessages/RandomCafeView.swift.
-const TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+// Random Cafe's map: OpenFreeMap's Positron vector basemap (OpenStreetMap
+// data, free, no key), every nearby cafe as a soft dot, you as a blue dot,
+// and the pick as a gradient pin with a pulse. While the spin runs, `focus`
+// hops from cafe to cafe and the map glides after it; when it lands, the map
+// tilts in on the pick. Mirrors CafeMapView in
+// ios/SammyWordMessages/RandomCafeView.swift.
+const STYLE = 'https://tiles.openfreemap.org/styles/positron'
 
-const dot = L.divIcon({ className: 'cm-dot', iconSize: [12, 12] })
-const hop = L.divIcon({ className: 'cm-dot cm-hop', iconSize: [18, 18] })
-const me = L.divIcon({ className: 'cm-me', iconSize: [16, 16] })
-const pin = () =>
-  L.divIcon({
-    className: 'cm-pin-wrap',
-    iconSize: [0, 0],
-    html: `<div class="cm-pin"><span class="cm-pulse"></span><span class="cm-head"><i>☕</i></span><span class="cm-label"></span></div>`,
-  })
+function el(className, html = '') {
+  const d = document.createElement('div')
+  d.className = className
+  d.innerHTML = html
+  return d
+}
 
 export default function CafeMap({ center, cafes, focus, picked, here }) {
-  const el = useRef(null)
+  const box = useRef(null)
   const map = useRef(null)
-  const layer = useRef(null)
   const marks = useRef(new Map())
+  const extra = useRef([])
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Create once.
   useEffect(() => {
-    const m = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true })
-    L.tileLayer(TILES, { attribution: ATTRIBUTION, subdomains: 'abcd', maxZoom: 19, detectRetina: true }).addTo(m)
-    L.control.zoom({ position: 'bottomright' }).addTo(m)
-    m.attributionControl.setPrefix(false)
-    layer.current = L.layerGroup().addTo(m)
+    const m = new maplibregl.Map({
+      container: box.current,
+      style: STYLE,
+      center: [center.lng, center.lat],
+      zoom: 15,
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      cooperativeGestures: false,
+      scrollZoom: false,
+    })
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
+    m.touchZoomRotate.disableRotation()
     map.current = m
     return () => m.remove()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // All cafes + you; fit them in view.
   useEffect(() => {
     const m = map.current
-    layer.current.clearLayers()
+    for (const mk of marks.current.values()) mk.remove()
+    for (const mk of extra.current) mk.remove()
     marks.current.clear()
-    if (here) L.marker([here.lat, here.lng], { icon: me, interactive: false, keyboard: false }).addTo(layer.current)
+    extra.current = []
+    if (here) extra.current.push(new maplibregl.Marker({ element: el('cm-me') }).setLngLat([here.lng, here.lat]).addTo(m))
     for (const c of cafes) {
-      const mk = L.marker([c.lat, c.lng], { icon: dot, keyboard: false, title: c.name }).addTo(layer.current)
-      marks.current.set(c.id, mk)
+      const d = el('cm-spot', '<span class="cm-dot"></span>')
+      d.title = c.name
+      marks.current.set(c.id, new maplibregl.Marker({ element: d }).setLngLat([c.lng, c.lat]).addTo(m))
     }
-    const pts = cafes.map((c) => [c.lat, c.lng])
-    if (here) pts.push([here.lat, here.lng])
-    if (pts.length) m.fitBounds(L.latLngBounds(pts).pad(0.15), { animate: false, maxZoom: 16 })
-    else m.setView([center.lat, center.lng], 15, { animate: false })
+    const pts = cafes.map((c) => [c.lng, c.lat])
+    if (here) pts.push([here.lng, here.lat])
+    if (pts.length > 1) {
+      const b = pts.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]))
+      m.fitBounds(b, { padding: 40, maxZoom: 16, animate: false })
+    } else m.jumpTo({ center: pts[0] || [center.lng, center.lat], zoom: 15 })
   }, [cafes, center, here])
 
   // The spin's current cafe, then the pick.
   useEffect(() => {
     const m = map.current
     for (const [id, mk] of marks.current) {
-      const isPick = picked && id === picked.id
-      const isHop = !picked && focus && id === focus.id
-      mk.setIcon(isPick ? pin() : isHop ? hop : dot)
-      mk.setZIndexOffset(isPick ? 1000 : isHop ? 500 : 0)
-      if (isPick) {
-        const label = mk.getElement()?.querySelector('.cm-label')
-        if (label) label.textContent = picked.name
-      }
+      const d = mk.getElement()
+      const isPick = !!picked && id === picked.id
+      const isHop = !picked && !!focus && id === focus.id
+      d.classList.toggle('is-hop', isHop)
+      d.classList.toggle('is-pick', isPick)
+      d.style.zIndex = isPick ? 3 : isHop ? 2 : 1
+      d.innerHTML = isPick
+        ? `<div class="cm-pin"><span class="cm-pulse"></span><span class="cm-head"><i>☕</i></span><span class="cm-label"></span></div>`
+        : '<span class="cm-dot"></span>'
+      if (isPick) d.querySelector('.cm-label').textContent = picked.name
     }
-    const target = picked || focus
-    if (target) {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      if (picked) m.flyTo([target.lat, target.lng], Math.max(m.getZoom(), 16), { duration: reduce ? 0 : 0.9 })
-      else m.panTo([target.lat, target.lng], { animate: !reduce, duration: 0.18 })
+    if (picked) {
+      m.flyTo({ center: [picked.lng, picked.lat], zoom: Math.max(m.getZoom(), 16.4), pitch: 50, bearing: -12, duration: reduce ? 0 : 1400, essential: true })
+    } else if (focus) {
+      m.easeTo({ center: [focus.lng, focus.lat], pitch: 0, bearing: 0, duration: reduce ? 0 : 180 })
     }
-  }, [focus, picked])
+  }, [focus, picked, reduce])
 
-  return <div ref={el} className="cm" role="img" aria-label={picked ? `Map showing ${picked.name}` : 'Map of cafes nearby'} />
+  return <div ref={box} className="cm" role="img" aria-label={picked ? `Map showing ${picked.name}` : 'Map of cafes nearby'} />
 }

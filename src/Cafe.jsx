@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import './cafe.css'
 import Sprite from './Sprite.jsx'
-import CafeMap from './CafeMap.jsx'
+const CafeMap = lazy(() => import('./CafeMap.jsx'))
 import TimePicker from './TimePicker.jsx'
 import { loadName } from './share.js'
 import {
@@ -136,7 +136,7 @@ function Planner() {
 
   const mapBlock = (
     <div className="cafe-mapwrap">
-      <CafeMap center={found.center} cafes={found.cafes} focus={reel} picked={phase === 'spin' ? null : cafe} here={here} />
+      <Suspense fallback={<div className="cm" />}><CafeMap center={found.center} cafes={found.cafes} focus={reel} picked={phase === 'spin' ? null : cafe} here={here} /></Suspense>
       {phase === 'spin' && reel && (
         <div className="cafe-hopping" aria-live="off">
           <span>picking…</span> {reel.name}
