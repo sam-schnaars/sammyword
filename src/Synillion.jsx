@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { burst } from './burst.js'
 import './synillion.css'
 import Sprite from './Sprite.jsx'
 import { record } from './dailyStore.js'
@@ -152,7 +153,7 @@ export default function Synillion({ onHome }) {
                 ) : (
                   <p className="cap-hint">That’s every word today. New ones at midnight Pacific.</p>
                 )}
-                <button className="cap-btn" onClick={share}>Share your score</button>
+                <button data-burst="y" className="cap-btn" onClick={share}>Share your score</button>
               </div>
               {shareMsg && <p className="cap-ok">{shareMsg}</p>}
             </section>
@@ -175,6 +176,12 @@ function WordCard({ day, round, slot, word, result, onDone }) {
   const input = useRef(null)
 
   const submit = async (e) => {
+    const el = e.currentTarget
+    // The rarer the answer, the bigger the burst.
+    const land = (res) => {
+      burst(el, 'y', { count: res.gem ? 8 : res.depth >= 3000 ? 7 : res.depth >= 800 ? 6 : 4 })
+      onDone(res)
+    }
     e.preventDefault()
     const g = normalize(guess)
     if (!g || busy || result) return
@@ -184,7 +191,7 @@ function WordCard({ day, round, slot, word, result, onDone }) {
     for (const f of variants(g)) {
       const h = await hashAnswer(day, round, slot, f)
       const found = word.answers.find((a) => a.h === h)
-      if (found) return onDone({ guess: g, depth: found.d, gem: !!found.g, misses })
+      if (found) return land({ guess: g, depth: found.d, gem: !!found.g, misses })
     }
 
     setBusy(true)
@@ -206,7 +213,7 @@ function WordCard({ day, round, slot, word, result, onDone }) {
       /* counts as a miss */
     }
     setBusy(false)
-    if (ok) return onDone({ guess: g, depth, gem: false, misses })
+    if (ok) return land({ guess: g, depth, gem: false, misses })
     if (limited) return setNote('the judge is done for today. Try a word from the list, or finish on samarei.com')
 
     const next = [...misses, g]

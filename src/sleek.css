@@ -470,3 +470,7 @@ html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
 /* Super round (Sam, 2026-12-26): cards 26px, controls pills. Multi-line text
    boxes can't be pills. */
 html[data-theme='sleek'] textarea:not(.sp-input):not(.sp-title) { border-radius: 20px !important; }
+
+/* Pixel bursts (burst.js) */
+.burst-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.burst-px { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform, opacity; }

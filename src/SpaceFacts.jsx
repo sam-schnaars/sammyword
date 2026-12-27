@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { burst } from './burst.js'
 import './spacefacts.css'
 import Sprite from './Sprite.jsx'
 import DailyBoard from './Leaderboard.jsx'
@@ -22,8 +23,9 @@ export default function SpaceFacts({ onHome }) {
   const score = [...marks].filter((m) => m === '1').length
   const item = quiz[q]
 
-  function choose(k) {
+  function choose(k, e) {
     if (picked != null) return
+    if (k === item.answer) burst(e?.currentTarget, 'r')
     setPicked(k)
     setMarks((m) => m + (k === item.answer ? '1' : '0'))
   }
@@ -71,7 +73,7 @@ export default function SpaceFacts({ onHome }) {
               {quiz.length} questions about space, the same for everyone today. Every answer, right or wrong, comes with a
               fact worth knowing.
             </p>
-            <button className="sf-go" onClick={() => setPhase('quiz')}><span className="td-star">▶ </span>Start</button>
+            <button className="sf-go" data-burst="r" onClick={() => setPhase('quiz')}><span className="td-star">▶ </span>Start</button>
           </>
         )}
 
@@ -88,7 +90,7 @@ export default function SpaceFacts({ onHome }) {
                 <button
                   key={o}
                   className={picked == null ? '' : k === item.answer ? 'right' : k === picked ? 'wrong' : 'dim'}
-                  onClick={() => choose(k)}
+                  onClick={(e) => choose(k, e)}
                   disabled={picked != null}
                 >
                   {o}
@@ -125,7 +127,7 @@ export default function SpaceFacts({ onHome }) {
               name={loadName()}
               format={(n) => `${n}/${quiz.length}`}
             />
-            <button className="sf-go" onClick={share}>{copied ? 'Copied!' : 'Share'}</button>
+            <button data-burst="r" className="sf-go" onClick={share}>{copied ? 'Copied!' : 'Share'}</button>
             <details className="sf-recap">
               <summary>Today's facts</summary>
               <ol>

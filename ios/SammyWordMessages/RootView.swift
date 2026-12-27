@@ -16,6 +16,7 @@ struct RootView: View {
             case .expanded:
                 ExpandedView(session: session)
             }
+            BurstOverlay().ignoresSafeArea()
         }
         .id(look)
     }

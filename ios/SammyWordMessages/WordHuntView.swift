@@ -132,6 +132,8 @@ struct WordHuntView: View {
             }
         }
         .frame(height: 30)
+        // Fire and sparks blow out of the word you just made.
+        .burst(.wordHunt, on: game.lastScored?.id, count: min((game.lastScored?.word.count ?? 4) + 1, 8))
     }
 
     // MARK: Over

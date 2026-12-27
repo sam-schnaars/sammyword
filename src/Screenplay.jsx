@@ -363,7 +363,7 @@ export default function Screenplay({ room: startRoom, name, setName, onHome }) {
             </span>
           )}
         </div>
-        <button className="sp-share" onClick={share} disabled={mode !== 'live'}>
+        <button data-burst="s" className="sp-share" onClick={share} disabled={mode !== 'live'}>
           Share
         </button>
       </header>
@@ -418,7 +418,7 @@ export default function Screenplay({ room: startRoom, name, setName, onHome }) {
         <article className="sp-paper" style={{ minHeight: `${pages * 11 * 0.75}in` }}>
           {doc.title && <p className="sp-cover">{doc.title}</p>}
           {doc.lines.length === 0 && mode !== 'loading' && (
-            <button className="sp-start" onClick={() => insertAfter(null, 's')}>
+            <button className="sp-start" data-burst="s" onClick={() => insertAfter(null, 's')}>
               + Start with a scene heading
               <span>INT. SOMEWHERE - NIGHT</span>
             </button>
@@ -459,7 +459,7 @@ export default function Screenplay({ room: startRoom, name, setName, onHome }) {
             )
           })}
           {doc.lines.length > 0 && (
-            <button className="sp-add" onClick={() => insertAfter(doc.lines.at(-1).id, KINDS[doc.lines.at(-1).kind].next)}>
+            <button className="sp-add" data-burst="s" onClick={() => insertAfter(doc.lines.at(-1).id, KINDS[doc.lines.at(-1).kind].next)}>
               + line
             </button>
           )}

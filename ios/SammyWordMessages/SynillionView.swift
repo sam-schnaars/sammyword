@@ -193,6 +193,9 @@ private struct SynillionCard: View {
         }
         .padding(14)
         .pixelBox(Pixel.row, step: 3)
+        // The rarer the answer, the bigger the burst.
+        .burst(.synillion, when: result?.guess != nil,
+               count: result.map { $0.gem ? 8 : $0.depth >= 3000 ? 7 : $0.depth >= 800 ? 6 : 4 } ?? 4)
     }
 
     private func submit() async {

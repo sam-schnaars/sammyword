@@ -182,7 +182,7 @@ export default function Caption({ name, setName, onHome, friend }) {
       {submitted && mine ? (
         <>
           <MemeFrame meme={board?.meme} caption={mine.text} />
-          <button className="cap-btn" onClick={() => share(mine.text)}>Share my caption</button>
+          <button data-burst="c" className="cap-btn" onClick={() => share(mine.text)}>Share my caption</button>
           {shareMsg && <p className="cap-ok">{shareMsg}</p>}
           <section className="cap-list">
             <div className="cap-list-head">
@@ -206,7 +206,7 @@ export default function Caption({ name, setName, onHome, friend }) {
                   ) : board.votedFor === c.id ? (
                     <small className="ok">✓ VOTED</small>
                   ) : !board.votedFor ? (
-                    <button className="cap-vote" onClick={() => vote(c.id)} disabled={busy}>VOTE</button>
+                    <button className="cap-vote" data-burst="c" onClick={() => vote(c.id)} disabled={busy}>VOTE</button>
                   ) : null}
                 </div>
                 {!c.mine && (
@@ -242,9 +242,9 @@ export default function Caption({ name, setName, onHome, friend }) {
               <a href="https://www.samarei.com/sammyword/support" target="_blank" rel="noreferrer">Report a problem or contact us</a>
             </p>
             {offline ? (
-              <button className="cap-btn" disabled={!draft} onClick={() => share(draft)}>Share my caption</button>
+              <button data-burst="c" className="cap-btn" disabled={!draft} onClick={() => share(draft)}>Share my caption</button>
             ) : (
-              <button className="cap-btn" disabled={!draft || busy || loading} onClick={submit}>
+              <button className="cap-btn" data-burst="c" disabled={!draft || busy || loading} onClick={submit}>
                 {busy ? 'Submitting…' : 'Submit'}
               </button>
             )}

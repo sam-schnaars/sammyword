@@ -238,6 +238,7 @@ struct BooksView: View {
                                 if club.club?.book == nil { commit(book) } else { confirmSwitch = book }
                             }
                             .disabled(club.busy)
+                            .burstOnTap(.books)
                         }
                         Button { openPart(id, 1) } label: {
                             Text("Just peek at part 1").font(Pixel.mono(12, .bold)).foregroundColor(Pixel.gold).underline()
@@ -387,6 +388,7 @@ struct BooksView: View {
                 .pixelBox(Pixel.panel, step: 3)
             } else {
                 PixelActionButton(title: alreadyRead ? "✓ READ · MARK AGAIN" : "I READ PART \(n)", scale: 2) { markRead(id, n) }
+                    .burstOnTap(.books)
                     .disabled(club.busy)
                 Text("Finishing one part a day keeps your streak.")
                     .font(Pixel.mono(11)).foregroundColor(Color(hex: 0x8C7B62))

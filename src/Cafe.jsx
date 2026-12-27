@@ -1,4 +1,5 @@
 import { Component, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { burst } from './burst.js'
 import './cafe.css'
 import Sprite from './Sprite.jsx'
 const CafeMap = lazy(() => import('./CafeMap.jsx'))
@@ -88,6 +89,8 @@ function Planner() {
         setReel(null)
         setCafe(choice)
         setPhase('plan')
+        // Coffee pops out of the pin once the map has landed on it.
+        setTimeout(() => burst(document.querySelector('.cm-head') || document.querySelector('.cm'), 'a', { count: 6 }), 1250)
         return
       }
       // Hop to a different cafe each step, slowing down like a wheel.
@@ -106,7 +109,8 @@ function Planner() {
   const when = at(days[day].date, time).getTime()
   const data = cafe && { cafe, time: when, spot: where, name: loadName() }
 
-  async function send() {
+  async function send(e) {
+    burst(e?.currentTarget, 'a', { count: 7 })
     navigator.vibrate?.(18) // a tap where the browser supports it (Android); iOS gets it in the app
     const url = inviteUrl(data)
     const text = inviteText(data)
@@ -168,7 +172,7 @@ function Planner() {
         {cafe.hours && <p className="cafe-sub">Hours: {cafe.hours}</p>}
         <div className="cafe-row">
           <a className="cafe-btn" href={mapsUrl(cafe)} target="_blank" rel="noreferrer">Open in Maps</a>
-          {phase === 'plan' && <button className="cafe-btn" onClick={() => spin(found.cafes)}>↻ Reroll</button>}
+          {phase === 'plan' && <button className="cafe-btn" data-burst="a" onClick={() => spin(found.cafes)}>↻ Reroll</button>}
         </div>
       </div>
 
@@ -241,7 +245,7 @@ function Invite({ invite }) {
         {past && <p className="cafe-sub">This one already happened.</p>}
         <div className="cafe-row">
           <a className="cafe-btn" href={mapsUrl(invite.cafe)} target="_blank" rel="noreferrer">Open in Maps</a>
-          {!past && <button className="cafe-btn" onClick={imIn}>I’m in</button>}
+          {!past && <button className="cafe-btn" data-burst="a" onClick={imIn}>I’m in</button>}
         </div>
         {msg && <p className="cafe-ok">{msg}</p>}
       </div>

@@ -105,6 +105,7 @@ struct CaptionView: View {
                     .opacity(draft.isEmpty ? 0.5 : 1)
             } else {
                 PixelActionButton(title: busy ? "SUBMITTING..." : "SUBMIT") { Task { await submit() } }
+                    .burstOnTap(.captionMeme)
                     .disabled(draft.isEmpty || busy || loading)
                     .opacity(draft.isEmpty || busy || loading ? 0.5 : 1)
             }
@@ -194,6 +195,7 @@ struct CaptionView: View {
                     }
                     .buttonStyle(PixelButtonStyle(step: 2))
                     .disabled(busy)
+                    .burstOnTap(.captionMeme)
                 }
             }
             if !entry.mine {

@@ -142,6 +142,8 @@ private struct CafePlanner: View {
                     .frame(height: 300)
                     .clipShape(RoundedRectangle(cornerRadius: Look.sleek ? 26 : 0, style: .continuous))
                     .shadow(color: Color(hex: 0x14102E).opacity(0.12), radius: 15, y: 8)
+                    // Coffee pops out of the pin when the spin lands.
+                    .burst(.randomCafe, when: phase == .plan && cafe != nil, count: 6)
                 if phase == .spinning, let reel {
                     HStack(spacing: 6) {
                         Text("picking…").font(.system(size: 13)).foregroundColor(.secondary)
@@ -360,7 +362,7 @@ private struct PulseSendButton: View {
                     }
                     .background {
                         // The soft ring that swells and fades with each breath.
-                        RoundedRectangle(cornerRadius: Look.sleek ? 26 : 2, style: .continuous)
+                        RoundedRectangle(cornerRadius: Look.sleek ? 999 : 2, style: .continuous)
                             .fill(fill.opacity(breathe && !done ? 0 : 0.35))
                             .padding(breathe && !done ? -9 : 0)
                     }
@@ -368,6 +370,7 @@ private struct PulseSendButton: View {
             .buttonStyle(PressScale())
             .scaleEffect(breathe && !done ? 1.025 : 1)
             .disabled(done)
+            .burst(.randomCafe, when: status == .staged || status == .sent, count: 7)
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { breathe = true }

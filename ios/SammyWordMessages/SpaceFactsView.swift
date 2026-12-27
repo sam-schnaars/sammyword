@@ -72,6 +72,7 @@ struct SpaceFactsView: View {
             .frame(maxWidth: .infinity)
             .pixelBox(Pixel.panel, step: 4)
             PixelActionButton(title: "▶ START") { phase = .quiz }
+                .burstOnTap(.spaceFacts)
                 .disabled(quiz.isEmpty)
         }
     }
@@ -145,6 +146,7 @@ struct SpaceFactsView: View {
         .buttonStyle(PixelButtonStyle(palette: palette, step: 3))
         .disabled(revealed)
         .opacity(revealed && i != item.answer && i != picked ? 0.5 : 1)
+        .burst(.spaceFacts, when: revealed && i == item.answer && picked == item.answer)
     }
 
     private func pick(_ i: Int, _ item: SpaceQuestion) {

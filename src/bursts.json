@@ -1,0 +1,902 @@
+{
+ "note": "Pixel bursts: small 8x8 icons that pop out of what you just did. One shared palette; `games` uses the Game raw values ('*' = any game). Byte-identical copies at src/bursts.json and ios/SammyWordMessages/Resources/bursts.json.",
+ "palette": {
+  "K": "#1b1a26",
+  "W": "#ffffff",
+  "R": "#e5484d",
+  "O": "#f5873b",
+  "Y": "#ffc83d",
+  "G": "#5fb37e",
+  "T": "#36a3a0",
+  "B": "#5b8def",
+  "P": "#9b8cf2",
+  "N": "#8a5a3b",
+  "C": "#d9a86c",
+  "L": "#f3e3c3",
+  "S": "#b9c0cc",
+  "D": "#5d6270",
+  "M": "#f28bb3",
+  "E": "#2f2a4a"
+ },
+ "icons": [
+  {
+   "name": "fire",
+   "games": [
+    "w",
+    "b"
+   ],
+   "rows": [
+    "...R....",
+    "..RR..R.",
+    "..ROR.R.",
+    ".RROORR.",
+    ".ROYYOR.",
+    "RROYYORR",
+    ".ROYYOR.",
+    "..RRRR.."
+   ]
+  },
+  {
+   "name": "ember",
+   "games": [
+    "w"
+   ],
+   "rows": [
+    "....O...",
+    "...OO...",
+    "..OYO...",
+    "..OYYO..",
+    ".OYWYO..",
+    ".OYYYO..",
+    "..OOO...",
+    "........"
+   ]
+  },
+  {
+   "name": "spark",
+   "games": [
+    "w",
+    "r",
+    "*"
+   ],
+   "rows": [
+    "...Y....",
+    "...Y....",
+    "..YWY...",
+    "YYWWWYY.",
+    "..YWY...",
+    "...Y....",
+    "...Y....",
+    "........"
+   ]
+  },
+  {
+   "name": "star",
+   "games": [
+    "w",
+    "r",
+    "m"
+   ],
+   "rows": [
+    "...Y....",
+    "...Y....",
+    "..YYY...",
+    "YYYYYYY.",
+    ".YYYYY..",
+    "..YYY...",
+    ".YY.YY..",
+    ".Y...Y.."
+   ]
+  },
+  {
+   "name": "bolt",
+   "games": [
+    "w",
+    "f"
+   ],
+   "rows": [
+    "....YY..",
+    "...YY...",
+    "..YY....",
+    ".YYYYY..",
+    "...YY...",
+    "..YY....",
+    ".YY.....",
+    ".Y......"
+   ]
+  },
+  {
+   "name": "tile",
+   "games": [
+    "w"
+   ],
+   "rows": [
+    "CCCCCCCC",
+    "CLLLLLLC",
+    "CLLKKLLC",
+    "CLKLLKLC",
+    "CLKKKKLC",
+    "CLKLLKLC",
+    "CLLLLLLC",
+    "CCCCCCCC"
+   ]
+  },
+  {
+   "name": "pow",
+   "games": [
+    "w",
+    "s"
+   ],
+   "rows": [
+    "Y..Y..Y.",
+    ".YYYYY..",
+    "YYOOOYY.",
+    ".YOWOY..",
+    "YYOOOYY.",
+    ".YYYYY..",
+    "Y..Y..Y.",
+    "........"
+   ]
+  },
+  {
+   "name": "crown",
+   "games": [
+    "w",
+    "m"
+   ],
+   "rows": [
+    "........",
+    "Y..Y..Y.",
+    "YY.Y.YY.",
+    "YYYYYYY.",
+    "YRYYYBY.",
+    "YYYYYYY.",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "rocket",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "...RR...",
+    "..SSSS..",
+    "..SBBS..",
+    "..SSSS..",
+    ".RSSSSR.",
+    "RRSSSSRR",
+    "...OO...",
+    "..OYYO.."
+   ]
+  },
+  {
+   "name": "planet",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "........",
+    "..PPPP..",
+    ".PPPPPP.",
+    "YYYYYYYY",
+    ".PPPPPP.",
+    "..PPPP..",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "moon",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "..YYYY..",
+    ".YYO....",
+    "YYO.....",
+    "YYO.....",
+    "YYO.....",
+    ".YYO....",
+    "..YYYY..",
+    "........"
+   ]
+  },
+  {
+   "name": "comet",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "......PB",
+    ".....PB.",
+    "....PB..",
+    "..YYP...",
+    ".YYYO...",
+    ".YYO....",
+    "..O.....",
+    "........"
+   ]
+  },
+  {
+   "name": "ufo",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "...TT...",
+    "..TWWT..",
+    ".SSSSSS.",
+    "SSYSYSYS",
+    ".SSSSSS.",
+    "..T..T..",
+    ".T....T.",
+    "........"
+   ]
+  },
+  {
+   "name": "alien",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "..GGGG..",
+    ".GGGGGG.",
+    "GKKGGKKG",
+    "GKKGGKKG",
+    ".GGGGGG.",
+    "..GKKG..",
+    "...GG...",
+    "........"
+   ]
+  },
+  {
+   "name": "sun",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "Y..Y..Y.",
+    ".YOOOY..",
+    ".OYYYO..",
+    "YOYYYOY.",
+    ".OYYYO..",
+    ".YOOOY..",
+    "Y..Y..Y.",
+    "........"
+   ]
+  },
+  {
+   "name": "helmet",
+   "games": [
+    "r"
+   ],
+   "rows": [
+    "..SSSS..",
+    ".SSSSSS.",
+    "SSBBBBSS",
+    "SBWBBBBS",
+    "SBBBBBBS",
+    "SSBBBBSS",
+    ".SSSSSS.",
+    "..S..S.."
+   ]
+  },
+  {
+   "name": "cup",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    "..D.D...",
+    "...D.D..",
+    "LLLLLL..",
+    "LNNNNLL.",
+    "LNNNNL.L",
+    "LNNNNLL.",
+    ".LLLL...",
+    "CCCCCCC."
+   ]
+  },
+  {
+   "name": "togo",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    ".DDDDDD.",
+    ".LLLLLL.",
+    "..LLLL..",
+    "..CCCC..",
+    "..CCCC..",
+    "..LLLL..",
+    "...LL...",
+    "........"
+   ]
+  },
+  {
+   "name": "bean",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    "..NNN...",
+    ".NNNNN..",
+    "NNCNNNN.",
+    "NNNCNNN.",
+    "NNNNCNN.",
+    ".NNNNN..",
+    "..NNN...",
+    "........"
+   ]
+  },
+  {
+   "name": "croissant",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    "........",
+    "...CC...",
+    ".OCOOCO.",
+    "OCOCCOCO",
+    "CO....OC",
+    "C......C",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "donut",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    "..MMMM..",
+    ".MYMMBM.",
+    "MMM..MMM",
+    "MMM..MMM",
+    ".MBMMYM.",
+    "..MMMM..",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "cookie",
+   "games": [
+    "a"
+   ],
+   "rows": [
+    "..CCCC..",
+    ".CCNCCC.",
+    "CCCCCNCC",
+    "CNCCCCCC",
+    "CCCCNCCC",
+    ".CNCCCC.",
+    "..CCCC..",
+    "........"
+   ]
+  },
+  {
+   "name": "steam",
+   "games": [
+    "a",
+    "h"
+   ],
+   "rows": [
+    "........",
+    "........",
+    ".MM.MM..",
+    "MMMMMMM.",
+    ".MMMMM..",
+    "..MMM...",
+    "...M....",
+    "........"
+   ]
+  },
+  {
+   "name": "flag",
+   "games": [
+    "f"
+   ],
+   "rows": [
+    "KRRRRR..",
+    "KRRRRRR.",
+    "KWWWWW..",
+    "KWWWWWW.",
+    "KBBBBB..",
+    "K.......",
+    "K.......",
+    "K......."
+   ]
+  },
+  {
+   "name": "globe",
+   "games": [
+    "f"
+   ],
+   "rows": [
+    "..BBBB..",
+    ".BGGBBB.",
+    "BGGGBBGB",
+    "BBGBBGGB",
+    "BBBBBGGB",
+    "BGBBBBGB",
+    ".BGGBBB.",
+    "..BBBB.."
+   ]
+  },
+  {
+   "name": "plane",
+   "games": [
+    "f"
+   ],
+   "rows": [
+    "...S....",
+    "...S....",
+    "..SSS...",
+    "SSSSSSS.",
+    "...S....",
+    "...S....",
+    "..SSS...",
+    "........"
+   ]
+  },
+  {
+   "name": "pin",
+   "games": [
+    "f",
+    "a"
+   ],
+   "rows": [
+    "..RRR...",
+    ".RRWRR..",
+    ".RWWWR..",
+    ".RRWRR..",
+    "..RRR...",
+    "...R....",
+    "...R....",
+    "........"
+   ]
+  },
+  {
+   "name": "brush",
+   "games": [
+    "c"
+   ],
+   "rows": [
+    "......NN",
+    ".....NN.",
+    "....NN..",
+    "...NN...",
+    "..SS....",
+    ".RR.....",
+    "RR......",
+    "R......."
+   ]
+  },
+  {
+   "name": "frame",
+   "games": [
+    "c"
+   ],
+   "rows": [
+    "CCCCCCCC",
+    "CBBBBBBC",
+    "CBBYBBBC",
+    "CBGGBBBC",
+    "CGGGGGBC",
+    "CGGGGGGC",
+    "CCCCCCCC",
+    "........"
+   ]
+  },
+  {
+   "name": "bubble",
+   "games": [
+    "c",
+    "s"
+   ],
+   "rows": [
+    ".PPPPPP.",
+    "PPPPPPPP",
+    "PWPWPWPP",
+    "PPPPPPPP",
+    ".PPPPPP.",
+    "..PP....",
+    ".P......",
+    "........"
+   ]
+  },
+  {
+   "name": "laugh",
+   "games": [
+    "c"
+   ],
+   "rows": [
+    "..YYYY..",
+    ".YYYYYY.",
+    "YKYYYYKY",
+    "YYYYYYYY",
+    "YKYYYYKY",
+    ".YKKKKY.",
+    "..YYYY..",
+    "........"
+   ]
+  },
+  {
+   "name": "palette",
+   "games": [
+    "c"
+   ],
+   "rows": [
+    "..CCCC..",
+    ".CRCCBC.",
+    "CCCCCCCC",
+    "CYC..CCC",
+    "CCC..CGC",
+    ".CCCCCC.",
+    "..CC....",
+    "........"
+   ]
+  },
+  {
+   "name": "book",
+   "games": [
+    "b"
+   ],
+   "rows": [
+    ".BBBBBB.",
+    ".BYYYYB.",
+    ".BBBBBB.",
+    ".BBBBBB.",
+    ".BBBBBB.",
+    ".BBBBBB.",
+    ".LLLLLL.",
+    "........"
+   ]
+  },
+  {
+   "name": "openbook",
+   "games": [
+    "b"
+   ],
+   "rows": [
+    "........",
+    "LLL..LLL",
+    "LDDLLDDL",
+    "LLLLLLLL",
+    "LDDLLDDL",
+    "LLLLLLLL",
+    "NNNNNNNN",
+    "........"
+   ]
+  },
+  {
+   "name": "bookmark",
+   "games": [
+    "b"
+   ],
+   "rows": [
+    "..RRRR..",
+    "..RRRR..",
+    "..RRRR..",
+    "..RRRR..",
+    "..RRRR..",
+    "..R..R..",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "quill",
+   "games": [
+    "b",
+    "s"
+   ],
+   "rows": [
+    "......PP",
+    ".....PPP",
+    "....PPP.",
+    "...PPP..",
+    "..PPP...",
+    "..KP....",
+    ".K......",
+    "K......."
+   ]
+  },
+  {
+   "name": "glasses",
+   "games": [
+    "b"
+   ],
+   "rows": [
+    "........",
+    "........",
+    "KKK..KKK",
+    "KBBKKBBK",
+    "KBBK.BBK",
+    ".KK..KK.",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "clapper",
+   "games": [
+    "s"
+   ],
+   "rows": [
+    "KWKWKWK.",
+    "KKKKKKKK",
+    "DDDDDDDD",
+    "DWWWWWWD",
+    "DDDDDDDD",
+    "DWWWWWWD",
+    "DDDDDDDD",
+    "........"
+   ]
+  },
+  {
+   "name": "reel",
+   "games": [
+    "s"
+   ],
+   "rows": [
+    "..DDDD..",
+    ".DSDDSD.",
+    "DDDDDDDD",
+    "DSDDDDSD",
+    "DDDDDDDD",
+    ".DSDDSD.",
+    "..DDDD..",
+    "........"
+   ]
+  },
+  {
+   "name": "popcorn",
+   "games": [
+    "s"
+   ],
+   "rows": [
+    ".LYLLY..",
+    "LLYLLYL.",
+    "RLRLRLR.",
+    ".RLRLR..",
+    ".RLRLR..",
+    ".RLRLR..",
+    "..RRRR..",
+    "........"
+   ]
+  },
+  {
+   "name": "megaphone",
+   "games": [
+    "s"
+   ],
+   "rows": [
+    "......RR",
+    "....RRRR",
+    "KKRRRRRR",
+    "KKRRRRRR",
+    "....RRRR",
+    "......RR",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "camera",
+   "games": [
+    "s"
+   ],
+   "rows": [
+    "........",
+    ".DD.....",
+    "DDDDDDD.",
+    "DDDSDDD.",
+    "DDSBSDD.",
+    "DDDSDDD.",
+    "DDDDDDD.",
+    "........"
+   ]
+  },
+  {
+   "name": "gem",
+   "games": [
+    "y"
+   ],
+   "rows": [
+    "........",
+    "..TTTT..",
+    ".TWTTPT.",
+    "TTTTTTTT",
+    ".TTTTPT.",
+    "..TTPT..",
+    "...TT...",
+    "........"
+   ]
+  },
+  {
+   "name": "bubbles",
+   "games": [
+    "y"
+   ],
+   "rows": [
+    "....BB..",
+    "...B..B.",
+    "...B..B.",
+    "....BB..",
+    ".BB.....",
+    "B.WB....",
+    "B..B....",
+    ".BB....."
+   ]
+  },
+  {
+   "name": "fish",
+   "games": [
+    "y"
+   ],
+   "rows": [
+    "........",
+    "..TTT...",
+    ".TTTTT.T",
+    "TKTTTTTT",
+    "TTTTTTTT",
+    ".TTTTT.T",
+    "..TTT...",
+    "........"
+   ]
+  },
+  {
+   "name": "anchor",
+   "games": [
+    "y"
+   ],
+   "rows": [
+    "...DD...",
+    "..D..D..",
+    "...DD...",
+    "DDDDDDD.",
+    "...DD...",
+    "D..DD..D",
+    "DD.DD.DD",
+    ".DDDDDD."
+   ]
+  },
+  {
+   "name": "shell",
+   "games": [
+    "y"
+   ],
+   "rows": [
+    "........",
+    "...MM...",
+    "..MLMM..",
+    ".MLMLMM.",
+    "MLMLMLMM",
+    "MMMMMMMM",
+    "..MMMM..",
+    "........"
+   ]
+  },
+  {
+   "name": "person",
+   "games": [
+    "h"
+   ],
+   "rows": [
+    "...PP...",
+    "..PPPP..",
+    "...PP...",
+    ".PPPPPP.",
+    "P.PPPP.P",
+    "..PPPP..",
+    "..P..P..",
+    "..P..P.."
+   ]
+  },
+  {
+   "name": "chart",
+   "games": [
+    "m"
+   ],
+   "rows": [
+    "........",
+    "......G.",
+    "......G.",
+    "...T..G.",
+    "...T..G.",
+    "P..T..G.",
+    "P..T..G.",
+    "KKKKKKKK"
+   ]
+  },
+  {
+   "name": "target",
+   "games": [
+    "m",
+    "h"
+   ],
+   "rows": [
+    "..RRRR..",
+    ".RWWWWR.",
+    "RWRRRRWR",
+    "RWRYYRWR",
+    "RWRYYRWR",
+    "RWRRRRWR",
+    ".RWWWWR.",
+    "..RRRR.."
+   ]
+  },
+  {
+   "name": "heart",
+   "games": [
+    "*",
+    "a",
+    "h"
+   ],
+   "rows": [
+    "........",
+    ".RR.RR..",
+    "RRRRRRR.",
+    "RWRRRRR.",
+    "RRRRRRR.",
+    ".RRRRR..",
+    "..RRR...",
+    "...R...."
+   ]
+  },
+  {
+   "name": "check",
+   "games": [
+    "*"
+   ],
+   "rows": [
+    "........",
+    "......G.",
+    ".....GG.",
+    "G...GG..",
+    "GG.GG...",
+    ".GGG....",
+    "..G.....",
+    "........"
+   ]
+  },
+  {
+   "name": "plus",
+   "games": [
+    "*"
+   ],
+   "rows": [
+    "........",
+    "...P....",
+    "...P....",
+    ".PPWPP..",
+    "...P....",
+    "...P....",
+    "........",
+    "........"
+   ]
+  },
+  {
+   "name": "note",
+   "games": [
+    "*"
+   ],
+   "rows": [
+    "...TTTT.",
+    "...T..T.",
+    "...T..T.",
+    "...T..T.",
+    ".TTT.TT.",
+    "TTTTTTT.",
+    ".TT..TT.",
+    "........"
+   ]
+  }
+ ]
+}
