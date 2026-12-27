@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { burst } from './burst.js'
 import {
   FLAG_QUESTIONS,
   FLAG_ROUND_SECONDS,
@@ -71,11 +72,12 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
     setPhase('playing')
   }
 
-  function choose(optIndex) {
+  function choose(optIndex, e) {
     if (picked != null) return
     const q = quiz[index]
     setPicked(optIndex)
     if (optIndex === q.answer) {
+      burst(e?.currentTarget, 'f')
       setScore((s) => s + POINTS_PER_CORRECT)
       setCorrect((c) => c + 1)
     }
@@ -193,7 +195,7 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
             placeholder="Your name"
             maxLength={16}
           />
-          <button className="btn-share" onClick={shareChallenge}>
+          <button data-burst="f" className="btn-share" onClick={shareChallenge}>
             {challenge ? 'Challenge them back' : 'Challenge a friend'}
           </button>
           {shareMsg && <p className="share-msg">{shareMsg}</p>}
@@ -246,7 +248,7 @@ export default function FlagMatch({ challenge, name, setName, onHome }) {
               key={i}
               className={`quiz-choice ${state}`}
               disabled={picked != null}
-              onClick={() => choose(i)}
+              onClick={(e) => choose(i, e)}
             >
               {opt}
             </button>

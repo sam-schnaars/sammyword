@@ -82,7 +82,7 @@ export default function External({ game, name, setName, onHome }) {
             Name for the leaderboard (optional)
             <input value={name || ''} maxLength={16} onChange={(e) => setName(e.target.value)} />
           </label>
-          <button className="cap-btn" disabled={score == null} onClick={save}>Save my score</button>
+          <button className="cap-btn" data-burst={game.store} disabled={score == null} onClick={save}>Save my score</button>
         </section>
       ) : (
         <section className="ext-report">

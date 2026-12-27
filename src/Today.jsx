@@ -61,7 +61,10 @@ export default function Today({ name, onPick, notice }) {
       <button key={g.mode} className="td-row" onClick={() => onPick(g.mode)}>
         <span className="td-icon" aria-hidden><Sprite name={g.sprite} size={36} /></span>
         <span className="td-row-text">
-          <span className="td-row-title">{g.title}</span>
+          <span className="td-row-title">
+            {g.title}
+            {g.fresh && !done && <span className="td-new">new today</span>}
+          </span>
           <span className={`td-row-sub ${done ? 'done' : ''}`}>{done ? `Done today · ${done}` : g.blurb}</span>
         </span>
         {run > 1 && <span className="td-flame">🔥{run}</span>}

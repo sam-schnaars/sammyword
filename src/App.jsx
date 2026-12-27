@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { burst } from './burst.js'
 import './App.css'
 import {
   HEART,
@@ -286,6 +287,7 @@ export default function App() {
     if (isValid) {
       const points = scoreForWord(currentWord)
       hapticForWord(currentWord.length) // stronger, length-scaled buzz on mobile
+      burst(document.querySelector('.word-bubble') || tileRefs.current[selection[selection.length - 1]], 'w', { count: Math.min(currentWord.length + 1, 8) })
       setScore((s) => s + points)
       setFound((f) => [{ word: currentWord, points }, ...f])
       const key = Date.now()
@@ -746,7 +748,7 @@ function ShareBlock({ name, setName, onShare, shareMsg, label }) {
   return (
     <>
       <NameRow name={name} setName={setName} />
-      <button className="btn-share" onClick={onShare}>{label}</button>
+      <button data-burst="w" className="btn-share" onClick={onShare}>{label}</button>
       {shareMsg && <p className="share-msg">{shareMsg}</p>}
     </>
   )
@@ -779,7 +781,7 @@ function DailyResult({ score, found, name, setName, onShare, shareMsg, onNew, da
       <p>{found.length} word{found.length === 1 ? '' : 's'} found</p>
       <NameRow name={name} setName={setName} />
       <DailyBoard game="wh" store="w" day={dailyDate} score={score} post={firstToday} name={name} format={pad4} />
-      <button className="btn-share" onClick={onShare}>Challenge a friend</button>
+      <button data-burst="w" className="btn-share" onClick={onShare}>Challenge a friend</button>
       {shareMsg && <p className="share-msg">{shareMsg}</p>}
       <FoundList found={found} />
       <button className="btn-start" onClick={onNew}>New Game</button>

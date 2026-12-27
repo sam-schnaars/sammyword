@@ -73,3 +73,11 @@ export function save(day, result) {
     /* private mode */
   }
 }
+
+/** Time until the next day's questions (local midnight), as "5h 12m". */
+export function untilNext(now = new Date()) {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  const mins = Math.max(1, Math.ceil((next - now) / 60000))
+  const h = Math.floor(mins / 60)
+  return h ? `${h}h ${mins % 60}m` : `${mins}m`
+}

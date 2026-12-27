@@ -244,13 +244,13 @@ export default function Books({ room: startRoom, name, setName, onHome }) {
                   {!done.finished && (
                     <button className="bk-btn ghost" onClick={() => openPart(view.id, done.part + 1)}>Keep reading</button>
                   )}
-                  <button className="bk-btn" onClick={share}>Invite friends</button>
+                  <button data-burst="b" className="bk-btn" onClick={share}>Invite friends</button>
                   <button className="bk-btn ghost" onClick={() => setView({ screen: 'shelf' })}>Shelf</button>
                 </div>
               </div>
             ) : (
               <>
-                <button className="bk-btn big" onClick={markRead} disabled={busy}>
+                <button className="bk-btn big" data-burst="b" onClick={markRead} disabled={busy}>
                   {already ? `✓ Read · mark part ${view.part} again` : `✓ I read part ${view.part}`}
                 </button>
                 <p className="bk-dim">Finishing one part a day keeps your streak.</p>
@@ -291,7 +291,7 @@ export default function Books({ room: startRoom, name, setName, onHome }) {
               Continue · part {nextPart(book.id)}
             </button>
           ) : (
-            <button className="bk-btn big" onClick={() => commit(book)} disabled={busy}>
+            <button className="bk-btn big" data-burst="b" onClick={() => commit(book)} disabled={busy}>
               {club?.book ? 'Switch the club to this book' : 'Commit: one part a day'}
             </button>
           )}
@@ -311,7 +311,7 @@ export default function Books({ room: startRoom, name, setName, onHome }) {
       <header className="bk-bar">
         <button className="bk-back" onClick={onHome} aria-label="Back to modes">←</button>
         <span className="bk-bar-title">📚 BOOK CLUB</span>
-        <button className="bk-share" onClick={share} disabled={local}>Invite</button>
+        <button data-burst="b" className="bk-share" onClick={share} disabled={local}>Invite</button>
       </header>
 
       {current ? (
@@ -360,7 +360,7 @@ export default function Books({ room: startRoom, name, setName, onHome }) {
             ))}
           </ul>
           {!others.length && !local && (
-            <button className="bk-link" onClick={share}>Invite a friend to read along →</button>
+            <button data-burst="b" className="bk-link" onClick={share}>Invite a friend to read along →</button>
           )}
           {!name && (
             <label className="bk-name">

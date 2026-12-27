@@ -4,6 +4,16 @@ import UIKit
 /// satisfying double-thump for the big ones. (No-op on devices without a Taptic
 /// Engine / in the simulator.)
 enum Haptics {
+    /// A light tick for steppers and the Random Cafe spin.
+    static func tick() {
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    /// A light, crisp tap under a pixel burst (Bursts.swift).
+    static func burst() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.7)
+    }
+
     /// A firm tap for a button that sends something (Random Cafe's invite).
     static func send() {
         let generator = UIImpactFeedbackGenerator(style: .medium)

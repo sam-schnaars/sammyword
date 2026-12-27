@@ -1,4 +1,5 @@
 import CoreLocation
+import MapKit
 import SwiftUI
 
 /// Random Cafe: chance picks a cafe near you; you pick the day, the time and
@@ -37,7 +38,8 @@ private struct CafePlanner: View {
     @State private var place = ""
     @State private var found: RandomCafe.Found?
     @State private var cafe: RandomCafe.Cafe?
-    @State private var reel = ""
+    @State private var reel: RandomCafe.Cafe?   // the cafe the spin is passing over
+    @State private var here: CLLocationCoordinate2D?
     @State private var shown = Set<String>()
     @State private var day = 0
     @State private var time = RandomCafe.defaultTime()
@@ -69,8 +71,9 @@ private struct CafePlanner: View {
                 .fixedSize(horizontal: false, vertical: true)
             PixelActionButton(title: phase == .loading ? "FINDING CAFES…" : "USE MY LOCATION") {
                 find {
-                    let here = try await locator.locate()
-                    return try await RandomCafe.near(here)
+                    let me = try await locator.locate()
+                    here = me
+                    return try await RandomCafe.near(me)
                 }
             }
             .disabled(phase == .loading)
@@ -100,6 +103,7 @@ private struct CafePlanner: View {
     private func searchPlace() {
         let q = place.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return }
+        here = nil
         find { try await RandomCafe.near(place: q) }
     }
 
@@ -126,15 +130,32 @@ private struct CafePlanner: View {
 
     // MARK: Spin
 
-    private var spinner: some View {
-        Text(reel)
-            .font(Pixel.mono(20, .bold))
-            .foregroundColor(Pixel.gold)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .frame(maxWidth: .infinity, minHeight: 130)
-            .padding(.horizontal, 10)
-            .pixelBox(Pixel.featured, step: 3)
+    private var spinner: some View { map }
+
+    /// The map stays on screen through the spin and the plan, so it never
+    /// reloads: it glides after the spin, then settles on the pick.
+    @ViewBuilder private var map: some View {
+        if let found {
+            ZStack(alignment: .bottom) {
+                CafeMapView(cafes: found.cafes, center: found.center, focus: reel,
+                            picked: phase == .spinning ? nil : cafe, here: here)
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: Look.sleek ? 26 : 0, style: .continuous))
+                    .shadow(color: Color(hex: 0x14102E).opacity(0.12), radius: 15, y: 8)
+                    // Coffee pops out of the pin when the spin lands.
+                    .burst(.randomCafe, when: phase == .plan && cafe != nil, count: 6)
+                if phase == .spinning, let reel {
+                    HStack(spacing: 6) {
+                        Text("picking…").font(.system(size: 13)).foregroundColor(.secondary)
+                        Text(reel.name).font(.system(size: 18, design: .serif)).foregroundColor(.black).lineLimit(1)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(12)
+                    .transition(.opacity)
+                }
+            }
+        }
     }
 
     @MainActor
@@ -143,10 +164,18 @@ private struct CafePlanner: View {
         shown.insert(choice.id)
         if cafes.count > 1 && !reduceMotion {
             phase = .spinning
-            for i in 0..<14 {
-                reel = cafes.randomElement()?.name ?? ""
-                try? await Task.sleep(nanoseconds: UInt64((45 + Double(i * i) * 2.2) * 1_000_000))
+            cafe = nil
+            var last: RandomCafe.Cafe?
+            for i in 1...12 {
+                // Hop to a different cafe each step, slowing down like a wheel.
+                var next = cafes.randomElement()
+                while next == last, cafes.count > 1 { next = cafes.randomElement() }
+                last = next
+                reel = next
+                Haptics.tick()
+                try? await Task.sleep(nanoseconds: UInt64((90 + Double(i * i) * 3) * 1_000_000))
             }
+            reel = nil
         }
         cafe = choice
         status = .idle
@@ -170,6 +199,7 @@ private struct CafePlanner: View {
 
     @ViewBuilder private var plan: some View {
         if let cafe, let found {
+            map
             VStack(alignment: .leading, spacing: 8) {
                 PixelText("YOUR RANDOM CAFE", scale: 1.5, color: Pixel.gold, shadow: nil)
                 Text(cafe.name)
@@ -200,12 +230,7 @@ private struct CafePlanner: View {
             chips(days.indices.map { days[$0].label }, selected: days[day].label) { label in
                 day = days.firstIndex { $0.label == label } ?? 0
             }
-            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                .font(Pixel.mono(14, .bold))
-                .foregroundColor(Pixel.cream)
-                .tint(Pixel.gold)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .pixelBox(Pixel.row, step: 2)
+            CafeTimePicker(time: $time)
 
             PixelText("WHERE TO MEET (OPTIONAL)", scale: 1.5, color: Pixel.gold, shadow: nil)
             TextField("", text: $spot, prompt: Text("e.g. out front, by the big window").foregroundColor(Pixel.muted.opacity(0.7)))
@@ -330,14 +355,14 @@ private struct PulseSendButton: View {
                     .padding(.vertical, 15)
                     .background {
                         if Look.sleek {
-                            RoundedRectangle(cornerRadius: 8).fill(Clean.gradient)
+                            RoundedRectangle(cornerRadius: 999).fill(Clean.gradient)
                         } else {
                             Rectangle().fill(fill).overlay(Rectangle().strokeBorder(Color(hex: 0x0A0818), lineWidth: 4))
                         }
                     }
                     .background {
                         // The soft ring that swells and fades with each breath.
-                        RoundedRectangle(cornerRadius: Look.sleek ? 12 : 2)
+                        RoundedRectangle(cornerRadius: Look.sleek ? 999 : 2, style: .continuous)
                             .fill(fill.opacity(breathe && !done ? 0 : 0.35))
                             .padding(breathe && !done ? -9 : 0)
                     }
@@ -345,6 +370,7 @@ private struct PulseSendButton: View {
             .buttonStyle(PressScale())
             .scaleEffect(breathe && !done ? 1.025 : 1)
             .disabled(done)
+            .burst(.randomCafe, when: status == .staged || status == .sent, count: 7)
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { breathe = true }
@@ -365,5 +391,264 @@ private struct PressScale: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Map
+
+/// Random Cafe's map: Apple Maps without its own points of interest, every
+/// nearby cafe as a soft dot, you as a blue dot, and the pick as a gradient
+/// pin. Mirrors src/CafeMap.jsx. iOS 17 gets the camera glide and a tilted
+/// 3D landing; iOS 16 shows the same pins on the classic map.
+struct CafeMapView: View {
+    let cafes: [RandomCafe.Cafe]
+    let center: RandomCafe.Center
+    let focus: RandomCafe.Cafe?
+    let picked: RandomCafe.Cafe?
+    let here: CLLocationCoordinate2D?
+
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            ModernCafeMap(cafes: cafes, focus: focus, picked: picked, here: here)
+        } else {
+            LegacyCafeMap(cafes: cafes, center: center, focus: focus, picked: picked)
+        }
+    }
+}
+
+extension RandomCafe.Cafe {
+    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lng) }
+}
+
+/// One cafe on the map: a dot, a bigger teal dot while the spin passes over
+/// it, or the gradient pin with its name once picked.
+private struct CafeMarker: View {
+    enum Kind { case dot, hop, pick }
+    let kind: Kind
+    let name: String
+    @State private var pulse = false
+
+    var body: some View {
+        switch kind {
+        case .dot:
+            Circle().fill(Color(hex: 0x9B8CF2)).frame(width: 12, height: 12)
+                .overlay(Circle().stroke(.white, lineWidth: 2))
+                .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+        case .hop:
+            Circle().fill(Color(hex: 0x36A3A0)).frame(width: 18, height: 18)
+                .overlay(Circle().stroke(.white, lineWidth: 2))
+                .background(Circle().fill(Color(hex: 0x36A3A0).opacity(0.25)).frame(width: 32, height: 32))
+        case .pick:
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().fill(Color(hex: 0x36A3A0).opacity(pulse ? 0 : 0.45))
+                        .frame(width: pulse ? 80 : 24, height: pulse ? 80 : 24)
+                        .offset(y: 22)
+                    Text("☕").font(.system(size: 20))
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Clean.gradient))
+                        .overlay(Circle().stroke(.white, lineWidth: 3))
+                        .shadow(color: Color(hex: 0x14102E).opacity(0.35), radius: 9, y: 6)
+                }
+                Text(name)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.black)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Capsule().fill(.white))
+                    .shadow(color: Color(hex: 0x14102E).opacity(0.18), radius: 5, y: 2)
+            }
+            .onAppear {
+                withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { pulse = true }
+            }
+        }
+    }
+}
+
+private func markerKind(_ c: RandomCafe.Cafe, focus: RandomCafe.Cafe?, picked: RandomCafe.Cafe?) -> CafeMarker.Kind {
+    if let picked { return c.id == picked.id ? .pick : .dot }
+    return c.id == focus?.id ? .hop : .dot
+}
+
+@available(iOS 17.0, *)
+private struct ModernCafeMap: View {
+    let cafes: [RandomCafe.Cafe]
+    let focus: RandomCafe.Cafe?
+    let picked: RandomCafe.Cafe?
+    let here: CLLocationCoordinate2D?
+    @State private var camera: MapCameraPosition = .automatic
+
+    var body: some View {
+        Map(position: $camera, interactionModes: [.pan, .zoom, .pitch]) {
+            if let here {
+                Annotation("You", coordinate: here) {
+                    Circle().fill(Color(hex: 0x2F7BF6)).frame(width: 16, height: 16)
+                        .overlay(Circle().stroke(.white, lineWidth: 3))
+                        .background(Circle().fill(Color(hex: 0x2F7BF6).opacity(0.2)).frame(width: 30, height: 30))
+                }
+                .annotationTitles(.hidden)
+            }
+            ForEach(cafes) { c in
+                Annotation(c.name, coordinate: c.coordinate, anchor: c.id == picked?.id ? .bottom : .center) {
+                    CafeMarker(kind: markerKind(c, focus: focus, picked: picked), name: c.name)
+                }
+                .annotationTitles(.hidden)
+            }
+        }
+        .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+        .mapControls { MapCompass() }
+        .onChange(of: focus?.id) { _, _ in
+            guard picked == nil, let f = focus else { return }
+            withAnimation(.easeInOut(duration: 0.18)) {
+                camera = .camera(MapCamera(centerCoordinate: f.coordinate, distance: 2600))
+            }
+        }
+        .onChange(of: picked?.id) { _, _ in
+            guard let p = picked else { return }
+            withAnimation(.easeInOut(duration: 0.9)) {
+                camera = .camera(MapCamera(centerCoordinate: p.coordinate, distance: 900, heading: 0, pitch: 50))
+            }
+        }
+        .onAppear {
+            if let p = picked { camera = .camera(MapCamera(centerCoordinate: p.coordinate, distance: 900, heading: 0, pitch: 50)) }
+        }
+    }
+}
+
+private struct LegacyCafeMap: View {
+    let cafes: [RandomCafe.Cafe]
+    let center: RandomCafe.Center
+    let focus: RandomCafe.Cafe?
+    let picked: RandomCafe.Cafe?
+    @State private var region: MKCoordinateRegion
+
+    init(cafes: [RandomCafe.Cafe], center: RandomCafe.Center, focus: RandomCafe.Cafe?, picked: RandomCafe.Cafe?) {
+        self.cafes = cafes
+        self.center = center
+        self.focus = focus
+        self.picked = picked
+        _region = State(initialValue: MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: center.lat, longitude: center.lng),
+            span: MKCoordinateSpan(latitudeDelta: 0.025, longitudeDelta: 0.025)))
+    }
+
+    var body: some View {
+        Map(coordinateRegion: $region, annotationItems: cafes) { c in
+            MapAnnotation(coordinate: c.coordinate) {
+                CafeMarker(kind: markerKind(c, focus: focus, picked: picked), name: c.name)
+            }
+        }
+        .onChange(of: focus?.id) { _ in
+            guard picked == nil, let f = focus else { return }
+            withAnimation(.easeInOut(duration: 0.18)) { region.center = f.coordinate }
+        }
+        .onChange(of: picked?.id) { _ in
+            guard let p = picked else { return }
+            withAnimation(.easeInOut(duration: 0.6)) {
+                region = MKCoordinateRegion(center: p.coordinate, span: MKCoordinateSpan(latitudeDelta: 0.008, longitudeDelta: 0.008))
+            }
+        }
+    }
+}
+
+// MARK: - Time
+
+/// Random Cafe's time picker: the time big, ‹ › to move it 15 minutes, quick
+/// picks for the usual coffee hours, and a tap on the time to dial in any
+/// time at all. Mirrors src/TimePicker.jsx.
+struct CafeTimePicker: View {
+    @Binding var time: Date
+    @State private var exact = false
+
+    private static let quick: [(String, Int, Int)] = [
+        ("morning", 8, 30), ("brunch", 10, 30), ("lunch", 12, 30), ("afternoon", 15, 0), ("evening", 18, 30),
+    ]
+
+    private var parts: (clock: String, ampm: String) {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let h = c.hour ?? 0, m = c.minute ?? 0
+        return ("\(h % 12 == 0 ? 12 : h % 12):\(String(format: "%02d", m))", h < 12 ? "am" : "pm")
+    }
+
+    private func isOn(_ h: Int, _ m: Int) -> Bool {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
+        return c.hour == h && c.minute == m
+    }
+
+    private func step(_ minutes: Int) {
+        let cal = Calendar.current
+        let c = cal.dateComponents([.hour, .minute], from: time)
+        let total = ((c.hour ?? 0) * 60 + (c.minute ?? 0) + minutes)
+        let snapped = (Int((Double(total) / 15).rounded()) * 15 + 1440) % 1440
+        time = cal.date(bySettingHour: snapped / 60, minute: snapped % 60, second: 0, of: time) ?? time
+        Haptics.tick()
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                stepButton("chevron.left", "15 minutes earlier") { step(-15) }
+                Button { withAnimation(.easeOut(duration: 0.2)) { exact.toggle() } } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(parts.clock).font(.system(size: 54, weight: .regular, design: .serif)).monospacedDigit()
+                        Text(parts.ampm).font(.system(size: 20, design: .serif)).foregroundColor(.secondary)
+                    }
+                    .foregroundColor(Look.sleek ? .black : Pixel.gold)
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Time \(parts.clock) \(parts.ampm). Tap to choose any time.")
+                stepButton("chevron.right", "15 minutes later") { step(15) }
+            }
+            if exact {
+                DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxHeight: 150)
+                    .clipped()
+                    .transition(.opacity)
+            }
+            HStack(spacing: 6) {
+                ForEach(Self.quick, id: \.0) { q in
+                    quickButton(q.0, q.1, q.2)
+                }
+            }
+        }
+    }
+
+    private func quickButton(_ name: String, _ h: Int, _ m: Int) -> some View {
+                    Button {
+                        time = Calendar.current.date(bySettingHour: h, minute: m, second: 0, of: time) ?? time
+                        Haptics.tick()
+                    } label: {
+                        VStack(spacing: 2) {
+                            Text(name).font(.system(size: 11, weight: .medium))
+                            Text("\(h % 12 == 0 ? 12 : h % 12):\(String(format: "%02d", m)) \(h < 12 ? "am" : "pm")")
+                                .font(.system(size: 10)).foregroundColor(.secondary)
+                        }
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(RoundedRectangle(cornerRadius: 999).fill(.white))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 999)
+                                .strokeBorder(isOn(h, m) ? AnyShapeStyle(Clean.gradient) : AnyShapeStyle(Color(hex: 0xE5E7EB)),
+                                              lineWidth: isOn(h, m) ? 1.5 : 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn(h, m) ? .isSelected : [])
+    }
+
+    private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .light))
+                .foregroundColor(.black)
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(.white))
+                .overlay(Circle().strokeBorder(Color(hex: 0xE5E7EB)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }

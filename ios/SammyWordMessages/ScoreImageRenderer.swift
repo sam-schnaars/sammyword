@@ -29,37 +29,52 @@ enum ScoreImageRenderer {
         }
     }
 
-    // MARK: Our games (pixel-art look)
+    // MARK: Our games (the sleek look, like the app)
 
-    /// The app's dusk sky in hard bands, with a few stars.
+    /// White, with the signature green → teal → lavender band along the top
+    /// and the faintest pastel wash at the bottom.
     private static func dusk(_ cg: CGContext, _ size: CGFloat) {
-        let bands: [UInt] = [0x0B0A1F, 0x100E2A, 0x161335, 0x1E1842, 0x281E4F, 0x34245A]
-        let h = size / CGFloat(bands.count)
-        for (i, c) in bands.enumerated() {
-            UIColor(hex: c).setFill()
-            cg.fill(CGRect(x: 0, y: CGFloat(i) * h, width: size, height: h + 1))
+        UIColor.white.setFill()
+        cg.fill(CGRect(x: 0, y: 0, width: size, height: size))
+        let colors = [UIColor(hex: 0x6FB98A).cgColor, UIColor(hex: 0x36A3A0).cgColor, UIColor(hex: 0x9B8CF2).cgColor] as CFArray
+        let wash = [UIColor(hex: 0xD6EEDD, alpha: 0).cgColor, UIColor(hex: 0xE3DDFC, alpha: 0.45).cgColor] as CFArray
+        let space = CGColorSpaceCreateDeviceRGB()
+        if let g = CGGradient(colorsSpace: space, colors: wash, locations: [0, 1]) {
+            cg.drawLinearGradient(g, start: CGPoint(x: 0, y: size * 0.6), end: CGPoint(x: 0, y: size), options: [])
         }
-        UIColor(hex: 0xC9CFFF).setFill()
-        for (x, y) in [(0.07, 0.07), (0.2, 0.18), (0.86, 0.1), (0.93, 0.27), (0.62, 0.05), (0.12, 0.4)] {
-            cg.fill(CGRect(x: size * x, y: size * y, width: size * 0.012, height: size * 0.012))
+        if let g = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.5, 1]) {
+            cg.saveGState()
+            cg.clip(to: CGRect(x: 0, y: 0, width: size, height: size * 0.014))
+            cg.drawLinearGradient(g, start: .zero, end: CGPoint(x: size, y: 0), options: [])
+            cg.restoreGState()
         }
     }
 
-    /// A chunky bevelled box like the app's buttons.
+    /// A super round box, white with a hairline, or tinted for right / wrong /
+    /// featured. Takes the old pixel palettes so the callers stay the same.
     private static func pixelBox(_ cg: CGContext, _ r: CGRect, fill: UInt, light: UInt, dark: UInt, step s: CGFloat) {
-        UIColor(hex: 0x0A0818).setFill()
-        cg.fill(r)
-        let inner = r.insetBy(dx: s, dy: s)
-        UIColor(hex: fill).setFill(); cg.fill(inner)
-        UIColor(hex: light).setFill()
-        cg.fill(CGRect(x: inner.minX, y: inner.minY, width: inner.width, height: s))
-        cg.fill(CGRect(x: inner.minX, y: inner.minY, width: s, height: inner.height))
-        UIColor(hex: dark).setFill()
-        cg.fill(CGRect(x: inner.minX, y: inner.maxY - s, width: inner.width, height: s))
-        cg.fill(CGRect(x: inner.maxX - s, y: inner.minY, width: s, height: inner.height))
+        let (bg, line): (UInt, UInt)
+        switch fill {
+        case 0x2E9E5B: (bg, line) = (0xEEF8F1, 0x6FB98A)   // right
+        case 0xB83A44: (bg, line) = (0xFEF2F2, 0xFCA5A5)   // wrong
+        case 0x1C173B: (bg, line) = (0xF4F4F5, 0xE4E4E7)   // empty
+        case 0x241E4A: (bg, line) = (0xFFFFFF, 0x36A3A0)   // featured
+        default:       (bg, line) = (0xFFFFFF, 0xD4D4D8)   // a tile
+        }
+        let radius = min(min(r.width, r.height) * 0.28, 26)
+        let path = UIBezierPath(roundedRect: r.insetBy(dx: 0.75, dy: 0.75), cornerRadius: radius)
+        UIColor(hex: bg).setFill(); path.fill()
+        UIColor(hex: line).setStroke(); path.lineWidth = 1.5; path.stroke()
     }
 
-    private static let gold = UIColor(hex: 0xFFC94A), cream = UIColor(hex: 0xF6EEDC), lilac = UIColor(hex: 0xA59CD6)
+    /// Big numbers and headings: the serif, like the app's sleek titles.
+    private static func serif(_ pt: CGFloat) -> UIFont {
+        let base = UIFont.systemFont(ofSize: pt, weight: .regular)
+        return base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: pt) } ?? base
+    }
+
+    // Teal accent, ink and a soft gray (the names are from the pixel days).
+    private static let gold = UIColor(hex: 0x36A3A0), cream = UIColor(hex: 0x111111), lilac = UIColor(hex: 0x71717A)
 
     /// Word Hunt: the score in big type and the best words as tiles.
     static func wordHunt(_ payload: ScorePayload, size: CGFloat) -> UIImage {
@@ -67,14 +82,14 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             let title = "WORD HUNT" + (payload.day.map { " · DAY \($0)" } ?? "")
-            text(title, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+            text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nletters", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("Today's\nletters", serif(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text(String(score), .monospacedDigitSystemFont(ofSize: size * 0.24, weight: .black), cream,
+            text(String(score), serif(size * 0.24), cream,
                  CGRect(x: 0, y: size * 0.17, width: size, height: size * 0.3))
             // The best words as little letter tiles.
             let words = Array(payload.marks.prefix(3))
@@ -87,7 +102,7 @@ enum ScoreImageRenderer {
                 for ch in letters {
                     pixelBox(cg, CGRect(x: x, y: y, width: tile, height: tile),
                              fill: 0x4A4870, light: 0x77749E, dark: 0x2A2848, step: size * 0.008)
-                    text(String(ch), .monospacedSystemFont(ofSize: tile * 0.6, weight: .heavy), cream,
+                    text(String(ch), .systemFont(ofSize: tile * 0.6, weight: .semibold), cream,
                          CGRect(x: x, y: y + tile * 0.12, width: tile, height: tile))
                     x += tile + gap
                 }
@@ -104,16 +119,16 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             let title = "FLAG MATCH" + (payload.day.map { " · DAY \($0)" } ?? "")
-            text(title, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+            text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nflags", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("Today's\nflags", serif(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text("\(score)", .monospacedDigitSystemFont(ofSize: size * 0.26, weight: .black), cream,
+            text("\(score)", serif(size * 0.26), cream,
                  CGRect(x: size * 0.02, y: size * 0.17, width: size * 0.56, height: size * 0.32), align: .right)
-            text("/\(Flags.questions)", .monospacedSystemFont(ofSize: size * 0.08, weight: .bold), gold,
+            text("/\(Flags.questions)", .systemFont(ofSize: size * 0.08, weight: .semibold), gold,
                  CGRect(x: size * 0.6, y: size * 0.36, width: size * 0.36, height: size * 0.1), align: .left)
             let n = Flags.questions, gap = size * 0.014
             let w = (size * 0.84 - gap * CGFloat(n - 1)) / CGFloat(n)
@@ -183,9 +198,9 @@ enum ScoreImageRenderer {
             let foot = payload.captionText == nil
                 ? "write a caption"
                 : "\(payload.senderName.map { "\($0)'s" } ?? "my") caption · write yours"
-            text(headline, .monospacedSystemFont(ofSize: size * 0.055, weight: .heavy), gold,
+            text(headline, .systemFont(ofSize: size * 0.055, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.78, width: size, height: size * 0.08), kern: 1.5)
-            text(foot, .monospacedSystemFont(ofSize: size * 0.045, weight: .bold), cream,
+            text(foot, .systemFont(ofSize: size * 0.045, weight: .semibold), cream,
                  CGRect(x: 0, y: size * 0.87, width: size, height: size * 0.08), kern: 0.5)
         }
     }
@@ -197,16 +212,16 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             let title = "SPACE FACTS" + (payload.day.map { " · DAY \($0)" } ?? "")
-            text(title, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+            text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nquiz", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("Today's\nquiz", serif(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text("\(score)", .monospacedDigitSystemFont(ofSize: size * 0.26, weight: .black), cream,
+            text("\(score)", serif(size * 0.26), cream,
                  CGRect(x: size * 0.02, y: size * 0.17, width: size * 0.56, height: size * 0.32), align: .right)
-            text("/\(SpaceFacts.perDay)", .monospacedSystemFont(ofSize: size * 0.08, weight: .bold), gold,
+            text("/\(SpaceFacts.perDay)", .systemFont(ofSize: size * 0.08, weight: .semibold), gold,
                  CGRect(x: size * 0.6, y: size * 0.36, width: size * 0.36, height: size * 0.1), align: .left)
             let n = SpaceFacts.perDay
             let marks = payload.marks.count == n ? payload.marks : Array(repeating: "", count: n)
@@ -231,15 +246,15 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             guard let m = payload.meetup else {
-                text("RANDOM\nCAFE", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("RANDOM\nCAFE", serif(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text(m.going ? "I'M IN ☕" : "RANDOM CAFE ☕", .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+            text(m.going ? "I'M IN ☕" : "RANDOM CAFE ☕", .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.08, width: size, height: size * 0.09), kern: 2)
             text(m.cafe, .systemFont(ofSize: size * 0.09, weight: .black), cream,
                  CGRect(x: size * 0.06, y: size * 0.22, width: size * 0.88, height: size * 0.26))
-            text(m.whenText, .monospacedSystemFont(ofSize: size * 0.06, weight: .bold), cream,
+            text(m.whenText, .systemFont(ofSize: size * 0.06, weight: .semibold), cream,
                  CGRect(x: 0, y: size * 0.52, width: size, height: size * 0.09))
             if !m.spot.isEmpty {
             text("Meet: \(m.spot)", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
@@ -254,22 +269,22 @@ enum ScoreImageRenderer {
         }
     }
 
-    /// Synillion: the depth in meters and a line of marks per set dived.
+    /// Synillion: today's score out of 100 and a line of marks per set.
     static func synillion(_ payload: ScorePayload, size: CGFloat) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             let cg = ctx.cgContext
             dusk(cg, size)
             text("SYNILLION" + (payload.day.map { " · DAY \($0)" } ?? ""),
-                 .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nwords", .monospacedSystemFont(ofSize: size * 0.12, weight: .black), cream,
+                text("Today's\nwords", serif(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text(depthMeters(score), .monospacedDigitSystemFont(ofSize: size * 0.13, weight: .black), cream,
+            text("\(score)/100", serif(size * 0.13), cream,
                  CGRect(x: 0, y: size * 0.2, width: size, height: size * 0.17))
-            text("DEEP", .monospacedSystemFont(ofSize: size * 0.05, weight: .bold), lilac,
+            text("TODAY", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: 0, y: size * 0.37, width: size, height: size * 0.07), kern: 3)
             let lines = Array(payload.marks.prefix(5))
             let rowH = size * 0.075
@@ -277,7 +292,7 @@ enum ScoreImageRenderer {
                 text(line, .systemFont(ofSize: size * 0.06), cream,
                      CGRect(x: 0, y: size * 0.47 + CGFloat(i) * rowH, width: size, height: rowH))
             }
-            text("\(payload.senderName ?? "I") dove \(depthMeters(score)) · can you go deeper?",
+            text("\(payload.senderName ?? "I") scored \(score)/100 · can you beat it?",
                  .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.04, y: size * 0.87, width: size * 0.92, height: size * 0.08))
         }
@@ -290,11 +305,11 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             text("BOOK CLUB" + (payload.day.map { " · DAY \($0)" } ?? ""),
-                 .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+                 .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.05, width: size, height: size * 0.09), kern: 2)
             // The book: a cover with a spine shadow and a gold band.
             let cover = CGRect(x: size * 0.3, y: size * 0.16, width: size * 0.4, height: size * 0.56)
-            UIColor(hex: 0x0A0818).setFill()
+            UIColor(white: 0, alpha: 0.07).setFill()
             cg.fill(cover.offsetBy(dx: size * 0.018, dy: size * 0.018))
             UIColor(hex: 0x7A2E2E).setFill()
             cg.fill(cover)
@@ -303,13 +318,14 @@ enum ScoreImageRenderer {
             UIColor(hex: 0xFFC94A).setFill()
             cg.fill(CGRect(x: cover.minX + size * 0.03, y: cover.minY + size * 0.08, width: cover.width - size * 0.03, height: size * 0.012))
             let serif = UIFont(name: "Georgia-Bold", size: size * 0.05) ?? .boldSystemFont(ofSize: size * 0.05)
-            text(payload.title ?? "A great book", serif, cream,
+            text(payload.title ?? "A great book", serif, UIColor(hex: 0xF6EEDC),  // cream on the red cover
+                
                  CGRect(x: cover.minX + size * 0.05, y: cover.minY + size * 0.14, width: cover.width - size * 0.08,
                         height: cover.height - size * 0.18), align: .left)
             if let score = payload.score {
                 let streak = payload.marks.first.flatMap { Int($0) } ?? 0
                 text("PART \(score)" + (streak > 1 ? " · \(streak) DAYS" : ""),
-                     .monospacedSystemFont(ofSize: size * 0.065, weight: .black),
+                     serif(size * 0.065),
                      UIColor(hex: 0xFF7A3B), CGRect(x: 0, y: size * 0.76, width: size, height: size * 0.09), kern: 1)
             }
             text("\(payload.senderName.map { "\($0) read" } ?? "I read") today · read along",
@@ -325,14 +341,16 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             let header = "SCREENPLAY" + (payload.day.map { " · DAY \($0)" } ?? "")
-            text(header, .monospacedSystemFont(ofSize: size * 0.06, weight: .heavy), gold,
+            text(header, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.05, width: size, height: size * 0.09), kern: 2)
             // The page, with a folded corner.
             let page = CGRect(x: size * 0.12, y: size * 0.16, width: size * 0.76, height: size * 0.6)
-            UIColor(hex: 0x0A0818).setFill()
+            UIColor(white: 0, alpha: 0.07).setFill()
             cg.fill(page.offsetBy(dx: size * 0.015, dy: size * 0.015))
             UIColor.white.setFill()
             cg.fill(page)
+            UIColor(hex: 0xE4E4E7).setStroke()
+            cg.stroke(page.insetBy(dx: 0.5, dy: 0.5), width: 1)
             let courier = { (pt: CGFloat, bold: Bool) -> UIFont in
                 UIFont(name: bold ? "Courier-Bold" : "Courier", size: pt)
                     ?? .monospacedSystemFont(ofSize: pt, weight: bold ? .bold : .regular)
@@ -349,7 +367,7 @@ enum ScoreImageRenderer {
                  CGRect(x: page.minX + size * 0.06, y: page.minY + size * 0.17, width: page.width - size * 0.12,
                         height: page.height - size * 0.2), align: .left)
             if let score = payload.score {
-                text(score == 1 ? "+1 LINE" : "+\(score) LINES", .monospacedSystemFont(ofSize: size * 0.07, weight: .black),
+                text(score == 1 ? "+1 LINE" : "+\(score) LINES", serif(size * 0.07),
                      cream, CGRect(x: 0, y: size * 0.78, width: size, height: size * 0.09), kern: 1)
             }
             text("\(payload.senderName.map { "\($0) wrote" } ?? "I wrote") today · your scene",

@@ -68,6 +68,14 @@ enum SpaceFacts {
         }
     }
 
+    /// Time until the next day's questions (local midnight): "5h 12m".
+    static func untilNext(now: Date = Date()) -> String {
+        let cal = Calendar.current
+        let next = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now)!)
+        let mins = max(1, Int((next.timeIntervalSince(now) / 60).rounded(.up)))
+        return mins >= 60 ? "\(mins / 60)h \(mins % 60)m" : "\(mins)m"
+    }
+
     // MARK: Today's result ("10110111": right/wrong per question)
 
     private static let key = "sw-space"

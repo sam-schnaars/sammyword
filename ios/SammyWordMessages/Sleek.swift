@@ -43,14 +43,15 @@ enum Clean {
 
 /// What a box looks like in Sleek, read from its pixel palette.
 enum CleanStyle: Equatable {
-    case card, button, featured, selected, right, wrong
+    case card, tile, button, featured, selected, right, wrong
     case tint(UInt)
 
     init(_ palette: PixelPalette) {
         switch palette.fillHex {
         case 0x3FBF6F: self = .button                    // Pixel.button
         case 0x2E2358: self = .featured                  // Pixel.featured
-        case 0x241E4A, 0x1C173B, 0x4A4870: self = .card  // Pixel.panel, Pixel.row, a Word Hunt tile
+        case 0x241E4A, 0x1C173B: self = .card            // Pixel.panel, Pixel.row
+        case 0x4A4870: self = .tile                      // a Word Hunt tile
         case 0x7AB8F5: self = .selected                  // a selected Word Hunt tile
         case 0x2E9E5B: self = .right                     // right answer
         case 0xB83A44: self = .wrong                     // wrong answer
@@ -65,7 +66,11 @@ struct CleanBox: View {
     var pressed = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: style == .button ? 6 : 8, style: .continuous)
+        // Super round (Sam, 2026-12-26): buttons are capsules, cards 26pt
+        // (SwiftUI caps a radius at half the height, so short boxes become
+        // pills too), and Word Hunt tiles stay squarish.
+        let radius: CGFloat = style == .button ? 999 : (style == .tile || style == .selected) ? 14 : 26
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         ZStack {
             switch style {
             case .button:
@@ -74,7 +79,7 @@ struct CleanBox: View {
             case .featured:
                 shape.fill(Color.white)
                 shape.strokeBorder(Clean.gradient, lineWidth: 1.5)
-            case .card:
+            case .card, .tile:
                 shape.fill(pressed ? Clean.wash : Color.white)
                 shape.strokeBorder(Clean.line, lineWidth: 1)
             case .selected:

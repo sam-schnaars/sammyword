@@ -130,6 +130,7 @@ struct SendButton: View {
             }
             .buttonStyle(PixelButtonStyle(palette: status == .sent ? Pixel.row : Pixel.button, step: 3))
             .disabled(status == .sending || status == .sent)
+            .burst(payload.game, when: status == .staged || status == .sent, count: 6)
             if status == .staged {
                 Text("It's waiting in the text field. Tap the send arrow.")
                     .font(Pixel.mono(12))

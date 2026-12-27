@@ -112,6 +112,7 @@ struct FlagMatchView: View {
         }
         .buttonStyle(PixelButtonStyle(palette: palette, step: 3))
         .disabled(revealed)
+        .burst(.flagMatch, when: revealed && i == q.answer && game.picked == q.answer)
     }
 
     // MARK: Over

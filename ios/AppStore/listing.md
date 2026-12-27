@@ -1,4 +1,4 @@
-# Sammy Word: App Store listing (version 1.2.1)
+# Sammy Word: App Store listing (version 1.3)
 
 Paste each field into App Store Connect. Character limits are in brackets.
 
@@ -22,13 +22,13 @@ Open it from the + menu in any Messages conversation and pick a game. Finish a r
 
 OUR GAMES
 • Caption the Art: one famous old painting a day, the same for everyone. Write the funniest caption, then see everyone else's and vote for the best.
-• Space Facts: 8 space questions a day, and every answer comes with a fact worth knowing.
-• Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
+• Space Facts: 8 new space questions every day, and every answer comes with a fact worth knowing.
+• Synillion: name a synonym for each word. The rarer it is, the more it scores, up to 100.
 • Word Hunt: today's letter grid. Drag across touching letters to spell as many words as you can in 30 seconds.
 • Flag Match: today's flags, one minute. Name each country.
 • Book Club: great free books, about 7 minutes a day. Read along with your chat and keep the streak going.
 • Screenplay: write a screenplay together with your chat, a few lines a day.
-• Random Cafe: let chance pick a cafe near you, choose a time and where to meet, and send the plan. Friends tap "I'm in".
+• Random Cafe: let chance pick a cafe near you on a map, choose a time and where to meet, and send the plan. Friends tap "I'm in".
 
 MORE DAILY GAMES
 • Magnitudle and 100 of Us play right in the Sammy Word app, with their creators' permission. When you finish, your score is ready to send to a chat.
@@ -44,14 +44,17 @@ Captions are moderated: slurs and sexual terms are filtered, and you can report 
 
 ## What's New in This Version [4000]
 
-Version 1.2.1:
-• One clean look for the whole app.
-• Small fixes and polish.
+Version 1.3:
+• Random Cafe now has a map: watch the pick hop from cafe to cafe before it lands, then choose the time with a new time picker.
+• Synillion is scored out of 100: the rarer your synonyms, the higher you score.
+• Space Facts: 8 new questions every day, now easy to spot on the home screen.
+• Pixel bursts: little pixel icons pop out of your words, right answers and invites.
+• A new icon, super round corners, and a clean new look for the scores you send.
 
 Version 1.2:
 • Random Cafe: chance picks a cafe near you. Choose a time and where to meet, send it, and friends tap "I'm in".
 • Space Facts: a daily space quiz with a fact behind every answer (it replaces Scroll Recall).
-• Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
+• Synillion: name a synonym for each word. The rarer it is, the more it scores, up to 100.
 • Book Club: read great free books together, about 7 minutes a day, with a streak.
 • Screenplay: write a screenplay with your chat, a few lines a day.
 • A clean new look for the whole app.

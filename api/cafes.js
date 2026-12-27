@@ -8,7 +8,13 @@
 //
 // Coordinates are rounded to 3 decimals (~100 m) before anything leaves this
 // server, nothing is stored, and responses are cached by the CDN for an hour.
-export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+// Public Overpass servers, tried in order; any one of them is often busy.
+export const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+]
 export const NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 const UA = 'SammyWord/1.2 (https://sammyword.vercel.app; random cafe)'
 const MAX = 60
@@ -62,6 +68,7 @@ export function createHandler(opts = {}) {
           method: 'POST',
           headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': UA },
           body: `data=${encodeURIComponent(q)}`,
+          signal: AbortSignal.timeout?.(7000),
         })
         if (!r.ok) throw new Error(`overpass ${r.status}`)
         return (await r.json()).elements

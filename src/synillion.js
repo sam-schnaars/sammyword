@@ -62,6 +62,24 @@ export function mark(r) {
 
 export const meters = (n) => `${n.toLocaleString('en-US')} m`
 
+// Scoring out of 100 (Sam, 2026-12-26): each word scores by how rare the
+// answer is, and a set scores the average of its three words.
+export const TIERS = [
+  { min: Infinity, points: 100, label: 'Synillion' }, // the gem: the day's rarest answer
+  { min: 3000, points: 85, label: 'ultra rare' },
+  { min: 800, points: 60, label: 'rare' },
+  { min: 200, points: 30, label: 'common' },
+  { min: 0, points: 10, label: 'easy' },
+]
+export function tier({ gem, depth }) {
+  if (gem) return TIERS[0]
+  return TIERS.find((t) => t.min !== Infinity && depth >= t.min)
+}
+/** A word's points: 0 for no answer. */
+export const points = (r) => (r?.guess ? tier(r).points : 0)
+/** A finished or partial set's score out of 100 (unanswered words count 0). */
+export const setScore = (rs) => Math.round((rs ?? []).reduce((s, r) => s + points(r), 0) / 3)
+
 // Same key and shape as samarei.com, so progress carries over on that site.
 export function load(day) {
   try {
@@ -87,5 +105,5 @@ export function shareText(day, saved) {
     .map(Number)
     .sort((a, b) => a - b)
     .map((r) => (saved[r] ?? []).map(mark).join(''))
-  return `Synillion ${day}\n${lines.join('\n')}\n${meters(totalDepth(saved))} deep\nsamarei.com/synillion`
+  return `Synillion ${day}: ${setScore(saved[0])}/100\n${lines.join('\n')}\nsamarei.com/synillion`
 }

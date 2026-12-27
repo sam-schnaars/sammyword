@@ -61,6 +61,7 @@ struct SpaceFactsView: View {
             if let friend = incoming, !session.incomingIsMine { FriendBanner(friend: friend) }
             VStack(spacing: 14) {
                 PixelSprite(art: Game.spaceFacts.sprite, scale: 6)
+                FreshLine(text: "today's set #\(day) · next set in \(SpaceFacts.untilNext())", lead: "NEW EVERY DAY")
                 Text("\(quiz.count) questions about space, the same for everyone today. Every answer, right or wrong, comes with a fact worth knowing.")
                     .font(Pixel.mono(14))
                     .foregroundColor(Pixel.muted)
@@ -71,6 +72,7 @@ struct SpaceFactsView: View {
             .frame(maxWidth: .infinity)
             .pixelBox(Pixel.panel, step: 4)
             PixelActionButton(title: "▶ START") { phase = .quiz }
+                .burstOnTap(.spaceFacts)
                 .disabled(quiz.isEmpty)
         }
     }
@@ -144,6 +146,7 @@ struct SpaceFactsView: View {
         .buttonStyle(PixelButtonStyle(palette: palette, step: 3))
         .disabled(revealed)
         .opacity(revealed && i != item.answer && i != picked ? 0.5 : 1)
+        .burst(.spaceFacts, when: revealed && i == item.answer && picked == item.answer)
     }
 
     private func pick(_ i: Int, _ item: SpaceQuestion) {
@@ -175,7 +178,7 @@ struct SpaceFactsView: View {
                           : correct == theirs ? "A TIE!" : "\(friend.senderName ?? "THEY") WIN THIS ONE",
                           scale: 2, color: correct >= theirs ? Pixel.green : Pixel.gold)
             }
-            Text("New questions tomorrow.").font(Pixel.mono(12)).foregroundColor(Pixel.muted)
+            FreshLine(text: "next set in \(SpaceFacts.untilNext())", lead: "NEW QUESTIONS EVERY DAY")
             NameField()
             SendButton(title: "SEND TO CHAT", payload: payload, session: session, status: $status)
             TodayBoard(game: .spaceFacts)
@@ -189,6 +192,24 @@ struct SpaceFactsView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// The "new every day" note with the countdown to tomorrow's questions.
+private struct FreshLine: View {
+    let text: String
+    let lead: String
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(lead)
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(1)
+                .foregroundColor(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(Clean.gradient))
+            Text(text).font(Pixel.mono(12)).foregroundColor(Pixel.muted)
         }
     }
 }

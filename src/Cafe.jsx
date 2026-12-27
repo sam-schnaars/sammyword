@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Component, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { burst } from './burst.js'
 import './cafe.css'
 import Sprite from './Sprite.jsx'
+const CafeMap = lazy(() => import('./CafeMap.jsx'))
+
+// If the map can't load (offline, a stale chunk after a deploy), the picker
+// carries on without it.
+class MapGuard extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? <div className="cm cm-off" /> : this.props.children }
+}
+import TimePicker from './TimePicker.jsx'
 import { loadName } from './share.js'
 import {
   at, cafesNear, dayChoices, defaultTime, distText, inviteText, inviteUrl, locate, mapsUrl, pick,
@@ -35,7 +46,8 @@ function Planner() {
   const [place, setPlace] = useState('')
   const [found, setFound] = useState(null) // { center, cafes }
   const [cafe, setCafe] = useState(null)
-  const [reel, setReel] = useState('')
+  const [reel, setReel] = useState(null) // the cafe the spin is passing over
+  const [here, setHere] = useState(null)
   const shown = useRef(new Set())
   const days = useMemo(() => dayChoices(), [])
   const [day, setDay] = useState(0)
@@ -48,6 +60,7 @@ function Planner() {
     setPhase('loading')
     try {
       const where = how === 'here' ? await locate() : { q: place.trim() }
+      setHere(how === 'here' ? where : null)
       const res = await cafesNear(where)
       if (!res.cafes.length) throw new Error('No cafes found nearby. Try a busier spot or another neighborhood.')
       setFound(res)
@@ -67,18 +80,27 @@ function Planner() {
       return
     }
     setPhase('spin')
+    setCafe(null)
     let i = 0
-    const steps = 14
+    let last = null
+    const steps = 12
     const tick = () => {
       if (i >= steps) {
-        setReel('')
+        setReel(null)
         setCafe(choice)
         setPhase('plan')
+        // Coffee pops out of the pin once the map has landed on it.
+        setTimeout(() => burst(document.querySelector('.cm-head') || document.querySelector('.cm'), 'a', { count: 6 }), 1250)
         return
       }
-      setReel(cafes[Math.floor(Math.random() * cafes.length)].name)
+      // Hop to a different cafe each step, slowing down like a wheel.
+      let next
+      do next = cafes[Math.floor(Math.random() * cafes.length)]
+      while (next === last && cafes.length > 1)
+      last = next
+      setReel(next)
       i++
-      setTimeout(tick, 45 + i * i * 2.2)
+      setTimeout(tick, 90 + i * i * 3)
     }
     tick()
   }
@@ -87,7 +109,8 @@ function Planner() {
   const when = at(days[day].date, time).getTime()
   const data = cafe && { cafe, time: when, spot: where, name: loadName() }
 
-  async function send() {
+  async function send(e) {
+    burst(e?.currentTarget, 'a', { count: 7 })
     navigator.vibrate?.(18) // a tap where the browser supports it (Android); iOS gets it in the app
     const url = inviteUrl(data)
     const text = inviteText(data)
@@ -123,15 +146,22 @@ function Planner() {
       </>
     )
 
-  if (phase === 'spin')
-    return (
-      <div className="cafe-reel" aria-live="off">
-        <span>{reel}</span>
-      </div>
-    )
+  const mapBlock = (
+    <div className="cafe-mapwrap">
+      <MapGuard><Suspense fallback={<div className="cm" />}><CafeMap center={found.center} cafes={found.cafes} focus={reel} picked={phase === 'spin' ? null : cafe} here={here} /></Suspense></MapGuard>
+      {phase === 'spin' && reel && (
+        <div className="cafe-hopping" aria-live="off">
+          <span>picking…</span> {reel.name}
+        </div>
+      )}
+    </div>
+  )
+
+  if (phase === 'spin') return mapBlock
 
   return (
     <>
+      {mapBlock}
       <div className="cafe-pick">
         <p className="cafe-label">YOUR RANDOM CAFE</p>
         <h2>{cafe.name}</h2>
@@ -142,7 +172,7 @@ function Planner() {
         {cafe.hours && <p className="cafe-sub">Hours: {cafe.hours}</p>}
         <div className="cafe-row">
           <a className="cafe-btn" href={mapsUrl(cafe)} target="_blank" rel="noreferrer">Open in Maps</a>
-          {phase === 'plan' && <button className="cafe-btn" onClick={() => spin(found.cafes)}>↻ Reroll</button>}
+          {phase === 'plan' && <button className="cafe-btn" data-burst="a" onClick={() => spin(found.cafes)}>↻ Reroll</button>}
         </div>
       </div>
 
@@ -154,7 +184,7 @@ function Planner() {
               <button key={d.label} className={i === day ? 'on' : ''} onClick={() => setDay(i)} aria-pressed={i === day}>{d.label}</button>
             ))}
           </div>
-          <input className="cafe-time" type="time" value={time} step={300} onChange={(e) => e.target.value && setTime(e.target.value)} aria-label="Time" />
+          <TimePicker value={time} onChange={setTime} />
 
           <p className="cafe-label">WHERE TO MEET <span className="cafe-opt">(optional)</span></p>
           <input className="cafe-custom" value={spot} onChange={(e) => setSpot(e.target.value)} maxLength={60}
@@ -215,7 +245,7 @@ function Invite({ invite }) {
         {past && <p className="cafe-sub">This one already happened.</p>}
         <div className="cafe-row">
           <a className="cafe-btn" href={mapsUrl(invite.cafe)} target="_blank" rel="noreferrer">Open in Maps</a>
-          {!past && <button className="cafe-btn" onClick={imIn}>I’m in</button>}
+          {!past && <button className="cafe-btn" data-burst="a" onClick={imIn}>I’m in</button>}
         </div>
         {msg && <p className="cafe-ok">{msg}</p>}
       </div>

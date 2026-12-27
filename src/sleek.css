@@ -137,7 +137,7 @@ html[data-theme='sleek'] :is(.card, .modal, .lb, .td-friend, .td-row, .td-streak
 html[data-theme='sleek'] :is(.btn-start, .td-play, .cap-btn, .bk-btn, .bk-share, .sp-share, .sf-go, .cafe-go, .cap-vote,
     .btn-share, .end-btn) {
   border: 1.5px solid transparent !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   background-image: var(--creative-gradient), linear-gradient(#fff, #fff), var(--creative-gradient) !important;
   background-size: 300% 100%, 100% 100%, 300% 100% !important;
   background-position: 0% 50%, 0 0, 0% 50%;
@@ -184,7 +184,7 @@ html[data-theme='sleek'] :is(.bk-back, .cap-back, .sp-back) { text-decoration: n
 html[data-theme='sleek'] :is(input, textarea):not([type='checkbox']):not(.sp-input):not(.sp-title) {
   background: #fff !important;
   border: 1px solid var(--s-line2) !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
   color: #000 !important;
   font-family: var(--s-sans) !important;
@@ -253,7 +253,7 @@ html[data-theme='sleek'] .td-hero {
   gap: 6px;
   padding: 18px 18px 20px;
   border: 1.5px solid transparent;
-  border-radius: 8px;
+  border-radius: 26px;
   background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box;
   box-shadow: none;
 }
@@ -326,13 +326,13 @@ html[data-theme='sleek'] .timer-pill.low { color: var(--s-red) !important; borde
 html[data-theme='sleek'] .board-frame {
   background: var(--s-wash) !important;
   border: 1px solid var(--s-line) !important;
-  border-radius: 12px !important;
+  border-radius: 26px !important;
   box-shadow: none !important;
 }
 html[data-theme='sleek'] .tile {
   background: #fff !important;
   border: 1px solid var(--s-line2) !important;
-  border-radius: 8px !important;
+  border-radius: 14px !important;
   box-shadow: none !important;
 }
 html[data-theme='sleek'] .tile.selected {
@@ -349,7 +349,7 @@ html[data-theme='sleek'] .path-seg { stroke: #9b8cf2 !important; opacity: 0.75; 
 html[data-theme='sleek'] .word-bubble {
   background: #fff !important;
   border: 1px solid var(--s-line2) !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   color: #000 !important;
   font-family: var(--s-serif) !important;
   box-shadow: none !important;
@@ -357,7 +357,7 @@ html[data-theme='sleek'] .word-bubble {
 html[data-theme='sleek'] .word-bubble.valid { border-color: #6fb98a !important; color: var(--s-green) !important; }
 html[data-theme='sleek'] .word-bubble.dupe { color: var(--s-mute) !important; }
 html[data-theme='sleek'] .found-chip { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 999px !important; color: #000 !important; font-family: var(--s-serif); }
-html[data-theme='sleek'] .goal { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 6px !important; box-shadow: none !important; color: var(--s-dim) !important; font-family: var(--s-sans); }
+html[data-theme='sleek'] .goal { background: #fff !important; border: 1px solid var(--s-line) !important; border-radius: 999px !important; box-shadow: none !important; color: var(--s-dim) !important; font-family: var(--s-sans); }
 html[data-theme='sleek'] .goal.done { border-color: #6fb98a !important; color: var(--s-green) !important; }
 html[data-theme='sleek'] :is(.daily-card.sel, .mode-opt.sel) { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box !important; }
 html[data-theme='sleek'] .quiz-choice { font-family: var(--s-serif) !important; font-weight: 400 !important; font-size: 18px !important; }
@@ -387,7 +387,7 @@ html[data-theme='sleek'] .cap-title { font-size: 26px !important; }
 html[data-theme='sleek'] .cap-frame {
   padding: 0;
   border: 1px solid var(--s-line);
-  border-radius: 8px;
+  border-radius: 26px;
   background: #fff;
   box-shadow: none;
   overflow: hidden;
@@ -402,7 +402,7 @@ html[data-theme='sleek'] .ext-icon { font-size: 28px; }
 html[data-theme='sleek'] .ext-card h2 { font-size: 30px !important; }
 html[data-theme='sleek'] .ext-play { align-self: flex-start; display: inline-block; }
 html[data-theme='sleek'] .ext-done.big { font: 400 28px var(--s-serif) !important; color: #000 !important; text-align: left; }
-html[data-theme='sleek'] .ext-row label { background: #fff; border: 1px solid var(--s-line2); border-radius: 6px; color: var(--s-mute); font-family: var(--s-sans); }
+html[data-theme='sleek'] .ext-row label { background: #fff; border: 1px solid var(--s-line2); border-radius: 999px; color: var(--s-mute); font-family: var(--s-sans); }
 html[data-theme='sleek'] .ext-row input { border: none !important; padding: 0 !important; font-family: var(--s-serif) !important; font-size: 26px !important; }
 
 /* ---------- Book Club ---------- */
@@ -429,7 +429,7 @@ html[data-theme='sleek'] .bk-detail h1 { font-size: 32px !important; }
 html[data-theme='sleek'] .bk-reading { background: #fff; color: #111; }
 html[data-theme='sleek'] .bk-readtitle b { color: #000; font-weight: 400; }
 html[data-theme='sleek'] .bk-readtitle span { color: var(--s-mute); font-family: var(--s-sans); }
-html[data-theme='sleek'] .bk-font button { background: #fff !important; border: 1px solid var(--s-line2) !important; border-radius: 6px !important; color: #000 !important; }
+html[data-theme='sleek'] .bk-font button { background: #fff !important; border: 1px solid var(--s-line2) !important; border-radius: 999px !important; color: #000 !important; }
 html[data-theme='sleek'] .bk-progress { background: var(--s-line); top: 53px; height: 3px; }
 html[data-theme='sleek'] .bk-progress span { background: var(--creative-gradient); background-size: 300% 100%; }
 html[data-theme='sleek'] .bk-h { color: #000; font-weight: 400; letter-spacing: 0.12em; }
@@ -437,7 +437,7 @@ html[data-theme='sleek'] .bk-end { border-top: 1px solid var(--s-line); }
 html[data-theme='sleek'] .bk-done-flame { font-size: 30px; }
 html[data-theme='sleek'] .bk-done-big { font-weight: 400; color: #000 !important; font-family: var(--s-serif); }
 html[data-theme='sleek'] .bk-done p { font-family: var(--s-sans); color: var(--s-dim); }
-html[data-theme='sleek'] .bk-toast { background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 6px; font-family: var(--s-sans); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+html[data-theme='sleek'] .bk-toast { background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 999px; font-family: var(--s-sans); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
 
 /* ---------- Screenplay (already a white page; the chrome around it goes light too) ---------- */
 
@@ -447,7 +447,7 @@ html[data-theme='sleek'] .sp-title { font-family: var(--s-serif); font-weight: 4
 html[data-theme='sleek'] .sp-kind {
   background: #fff !important;
   border: 1px solid var(--s-line2) !important;
-  border-radius: 6px !important;
+  border-radius: 999px !important;
   color: var(--s-dim) !important;
   font: 500 11px var(--s-sans) !important;
 }
@@ -456,8 +456,8 @@ html[data-theme='sleek'] .sp-avatar { border: 1px solid #fff; border-radius: 50%
 html[data-theme='sleek'] .sp-streak b { color: #000; font-family: var(--s-serif); font-weight: 400; }
 html[data-theme='sleek'] .sp-prompt { border: none !important; border-left: 2px solid !important; border-image: var(--creative-gradient) 1 !important; border-radius: 0 !important; padding-left: 12px; font-family: var(--s-sans); }
 html[data-theme='sleek'] .sp-paper { border: 1px solid var(--s-line); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
-html[data-theme='sleek'] .sp-start { border-radius: 8px; background: #fff; }
-html[data-theme='sleek'] .sp-foot-row button { border-radius: 6px !important; background: #fff !important; border: 1px solid var(--s-line2) !important; color: #000 !important; font: 400 13px var(--s-sans) !important; }
+html[data-theme='sleek'] .sp-start { border-radius: 999px; background: #fff; }
+html[data-theme='sleek'] .sp-foot-row button { border-radius: 999px !important; background: #fff !important; border: 1px solid var(--s-line2) !important; color: #000 !important; font: 400 13px var(--s-sans) !important; }
 html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
 
 
@@ -466,3 +466,11 @@ html[data-theme='sleek'] .sp-toast { color: var(--s-green); }
     animation: none !important;
   }
 }
+
+/* Super round (Sam, 2026-12-26): cards 26px, controls pills. Multi-line text
+   boxes can't be pills. */
+html[data-theme='sleek'] textarea:not(.sp-input):not(.sp-title) { border-radius: 20px !important; }
+
+/* Pixel bursts (burst.js) */
+.burst-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.burst-px { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform, opacity; }

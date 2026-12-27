@@ -215,6 +215,7 @@ struct ScreenplayView: View {
                     .overlay(Rectangle().stroke(Self.faint, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
                 }
                 .buttonStyle(.plain)
+                .burstOnTap(.screenplay)
             }
 
             ForEach(Array(editor.lines.enumerated()), id: \.element.id) { i, line in
@@ -229,6 +230,7 @@ struct ScreenplayView: View {
                     Text("+ line").font(.custom("Courier", size: 14)).foregroundColor(Self.faint)
                 }
                 .buttonStyle(.plain)
+                .burstOnTap(.screenplay, count: 3)
                 .padding(.top, 16)
                 .padding(.leading, 11)
             }

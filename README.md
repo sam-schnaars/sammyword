@@ -75,7 +75,7 @@ with a fixed seed and each day takes the next 8, so nothing repeats for about
 
 Sam's daily synonym game from [samarei.com/synillion](https://www.samarei.com/synillion),
 played here. Three words a set; name a synonym for each, and the rarer it is,
-the deeper you sink. The first set counts for the streak; four more sets go
+the more it scores: up to 100 a word, and the day scores the average of its first three. The first set counts for the streak; four more sets go
 deeper. Listed answers are checked on the device from hashes; other guesses go
 to samarei's judge. On samarei.com/mobile the web app calls samarei's API
 directly; elsewhere it goes through `api/synillion.js`, a pass-through (samarei

@@ -4,7 +4,7 @@ import Foundation
 /// Synillion: samarei.com's daily synonym game, played in Sammy Word. Ported
 /// from src/Pages/Synillion.tsx in sam-schnaars/samarei and mirrored by the
 /// web app's src/synillion.js. Three words at a time: name a synonym for each,
-/// and the rarer it is, the deeper you sink. The first set is the day's, the
+/// and the rarer it is, the more it scores (out of 100). The first set is the day's, the
 /// same for everyone; four more sets go deeper.
 ///
 /// Listed answers arrive as short hashes with their depth, so most guesses
@@ -98,6 +98,28 @@ enum Synillion {
         return "🟩"
     }
 
+    /// Scoring out of 100 (Sam, 2026-12-26), same as `TIERS` in src/synillion.js:
+    /// the Synillion gem 100, ultra rare (3000 m+) 85, rare (800 m+) 60,
+    /// common (200 m+) 30, easy 10, no answer 0. A set scores the average.
+    static func tier(gem: Bool, depth: Int) -> (points: Int, label: String) {
+        if gem { return (100, "Synillion") }
+        if depth >= 3000 { return (85, "ultra rare") }
+        if depth >= 800 { return (60, "rare") }
+        if depth >= 200 { return (30, "common") }
+        return (10, "easy")
+    }
+
+    static func points(_ r: Result?) -> Int {
+        guard let r, r.guess != nil else { return 0 }
+        return tier(gem: r.gem, depth: r.depth).points
+    }
+
+    /// Out of 100; unanswered words count 0. Rounds like JS Math.round.
+    static func setScore(_ set: [Result?]?) -> Int {
+        let sum = (set ?? []).reduce(0) { $0 + points($1) }
+        return Int((Double(sum) / 3).rounded(.toNearestOrAwayFromZero))
+    }
+
     static func total(_ saved: Saved) -> Int {
         saved.values.reduce(0) { $0 + $1.reduce(0) { $0 + ($1?.depth ?? 0) } }
     }
@@ -113,7 +135,7 @@ enum Synillion {
     }
 
     static func shareText(day: String, _ saved: Saved) -> String {
-        "Synillion \(day)\n\(markLines(saved).joined(separator: "\n"))\n\(depthMeters(total(saved))) deep\nsamarei.com/synillion"
+        "Synillion \(day): \(setScore(saved["0"]))/100\n\(markLines(saved).joined(separator: "\n"))\nsamarei.com/synillion"
     }
 
     // MARK: Progress (same key as samarei.com)
@@ -173,8 +195,9 @@ final class SynillionGame: ObservableObject {
 
     var results: [Synillion.Result?] { saved[String(round)] ?? [nil, nil, nil] }
     var setDone: Bool { Synillion.isDone(saved[String(round)]) }
-    var total: Int { Synillion.total(saved) }
-    var setDepth: Int { results.reduce(0) { $0 + ($1?.depth ?? 0) } }
+    /// Today's score out of 100: the first set.
+    var today: Int { Synillion.setScore(saved["0"]) }
+    var setPoints: Int { Synillion.setScore(results) }
     /// Today's three are done: it counts for the streak.
     var todayDone: Bool { Synillion.isDone(saved["0"]) }
 
@@ -220,6 +243,6 @@ final class SynillionGame: ObservableObject {
     }
 
     var payload: ScorePayload {
-        ScorePayload(game: .synillion, score: total, day: Daily.number(), marks: Synillion.markLines(saved))
+        ScorePayload(game: .synillion, score: today, day: Daily.number(), marks: Synillion.markLines(saved))
     }
 }
