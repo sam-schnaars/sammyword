@@ -79,3 +79,5 @@ html[data-theme='sleek'] .syn-reveal-head span { font: 400 14px var(--s-sans); c
 html[data-theme='sleek'] .syn-reveal p { font: 400 14px/1.6 var(--s-sans); color: var(--s-dim); }
 html[data-theme='sleek'] .syn-m { color: var(--s-faint); }
 html[data-theme='sleek'] .syn-actions .cap-btn { flex: 0 0 auto; }
+
+.syn-of { font-size: 0.6em; opacity: 0.6; margin-left: 1px; }

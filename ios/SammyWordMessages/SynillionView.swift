@@ -16,19 +16,19 @@ struct SynillionView: View {
         VStack(spacing: 0) {
             GameHeader(game: .synillion, onHome: onHome) {
                 Button { showNote.toggle() } label: {
-                    PixelStat(label: "DEPTH ⓘ", value: depthMeters(game.total))
+                    PixelStat(label: "TODAY ⓘ", value: "\(game.today)/100")
                 }
                 .buttonStyle(.plain)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if let friend = incoming, !session.incomingIsMine { FriendBanner(friend: friend) }
-                    Text("Name a synonym for each word. The rarer it is, the deeper you sink.")
+                    Text("Name a synonym for each word. The rarer it is, the more it scores: up to 100.")
                         .font(Pixel.mono(14))
                         .foregroundColor(Pixel.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                    if showNote, let note = game.puzzle?.note {
-                        Text(note)
+                    if showNote {
+                        Text("Each word scores by how rare your answer is: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10. Today's score is your first three words, averaged. Bonus sets don't change it.")
                             .font(Pixel.mono(13))
                             .foregroundColor(Pixel.cream)
                             .padding(.leading, 10)
@@ -74,8 +74,8 @@ struct SynillionView: View {
     private func setSummary(_ puzzle: Synillion.Puzzle) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(depthMeters(game.setDepth)).font(Pixel.mono(22, .bold)).foregroundColor(Pixel.cream)
-                Text("this set").font(Pixel.mono(14)).foregroundColor(Pixel.muted)
+                Text("\(game.setPoints)/100").font(Pixel.mono(22, .bold)).foregroundColor(Pixel.cream)
+                Text(game.round == 0 ? "today" : "this set").font(Pixel.mono(14)).foregroundColor(Pixel.muted)
                 Spacer()
                 Text(game.results.map(Synillion.mark).joined()).font(.system(size: 20))
             }
@@ -85,7 +85,7 @@ struct SynillionView: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(rv.word).font(Pixel.mono(17, .bold)).foregroundColor(Pixel.cream)
                             Spacer()
-                            Text(game.results[i]?.guess.map { "\($0) · \(depthMeters(game.results[i]?.depth ?? 0))" } ?? "no answer")
+                            Text(game.results[i]?.guess.map { "\($0) · \(Synillion.points(game.results[i]))" } ?? "no answer · 0")
                                 .font(Pixel.mono(12)).foregroundColor(Pixel.muted)
                         }
                         Text(rarest(rv)).font(Pixel.mono(12)).foregroundColor(Pixel.muted)
@@ -105,7 +105,7 @@ struct SynillionView: View {
                 SendButton(title: "SEND TO CHAT", payload: game.payload, session: session, status: $status,
                            onSend: { DailyStore.record(game.payload) })
                 ShareLink(item: Synillion.shareText(day: puzzle.day, game.saved)) {
-                    Text("Share your dive").font(Pixel.mono(13, .bold)).foregroundColor(Pixel.gold)
+                    Text("Share your score").font(Pixel.mono(13, .bold)).foregroundColor(Pixel.gold)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -120,7 +120,7 @@ struct SynillionView: View {
             var word = AttributedString(a.text + (a.gem ? " 💎" : ""))
             if a.gem { word.foregroundColor = Pixel.gold; word.font = Pixel.mono(12, .bold) }
             out += word
-            out += AttributedString(" \(depthMeters(a.depth))")
+            out += AttributedString(" \(Synillion.tier(gem: a.gem, depth: a.depth).points)")
         }
         return out
     }
@@ -160,7 +160,7 @@ private struct SynillionCard: View {
                             .font(Pixel.mono(12)).foregroundColor(Pixel.muted)
                     }
                     Spacer()
-                    Text("\(Synillion.mark(result)) \(result.gem ? "SYNILLION · " : "")+\(depthMeters(result.depth))")
+                    Text("\(Synillion.mark(result)) \(result.guess == nil ? "no answer" : Synillion.tier(gem: result.gem, depth: result.depth).label) · +\(Synillion.points(result))")
                         .font(Pixel.mono(13)).foregroundColor(Pixel.cream)
                 }
             } else {

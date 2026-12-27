@@ -254,7 +254,7 @@ enum ScoreImageRenderer {
         }
     }
 
-    /// Synillion: the depth in meters and a line of marks per set dived.
+    /// Synillion: today's score out of 100 and a line of marks per set.
     static func synillion(_ payload: ScorePayload, size: CGFloat) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { ctx in
             let cg = ctx.cgContext
@@ -267,9 +267,9 @@ enum ScoreImageRenderer {
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text(depthMeters(score), .monospacedDigitSystemFont(ofSize: size * 0.13, weight: .black), cream,
+            text("\(score)/100", .monospacedDigitSystemFont(ofSize: size * 0.13, weight: .black), cream,
                  CGRect(x: 0, y: size * 0.2, width: size, height: size * 0.17))
-            text("DEEP", .monospacedSystemFont(ofSize: size * 0.05, weight: .bold), lilac,
+            text("TODAY", .monospacedSystemFont(ofSize: size * 0.05, weight: .bold), lilac,
                  CGRect(x: 0, y: size * 0.37, width: size, height: size * 0.07), kern: 3)
             let lines = Array(payload.marks.prefix(5))
             let rowH = size * 0.075
@@ -277,7 +277,7 @@ enum ScoreImageRenderer {
                 text(line, .systemFont(ofSize: size * 0.06), cream,
                      CGRect(x: 0, y: size * 0.47 + CGFloat(i) * rowH, width: size, height: rowH))
             }
-            text("\(payload.senderName ?? "I") dove \(depthMeters(score)) · can you go deeper?",
+            text("\(payload.senderName ?? "I") scored \(score)/100 · can you beat it?",
                  .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: size * 0.04, y: size * 0.87, width: size * 0.92, height: size * 0.08))
         }

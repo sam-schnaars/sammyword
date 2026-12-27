@@ -305,7 +305,10 @@ struct GameMenu: View {
                 PixelSprite(art: game.sprite, scale: 3)
                     .frame(width: 40)
                 VStack(alignment: .leading, spacing: 5) {
-                    PixelText(game.title, scale: 2)
+                    HStack(spacing: 8) {
+                        PixelText(game.title, scale: 2)
+                        if game.isFresh && score == nil { NewTodayTag() }
+                    }
                     Text(game.isDaily ? (score.map { "Done today · \($0)" } ?? game.blurb) : game.blurb)
                         .font(Pixel.mono(11))
                         .foregroundColor(score == nil ? Pixel.muted : Pixel.green)
@@ -382,5 +385,20 @@ struct FriendStreakCard: View {
         .padding(14)
         .frame(maxWidth: .infinity)
         .pixelBox(Pixel.row, step: 3)
+    }
+}
+
+/// "NEW TODAY" on games whose content changes every day (Space Facts).
+/// Mirrors `.td-new` in src/today.css.
+struct NewTodayTag: View {
+    var body: some View {
+        Text("NEW TODAY")
+            .font(.system(size: 9, weight: .semibold))
+            .kerning(1.1)
+            .foregroundColor(.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Clean.gradient))
+            .accessibilityLabel("New questions today")
     }
 }

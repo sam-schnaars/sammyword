@@ -26,6 +26,8 @@ enum Game: String, Equatable, CaseIterable {
 
     /// Has one puzzle a day.
     var isDaily: Bool { self != .randomCafe }
+    /// Content that changes every day, flagged "new today" on the home screen.
+    var isFresh: Bool { self == .spaceFacts }
 
     var title: String {
         switch self {
@@ -63,10 +65,10 @@ enum Game: String, Equatable, CaseIterable {
         case .wordHunt: return "Today's letter grid: drag to spell as many words as you can in 30 seconds"
         case .flagMatch: return "Today's 12 flags: name each country before the minute runs out"
         case .captionMeme: return "Today's weird old portrait, the same for everyone: write the funniest caption"
-        case .spaceFacts: return "Today's 8 space questions. Every answer comes with a fact worth knowing"
+        case .spaceFacts: return "8 new space questions every day, each with a fact worth knowing"
         case .screenplay: return "Write this chat's screenplay together, a few lines a day. Keep the streak going"
         case .books: return "Great free books, 7 minutes a day. Commit with this chat and keep the streak"
-        case .synillion: return "Name a synonym for each word. The rarer it is, the deeper you sink"
+        case .synillion: return "Name a synonym for each word. The rarer it is, the more it scores"
         case .randomCafe: return "Let chance pick a cafe near you, then pick a time and where to meet"
         case .magnitudle: return "One mind-bending number a day. Guess it, scored out of 100"
         case .hundredOfUs: return "Of 100 people in the world, how many…? Get closest"
@@ -154,7 +156,7 @@ struct ScorePayload: Equatable {
         case .captionMeme: return "captioned"
         case .screenplay: return score == 1 ? "1 line" : "\(score) lines"
         case .books: return "part \(score)"
-        case .synillion: return depthMeters(score)
+        case .synillion: return "\(score)/100"
         case .randomCafe: return ""
         case .spaceFacts: return "\(score)/\(SpaceFacts.perDay)"
         case .flagMatch: return "\(score)/\(Flags.questions)"
@@ -172,7 +174,7 @@ struct ScorePayload: Equatable {
         case .spaceFacts: return "got \(scoreText)"
         case .screenplay: return "wrote \(scoreText)"
         case .books: return "read \(scoreText)"
-        case .synillion: return "dove \(scoreText)"
+        case .synillion: return "scored \(scoreText)"
         default: return "scored \(scoreText)"
         }
     }

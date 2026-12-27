@@ -3,7 +3,7 @@ import './synillion.css'
 import Sprite from './Sprite.jsx'
 import { record } from './dailyStore.js'
 import {
-  TRIES, endpoint, hashAnswer, load, mark, meters, normalize, save, setDone, shareText, totalDepth, variants,
+  TRIES, endpoint, hashAnswer, load, mark, normalize, points, save, setDone, setScore, shareText, tier, variants,
 } from './synillion.js'
 
 const SITE = 'https://www.samarei.com/synillion'
@@ -16,7 +16,7 @@ async function getJSON(url, init) {
 }
 
 // Synillion, from samarei.com: three words at a time. Name a synonym for
-// each; the rarer it is, the deeper you sink. The first set is the day's
+// each; the rarer it is, the more it scores (out of 100). The first set is the day's
 // (it counts for your streak), and you can keep diving through four more.
 export default function Synillion({ onHome }) {
   const [puzzle, setPuzzle] = useState(null)
@@ -41,12 +41,12 @@ export default function Synillion({ onHome }) {
 
   const results = saved[round] ?? [null, null, null]
   const done = setDone(results)
-  const total = totalDepth(saved)
-  const setDepth = results.reduce((s, r) => s + (r?.depth ?? 0), 0)
+  const today = setScore(saved[0])
+  const thisSet = setScore(results)
 
   // Today's three count for the streak; the total keeps growing as you dive.
   useEffect(() => {
-    if (setDone(saved[0])) record('y', `${meters(totalDepth(saved))} deep`)
+    if (setDone(saved[0])) record('y', `${setScore(saved[0])}/100`)
   }, [saved])
 
   useEffect(() => {
@@ -86,12 +86,17 @@ export default function Synillion({ onHome }) {
         <button className="cap-back" onClick={onHome} aria-label="Back to the games">←</button>
         <span className="cap-title syn-title"><Sprite name="synillion" size={22} /> SYNILLION</span>
         <button className="syn-depth" onClick={() => setShowNote((v) => !v)} aria-expanded={showNote}>
-          <small>DEPTH ⓘ</small>
-          <b>{meters(total)}</b>
+          <small>TODAY ⓘ</small>
+          <b>{today}<span className="syn-of">/100</span></b>
         </button>
       </header>
-      <p className="syn-lede">Name a synonym for each word. The rarer it is, the deeper you sink.</p>
-      {showNote && puzzle && <p className="syn-note">{puzzle.note}</p>}
+      <p className="syn-lede">Name a synonym for each word. The rarer it is, the more it scores: up to 100.</p>
+      {showNote && (
+        <p className="syn-note">
+          Each word scores by how rare your answer is: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10.
+          Today’s score is your first three words, averaged. Bonus sets don’t change it.
+        </p>
+      )}
 
       {error && (
         <section className="syn-card">
@@ -116,14 +121,14 @@ export default function Synillion({ onHome }) {
           {done && (
             <section className="syn-done">
               <div className="syn-done-head">
-                <b>{meters(setDepth)} <small>this set</small></b>
+                <b>{thisSet}<small>/100 {round === 0 ? 'today' : 'this set'}</small></b>
                 <span>{results.map(mark).join('')}</span>
               </div>
               {(reveals[round] ?? []).map((rv, i) => (
                 <div key={rv.word} className="syn-reveal">
                   <div className="syn-reveal-head">
                     <b>{rv.word}</b>
-                    <span>{results[i]?.guess ? `${results[i].guess} · ${meters(results[i].depth)}` : 'no answer'}</span>
+                    <span>{results[i]?.guess ? `${results[i].guess} · ${points(results[i])}` : 'no answer · 0'}</span>
                   </div>
                   <p>
                     rarest:{' '}
@@ -131,7 +136,7 @@ export default function Synillion({ onHome }) {
                       <span key={a.text}>
                         {k > 0 && ', '}
                         <span className={a.gem ? 'syn-gem' : ''}>{a.text}{a.gem && ' 💎'}</span>{' '}
-                        <span className="syn-m">{meters(a.depth)}</span>
+                        <span className="syn-m">{tier(a).points}</span>
                       </span>
                     ))}
                   </p>
@@ -144,7 +149,7 @@ export default function Synillion({ onHome }) {
                 ) : (
                   <p className="cap-hint">That’s every word today. New ones at midnight Pacific.</p>
                 )}
-                <button className="cap-btn" onClick={share}>Share your dive</button>
+                <button className="cap-btn" onClick={share}>Share your score</button>
               </div>
               {shareMsg && <p className="cap-ok">{shareMsg}</p>}
             </section>
@@ -229,7 +234,7 @@ function WordCard({ day, round, slot, word, result, onDone }) {
           ) : (
             <span className="syn-miss">no answer{result.misses.length ? ` · tried ${result.misses.join(', ')}` : ''}</span>
           )}
-          <span className="syn-score">{mark(result)} {result.gem ? 'SYNILLION · ' : ''}+{meters(result.depth)}</span>
+          <span className="syn-score">{mark(result)} {result.guess ? tier(result).label : 'no answer'} · +{points(result)}</span>
         </div>
       ) : (
         <>

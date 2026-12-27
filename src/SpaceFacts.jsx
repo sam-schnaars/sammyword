@@ -4,7 +4,7 @@ import Sprite from './Sprite.jsx'
 import DailyBoard from './Leaderboard.jsx'
 import { record } from './dailyStore.js'
 import { loadName } from './share.js'
-import { dayNumber, quizFor, saved, save } from './spacefacts.js'
+import { dayNumber, quizFor, saved, save, untilNext } from './spacefacts.js'
 
 // Space Facts: today's 8 space questions, the same for everyone. Pick an
 // answer and the fact behind it shows up; tap on when you've read it.
@@ -64,6 +64,9 @@ export default function SpaceFacts({ onHome }) {
 
         {phase === 'intro' && (
           <>
+            <p className="sf-fresh">
+              <b>New every day</b> · today’s set #{day} · next set in {untilNext()}
+            </p>
             <p className="sf-lede">
               {quiz.length} questions about space, the same for everyone today. Every answer, right or wrong, comes with a
               fact worth knowing.
@@ -110,7 +113,9 @@ export default function SpaceFacts({ onHome }) {
               {score}<span>/{quiz.length}</span>
             </p>
             <p className="sf-row">{[...marks].map((m) => (m === '1' ? '🟩' : '🟥')).join('')}</p>
-            <p className="sf-lede">New questions tomorrow.</p>
+            <p className="sf-fresh">
+              <b>New questions every day</b> · next set in {untilNext()}
+            </p>
             <DailyBoard
               game="r"
               store="r"

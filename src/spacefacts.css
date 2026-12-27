@@ -89,3 +89,11 @@ html[data-theme='sleek'] .sf-score span { font-size: 30px; color: var(--s-faint)
 html[data-theme='sleek'] .sf-recap summary { font: 500 11px var(--s-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--s-faint); }
 html[data-theme='sleek'] .sf-recap ol { font: 400 14px/1.55 var(--s-sans); color: var(--s-dim); }
 html[data-theme='sleek'] .sf-recap b { color: #000; font-weight: 500; }
+
+.sf-fresh { margin: 0; font: 13px 'Space Mono', monospace; color: #a59cd6; }
+.sf-fresh b { color: #0a0818; background: #ffc94a; padding: 1px 6px; font-weight: 700; }
+html[data-theme='sleek'] .sf-fresh { font: 400 13px var(--s-sans); color: var(--s-faint); }
+html[data-theme='sleek'] .sf-fresh b {
+  color: #fff; -webkit-text-fill-color: #fff !important; background: var(--creative-gradient); border-radius: 999px;
+  padding: 2px 9px; font-weight: 500; letter-spacing: 0.04em;
+}
