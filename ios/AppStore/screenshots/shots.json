@@ -1,0 +1,11 @@
+{
+  "_readme": "App Store screenshot set. One entry per frame, in store order. 'screen' is a raw phone screenshot in raw/ (best: a real iPhone screenshot of the TestFlight build). In 'title', wrap the words to color in *stars* for samarei's gradient.",
+  "size": [1290, 2796],
+  "frames": [
+    { "screen": "home.png",  "title": "a daily game for your *group chat*",      "sub": "Word games, trivia, books and more, right in iMessage." },
+    { "screen": "cafe.png",  "title": "let chance pick the *coffee spot*",        "sub": "Random Cafe finds a cafe near you. Pick a time, send the plan." },
+    { "screen": "syn.png",   "title": "the rarer the word, the *deeper* you sink", "sub": "Synillion: name a synonym for each word." },
+    { "screen": "space.png", "title": "8 space questions *a day*",                "sub": "Space Facts: every answer comes with a fact worth knowing." },
+    { "screen": "books.png", "title": "great books, *together*",                  "sub": "Book Club: free classics, about 7 minutes a day, with your chat." }
+  ]
+}

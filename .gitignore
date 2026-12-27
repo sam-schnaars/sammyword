@@ -11,3 +11,4 @@ dist-ssr
 .vercel
 .env*
 ios/build-logs/
+ios/AppStore/screenshots/out/
