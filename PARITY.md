@@ -43,6 +43,8 @@ on each side. This file is the contract that keeps them in sync.
 | Magnitudle, 100 of Us — TestFlight builds (`HOSTED_EMBED`): the real site in a web view; the finished score sends itself (`g=m/h` + `ks/kd/kr/cn`) | — | `WebGameView.swift`, `ScoreImageRenderer.swift` | ⚠️ iOS only |
 | Magnitudle and 100 of Us played in the Sammy Word app with their ads (creators said yes, 2026-11-24/26; ads aren't allowed inside an iMessage extension, guideline 4.4). The extension's "Play in Sammy Word" opens `sammyword://play/<m\|h>`; the app shows the site full screen (off-site links and ad clicks go to Safari) and offers the score as a Messages bubble via `MFMessageComposeViewController` | — | `ExternalGameView.swift` (`InAppGameView`), `WebGamePage.swift` (shared web view engine), `SammyWord/HostedGame.swift`, `SammyWordApp.swift` (`ForwardGameLinks`) | ⚠️ iOS only |
 
+- **Corners (Sam, 2026-12-26): super round.** Cards 26 (web px / iOS pt, continuous on iOS), buttons, inputs and chips are pills, Word Hunt tiles 14; book covers, the screenplay page and progress dots stay square.
+
 ## Known gaps / platform differences
 
 - **Krillion and Eraly removed (2026-12-20).** Only games whose creators gave

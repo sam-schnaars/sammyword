@@ -140,7 +140,7 @@ private struct CafePlanner: View {
                 CafeMapView(cafes: found.cafes, center: found.center, focus: reel,
                             picked: phase == .spinning ? nil : cafe, here: here)
                     .frame(height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: Look.sleek ? 12 : 0))
+                    .clipShape(RoundedRectangle(cornerRadius: Look.sleek ? 26 : 0, style: .continuous))
                     .shadow(color: Color(hex: 0x14102E).opacity(0.12), radius: 15, y: 8)
                 if phase == .spinning, let reel {
                     HStack(spacing: 6) {
@@ -353,14 +353,14 @@ private struct PulseSendButton: View {
                     .padding(.vertical, 15)
                     .background {
                         if Look.sleek {
-                            RoundedRectangle(cornerRadius: 8).fill(Clean.gradient)
+                            RoundedRectangle(cornerRadius: 999).fill(Clean.gradient)
                         } else {
                             Rectangle().fill(fill).overlay(Rectangle().strokeBorder(Color(hex: 0x0A0818), lineWidth: 4))
                         }
                     }
                     .background {
                         // The soft ring that swells and fades with each breath.
-                        RoundedRectangle(cornerRadius: Look.sleek ? 12 : 2)
+                        RoundedRectangle(cornerRadius: Look.sleek ? 26 : 2, style: .continuous)
                             .fill(fill.opacity(breathe && !done ? 0 : 0.35))
                             .padding(breathe && !done ? -9 : 0)
                     }
@@ -625,9 +625,9 @@ struct CafeTimePicker: View {
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(.white))
+                        .background(RoundedRectangle(cornerRadius: 999).fill(.white))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: 999)
                                 .strokeBorder(isOn(h, m) ? AnyShapeStyle(Clean.gradient) : AnyShapeStyle(Color(hex: 0xE5E7EB)),
                                               lineWidth: isOn(h, m) ? 1.5 : 1)
                         )

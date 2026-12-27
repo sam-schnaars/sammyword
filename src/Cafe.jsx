@@ -1,7 +1,15 @@
-import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { Component, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import './cafe.css'
 import Sprite from './Sprite.jsx'
 const CafeMap = lazy(() => import('./CafeMap.jsx'))
+
+// If the map can't load (offline, a stale chunk after a deploy), the picker
+// carries on without it.
+class MapGuard extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? <div className="cm cm-off" /> : this.props.children }
+}
 import TimePicker from './TimePicker.jsx'
 import { loadName } from './share.js'
 import {
@@ -136,7 +144,7 @@ function Planner() {
 
   const mapBlock = (
     <div className="cafe-mapwrap">
-      <Suspense fallback={<div className="cm" />}><CafeMap center={found.center} cafes={found.cafes} focus={reel} picked={phase === 'spin' ? null : cafe} here={here} /></Suspense>
+      <MapGuard><Suspense fallback={<div className="cm" />}><CafeMap center={found.center} cafes={found.cafes} focus={reel} picked={phase === 'spin' ? null : cafe} here={here} /></Suspense></MapGuard>
       {phase === 'spin' && reel && (
         <div className="cafe-hopping" aria-live="off">
           <span>picking…</span> {reel.name}

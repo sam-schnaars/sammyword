@@ -64,32 +64,32 @@
 @media (prefers-reduced-motion: reduce) { .cafe-send { animation: none; } }
 
 /* ---------- sleek ---------- */
-html[data-theme='sleek'] .cafe-card { background: #fff; color: #000; border: 1px solid var(--s-line); border-radius: 8px; box-shadow: none; padding: 22px 20px; }
+html[data-theme='sleek'] .cafe-card { background: #fff; color: #000; border: 1px solid var(--s-line); border-radius: 26px; box-shadow: none; padding: 22px 20px; }
 html[data-theme='sleek'] .cafe-back { font: 400 14px var(--s-sans); color: var(--s-faint); }
 html[data-theme='sleek'] .cafe-title h1 { font: 400 32px var(--s-serif); color: #000; text-transform: lowercase; }
 html[data-theme='sleek'] .cafe-lede { font: 400 15px/1.55 var(--s-sans); color: var(--s-dim); }
 html[data-theme='sleek'] .cafe-privacy { font: 400 13px/1.5 var(--s-sans); color: var(--s-faint); }
-html[data-theme='sleek'] .cafe-btn { font: 400 14px var(--s-sans); background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 6px; box-shadow: none; }
+html[data-theme='sleek'] .cafe-btn { font: 400 14px var(--s-sans); background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 999px; box-shadow: none; }
 html[data-theme='sleek'] .cafe-btn:hover:not(:disabled) { background: var(--s-wash); }
-html[data-theme='sleek'] :is(.cafe-place input, .cafe-custom, .cafe-time) { font: 400 16px var(--s-sans); background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 6px; }
+html[data-theme='sleek'] :is(.cafe-place input, .cafe-custom, .cafe-time) { font: 400 16px var(--s-sans); background: #fff; color: #000; border: 1px solid var(--s-line2); border-radius: 999px; }
 html[data-theme='sleek'] :is(.cafe-place input, .cafe-custom, .cafe-time):focus { outline: none; border-color: #000; }
 html[data-theme='sleek'] .cafe-problem { font: 400 14px/1.5 var(--s-sans); color: var(--s-red); }
 html[data-theme='sleek'] .cafe-ok { font: 400 14px var(--s-sans); color: var(--s-green); }
-html[data-theme='sleek'] .cafe-reel { background: #fff; border: 1px solid var(--s-line); border-radius: 8px; font: 400 26px var(--s-serif); color: #000; }
+html[data-theme='sleek'] .cafe-reel { background: #fff; border: 1px solid var(--s-line); border-radius: 26px; font: 400 26px var(--s-serif); color: #000; }
 html[data-theme='sleek'] .cafe-pick {
   background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box;
-  border: 1.5px solid transparent; border-radius: 8px;
+  border: 1.5px solid transparent; border-radius: 26px;
 }
 html[data-theme='sleek'] .cafe-pick h2 { font: 400 28px/1.2 var(--s-serif); color: #000; }
 html[data-theme='sleek'] .cafe-label { font: 500 11px var(--s-sans); letter-spacing: 0.16em; color: var(--s-faint); }
 html[data-theme='sleek'] .cafe-sub { font: 400 14px/1.5 var(--s-sans); color: var(--s-mute); }
 html[data-theme='sleek'] .cafe-chips button { font: 400 14px var(--s-sans); background: #fff; color: #000; border: 1px solid var(--s-line); border-radius: 999px; padding: 6px 12px; }
 html[data-theme='sleek'] .cafe-chips button.on { border-color: transparent; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box; border: 1.5px solid transparent; }
-html[data-theme='sleek'] .cafe-summary { background: var(--s-wash); border: 0; border-radius: 6px; font: 400 14px var(--s-sans); color: var(--s-dim); }
+html[data-theme='sleek'] .cafe-summary { background: var(--s-wash); border: 0; border-radius: 999px; font: 400 14px var(--s-sans); color: var(--s-dim); }
 html[data-theme='sleek'] .cafe-summary b { font: 400 20px var(--s-serif); color: #000; }
 html[data-theme='sleek'] .cafe-pick h2 { text-transform: none !important; }
 html[data-theme='sleek'] .cafe-send {
-  font: 500 17px var(--s-sans); color: #fff; border: 0; border-radius: 8px; padding: 14px;
+  font: 500 17px var(--s-sans); color: #fff; border: 0; border-radius: 999px; padding: 14px;
   background: linear-gradient(100deg, #6fb98a, #36a3a0 45%, #9b8cf2) 0 0 / 200% 100%;
   -webkit-text-fill-color: #fff !important;
   animation: cafe-breathe-sleek 3s ease-in-out infinite;
@@ -132,7 +132,7 @@ html[data-theme='sleek'] .cafe-send {
 @keyframes cm-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cm-head, .cm-pulse { animation: none; } }
 .cm .maplibregl-ctrl-attrib { font-size: 9px; }
-html[data-theme='sleek'] .cm { border: 0; border-radius: 12px; box-shadow: 0 8px 30px rgba(20, 16, 46, 0.12); }
+html[data-theme='sleek'] .cm { border: 0; border-radius: 26px; box-shadow: 0 8px 30px rgba(20, 16, 46, 0.12); }
 html[data-theme='sleek'] .cafe-hopping {
   background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); color: #000; border-radius: 999px;
   font: 400 18px var(--s-serif); box-shadow: 0 6px 20px rgba(20, 16, 46, 0.15);
@@ -162,6 +162,6 @@ html[data-theme='sleek'] .tp-step { border: 1px solid var(--s-line); border-radi
 html[data-theme='sleek'] .tp-step:active { background: var(--s-wash); }
 html[data-theme='sleek'] .tp-clock { font: 400 56px var(--s-serif); color: #000; letter-spacing: -1px; }
 html[data-theme='sleek'] .tp-ampm { font: 400 20px var(--s-serif); color: var(--s-mute); }
-html[data-theme='sleek'] .tp-quick button { border: 1px solid var(--s-line); border-radius: 10px; background: #fff; color: #000; font: 400 12px var(--s-sans); }
+html[data-theme='sleek'] .tp-quick button { border: 1px solid var(--s-line); border-radius: 999px; background: #fff; color: #000; font: 400 12px var(--s-sans); }
 html[data-theme='sleek'] .tp-quick b { font-weight: 500; }
 html[data-theme='sleek'] .tp-quick button.on { border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--creative-gradient) border-box; }
