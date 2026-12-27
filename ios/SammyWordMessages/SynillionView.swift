@@ -28,7 +28,7 @@ struct SynillionView: View {
                         .foregroundColor(Pixel.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     if showNote {
-                        Text("Each word scores by how rare your answer is: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10. Today's score is your first three words, averaged. Bonus sets don't change it.")
+                        Text(((game.puzzle?.note).map { $0 + "\n\n" } ?? "") + "Points: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10. Today's score is your first three words, averaged. Bonus sets don't change it.")
                             .font(Pixel.mono(13))
                             .foregroundColor(Pixel.cream)
                             .padding(.leading, 10)

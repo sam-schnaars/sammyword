@@ -92,10 +92,13 @@ export default function Synillion({ onHome }) {
       </header>
       <p className="syn-lede">Name a synonym for each word. The rarer it is, the more it scores: up to 100.</p>
       {showNote && (
-        <p className="syn-note">
-          Each word scores by how rare your answer is: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10.
-          Today’s score is your first three words, averaged. Bonus sets don’t change it.
-        </p>
+        <div className="syn-note">
+          {puzzle?.note && <p>{puzzle.note}</p>}
+          <p>
+            Points: the Synillion 💎 100, ultra rare 85, rare 60, common 30, easy 10. Today’s score is your first three
+            words, averaged. Bonus sets don’t change it.
+          </p>
+        </div>
       )}
 
       {error && (

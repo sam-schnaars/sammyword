@@ -81,3 +81,5 @@ html[data-theme='sleek'] .syn-m { color: var(--s-faint); }
 html[data-theme='sleek'] .syn-actions .cap-btn { flex: 0 0 auto; }
 
 .syn-of { font-size: 0.6em; opacity: 0.6; margin-left: 1px; }
+.syn-note p { margin: 0; }
+.syn-note p + p { margin-top: 8px; }
