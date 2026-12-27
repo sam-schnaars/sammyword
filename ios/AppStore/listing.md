@@ -1,4 +1,4 @@
-# Sammy Word: App Store listing (version 1.2)
+# Sammy Word: App Store listing (version 1.2.1)
 
 Paste each field into App Store Connect. Character limits are in brackets.
 
@@ -43,6 +43,10 @@ WHAT YOU GET
 Captions are moderated: slurs and sexual terms are filtered, and you can report any caption. The daily games from other creators are theirs, and Sammy Word isn't affiliated with them.
 
 ## What's New in This Version [4000]
+
+Version 1.2.1:
+• One clean look for the whole app.
+• Small fixes and polish.
 
 Version 1.2:
 • Random Cafe: chance picks a cafe near you. Choose a time and where to meet, send it, and friends tap "I'm in".
