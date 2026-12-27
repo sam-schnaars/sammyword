@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Frame raw phone screenshots into App Store screenshots, Sammy Word style.
 
-    pip install playwright && python3 -m playwright install chromium
+    pip install playwright pillow && python3 -m playwright install chromium
     python3 ios/AppStore/screenshots/frame.py        # -> ios/AppStore/screenshots/out/1.png ...
 
 Edit shots.json (headlines, order, which raw screen) and rerun. Output is
@@ -10,6 +10,7 @@ samarei.com's: white page, lowercase serif headline with the green -> teal ->
 lavender gradient on the starred words, gray sans subline, a plain dark phone.
 """
 import asyncio, base64, json, re, sys
+from PIL import Image
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,6 +48,15 @@ async def main():
             await page.wait_for_timeout(150)
             await page.screenshot(path=str(out / f'{i}.png'))
             print('wrote', out / f'{i}.png')
+            # App Store Connect's "iPhone with Dynamic Island (medium display)"
+            # slot wants 6.1"/6.3" sizes: scale to its width, pad the last pixels.
+            for tw, th in spec.get('also', []):
+                img = Image.open(out / f'{i}.png').convert('RGB')
+                sh = round(img.height * tw / img.width)
+                canvas = Image.new('RGB', (tw, th), 'white')
+                canvas.paste(img.resize((tw, sh), Image.LANCZOS), (0, 0))
+                canvas.save(out / f'{i}_{tw}x{th}.png')
+                print('wrote', out / f'{i}_{tw}x{th}.png')
         await browser.close()
 
 asyncio.run(main())
