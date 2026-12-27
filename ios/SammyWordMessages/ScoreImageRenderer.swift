@@ -68,7 +68,7 @@ enum ScoreImageRenderer {
     }
 
     /// Big numbers and headings: the serif, like the app's sleek titles.
-    private static func serif(_ pt: CGFloat) -> UIFont {
+    private static func serifFont(_ pt: CGFloat) -> UIFont {
         let base = UIFont.systemFont(ofSize: pt, weight: .regular)
         return base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: pt) } ?? base
     }
@@ -85,11 +85,11 @@ enum ScoreImageRenderer {
             text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nletters", serif(size * 0.12), cream,
+                text("Today's\nletters", serifFont(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text(String(score), serif(size * 0.24), cream,
+            text(String(score), serifFont(size * 0.24), cream,
                  CGRect(x: 0, y: size * 0.17, width: size, height: size * 0.3))
             // The best words as little letter tiles.
             let words = Array(payload.marks.prefix(3))
@@ -122,11 +122,11 @@ enum ScoreImageRenderer {
             text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nflags", serif(size * 0.12), cream,
+                text("Today's\nflags", serifFont(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text("\(score)", serif(size * 0.26), cream,
+            text("\(score)", serifFont(size * 0.26), cream,
                  CGRect(x: size * 0.02, y: size * 0.17, width: size * 0.56, height: size * 0.32), align: .right)
             text("/\(Flags.questions)", .systemFont(ofSize: size * 0.08, weight: .semibold), gold,
                  CGRect(x: size * 0.6, y: size * 0.36, width: size * 0.36, height: size * 0.1), align: .left)
@@ -215,11 +215,11 @@ enum ScoreImageRenderer {
             text(title, .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nquiz", serif(size * 0.12), cream,
+                text("Today's\nquiz", serifFont(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text("\(score)", serif(size * 0.26), cream,
+            text("\(score)", serifFont(size * 0.26), cream,
                  CGRect(x: size * 0.02, y: size * 0.17, width: size * 0.56, height: size * 0.32), align: .right)
             text("/\(SpaceFacts.perDay)", .systemFont(ofSize: size * 0.08, weight: .semibold), gold,
                  CGRect(x: size * 0.6, y: size * 0.36, width: size * 0.36, height: size * 0.1), align: .left)
@@ -246,7 +246,7 @@ enum ScoreImageRenderer {
             let cg = ctx.cgContext
             dusk(cg, size)
             guard let m = payload.meetup else {
-                text("RANDOM\nCAFE", serif(size * 0.12), cream,
+                text("RANDOM\nCAFE", serifFont(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
@@ -278,11 +278,11 @@ enum ScoreImageRenderer {
                  .systemFont(ofSize: size * 0.06, weight: .semibold), gold,
                  CGRect(x: 0, y: size * 0.07, width: size, height: size * 0.09), kern: 2)
             guard let score = payload.score else {
-                text("Today's\nwords", serif(size * 0.12), cream,
+                text("Today's\nwords", serifFont(size * 0.12), cream,
                      CGRect(x: 0, y: size * 0.3, width: size, height: size * 0.32))
                 return
             }
-            text("\(score)/100", serif(size * 0.13), cream,
+            text("\(score)/100", serifFont(size * 0.13), cream,
                  CGRect(x: 0, y: size * 0.2, width: size, height: size * 0.17))
             text("TODAY", .systemFont(ofSize: size * 0.05, weight: .semibold), lilac,
                  CGRect(x: 0, y: size * 0.37, width: size, height: size * 0.07), kern: 3)
@@ -325,7 +325,7 @@ enum ScoreImageRenderer {
             if let score = payload.score {
                 let streak = payload.marks.first.flatMap { Int($0) } ?? 0
                 text("PART \(score)" + (streak > 1 ? " · \(streak) DAYS" : ""),
-                     serif(size * 0.065),
+                     serifFont(size * 0.065),
                      UIColor(hex: 0xFF7A3B), CGRect(x: 0, y: size * 0.76, width: size, height: size * 0.09), kern: 1)
             }
             text("\(payload.senderName.map { "\($0) read" } ?? "I read") today · read along",
@@ -367,7 +367,7 @@ enum ScoreImageRenderer {
                  CGRect(x: page.minX + size * 0.06, y: page.minY + size * 0.17, width: page.width - size * 0.12,
                         height: page.height - size * 0.2), align: .left)
             if let score = payload.score {
-                text(score == 1 ? "+1 LINE" : "+\(score) LINES", serif(size * 0.07),
+                text(score == 1 ? "+1 LINE" : "+\(score) LINES", serifFont(size * 0.07),
                      cream, CGRect(x: 0, y: size * 0.78, width: size, height: size * 0.09), kern: 1)
             }
             text("\(payload.senderName.map { "\($0) wrote" } ?? "I wrote") today · your scene",
