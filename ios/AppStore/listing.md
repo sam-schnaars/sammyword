@@ -37,7 +37,7 @@ WHAT YOU GET
 • A featured game every day, plus a streak for the days you play
 • Score bubbles anyone in the chat can tap to play the same game
 • Friend streaks for every chat you play in
-• Two looks: pixel art, or a clean sleek mode
+• A clean, simple look
 • No account or sign-up
 
 Captions are moderated: slurs and sexual terms are filtered, and you can report any caption. The daily games from other creators are theirs, and Sammy Word isn't affiliated with them.
@@ -50,7 +50,7 @@ Version 1.2:
 • Synillion: name a synonym for each word. The rarer it is, the deeper you sink.
 • Book Club: read great free books together, about 7 minutes a day, with a streak.
 • Screenplay: write a screenplay with your chat, a few lines a day.
-• Sleek mode: a clean new look. Switch between pixel and sleek any time.
+• A clean new look for the whole app.
 • New pixel icons for every game, and friend streaks for each chat.
 
 ## Keywords [100, comma-separated, no spaces]
