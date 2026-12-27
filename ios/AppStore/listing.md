@@ -48,7 +48,8 @@ Version 1.3:
 • Random Cafe now has a map: watch the pick hop from cafe to cafe before it lands, then choose the time with a new time picker.
 • Synillion is scored out of 100: the rarer your synonyms, the higher you score.
 • Space Facts: 8 new questions every day, now easy to spot on the home screen.
-• One clean look for the whole app.
+• Pixel bursts: little pixel icons pop out of your words, right answers and invites.
+• A new icon, super round corners, and a clean new look for the scores you send.
 
 Version 1.2:
 • Random Cafe: chance picks a cafe near you. Choose a time and where to meet, send it, and friends tap "I'm in".
